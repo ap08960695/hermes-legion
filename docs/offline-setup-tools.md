@@ -90,7 +90,8 @@ v0.22.5 manifest explicitly:
 ```sh
 python3 scripts/legion_doctor.py --bundle "$LEGION_BUNDLE" \
   --checkout "$HERMES_CHECKOUT" --phase installed \
-  --manifest patches/stable-full/manifest.json
+  --manifest patches/stable-full/manifest.json \
+  --manifest patches/stable-overlay/manifest.json
 ```
 
 Use the matching manifest for another published patch unit as needed. The Python

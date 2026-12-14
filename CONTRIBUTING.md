@@ -10,6 +10,37 @@ Run `python3 -m unittest discover -s tests -v` and `python3 scripts/verify_relea
 
 Do not commit local scan reports containing paths or matches, production evidence, account inventories, databases, memory or chat exports. Synthetic public verification summaries must state exactly what was tested, without claiming a full Hermes suite or live token savings.
 
+## Prepare Desktop source offline
+
+Use a separate local Hermes checkout, bare Git store, or self-contained Git
+bundle that contains the commit named in `patches/stable-full/manifest.json`.
+Choose a new output directory under an existing isolated scratch directory.
+
+```sh
+python3 scripts/prepare_desktop_source.py /path/to/local/hermes-git /path/to/scratch/source
+# Or use a Git bundle already on this Mac.
+python3 scripts/prepare_desktop_source.py /path/to/local/hermes-upstream.bundle /path/to/scratch/source
+```
+
+The command uses local Git objects and checks the stable-full and registered
+stable-overlay patch digests. It applies and reverses each layer, then verifies
+the exact changed paths and their base and
+patched SHA-256 hashes before writing the source tree. Additions and deletions
+use a null hash on the absent side. Renames are checked as a deletion and an
+addition. Modes come from the Git tree. Non-blob targets are refused.
+The historical checksum for `scripts/desktop-update/windows.ps1` can use
+CRLF checkout bytes. If the raw checksum differs and that side of the patch
+declares `eol=crlf`, the preparer checks the CRLF checksum as well and
+reports the match. The prepared file still contains the original blob bytes.
+The command prints the pinned commit and patched tree hash for the test
+record. Files are written from the verified Git blobs without checkout-time
+newline, encoding or identifier conversion. Before publishing, the command
+checks exact on-disk filenames and directories against the Git tree. A case
+collision requires a case-sensitive scratch volume.
+The output contains source files only. Use a full bundle with no prerequisite
+commits. The command imports it into a temporary Git store. Bring prepared
+dependencies to the output tree before running the fenced macOS Desktop tests.
+
 ## Release policy
 
 - PATCH (`x.y.Z`): fixes behavior that was broken for users.

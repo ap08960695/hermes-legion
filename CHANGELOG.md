@@ -5,6 +5,338 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.37.0 — Keyboard review and card notifications
+
+- In Waiting for you, move between requests with **j** and **k** or the arrow keys. Press **Enter** to review a command, then **a** to approve it once or **d** to deny it. Press **u** to undo before the five-second timer expires.
+- Desktop ignores repeated keystrokes and keys used to compose text. If the command changes before it can be sent, Desktop cancels the response.
+- Open a writable card to turn updates on or off for its Telegram or LINE home channel. Before turning updates on, confirm that everyone in the channel should receive them. Turning them off leaves previous messages in place.
+- Desktop checks access again when you confirm and refreshes the setting before allowing another change. If a reply gets lost, check the current setting before trying again.
+- Open a card from Running now to see what a bot is working on. A warning appears if a recorded heartbeat is more than two minutes old or the run has passed its time limit.
+- Running now pauses updates while the window is hidden and checks again when you return.
+- Work per bot shows Ready, Running and Blocked counts. Select a count to see that bot’s matching cards, even from History. You can also choose a status in Filters.
+- Each board page keeps its own counts. Close and reopen Work per bot to refresh them. A late reply from a closed panel can no longer replace fresh counts.
+- Desktop shows “Notifications paused” when the board’s event stream has been disconnected for 30 seconds. Select the warning to open the board. The warning clears when the stream reconnects.
+- Switching boards clears the previous board’s warning. Connections that use polling alone stay quiet.
+- The warning and its explanation are available in English, Thai, Japanese and both Chinese translations.
+
+Rebuild Desktop from this kit. Channel updates require a configured home
+channel. A compatible gateway supplies channel settings, worker information
+and counts. “Notifications paused” describes the connection and cannot
+confirm individual alerts. The Linux build and tests passed with simulated
+replies. Native macOS and live delivery checks are pending.
+
+## v0.37.0 — Technical changes
+
+- Fixes: A try-set discard and a pick can no longer both win: the discard marks the set first and a later pick answers 409, and a pick that came first makes the discard answer 409 without archiving its winner. A schedule paused because its room was deleted stays paused (a one-time or repeat-limited schedule is no longer marked completed), the schedule list says why (`paused_reason: "room_gone"`), and resume answers 409 while the room is gone. Creating a schedule no longer holds the cron store lock during an external scheduler's registration call. Contract: docs/pocket-missions.md "Pocket team actions".
+
+- Fixes: Board import also drops crafted tables or views whose names differ only in case from the proposal/try-set tables. A Pocket schedule request with a malformed room now gets a clean refusal instead of a server error, and resuming an expired one-time schedule answers 409. Parallel schedule requests can no longer pass the 10-schedule limit. A schedule whose room was deleted is paused at its next run instead of making cards in that room, and the owner's Pocket can still see, resume or delete it. Discarding a try-set answers 409 "discard again" when an archive fails, and it stops before archiving a way that a pick chose in the meantime.
+
+- Fixes: Relaunch of a worktree card whose project or repo this machine cannot find now stays in the old card's own repo (or is refused with 409), instead of being linked to the project while running on the board's default folder; a finished worktree that was cleaned up still relaunches in its repo. A try-set whose kept way was deleted can be picked again. Deleting a running try-set way stops its worker first. Board import ignores crafted views or indexes named like the proposal/try-set tables. Undecided team proposals older than 14 days are hidden and can no longer be accepted, and older dismissals latch their title.
+
+- Pocket: the owner's Pocket account can now use team ideas, mission schedules, try-sets and post-mortem brief/relaunch for its own rooms (feature `pocket_team_actions: "v1"`). Other accounts are still refused, Desktop/CLI rooms linked to the owner stay read-only from Pocket, and Desktop-made schedules and try-sets stay Desktop-only. New routes for all clients: pause/resume/delete a mission schedule (`/api/plugins/kanban/schedules/{id}/...`), list try-sets (`GET /tries`) and discard a try-set (`POST /tries/{root}/discard`). Contract: docs/pocket-missions.md "Pocket team actions".
+
+- Fixes: deleting one card of a try-set no longer blocks that set or every later try-set on the board (a deleted way counts as finished and cannot win); board export/import no longer carries team proposals or try-sets; a dismissed team proposal also latches its title, a bot whose ideas are dismissed 3 times in a week pauses, each bot may have at most 3 waiting proposals and undecided ones expire after 14 days; Relaunch keeps the project of a dir/scratch card even when the project is only in another profile's projects.db.
+
+- Fixes: a try-set pick that failed part way can be retried (an error while keeping the winner undoes the pick; an error while archiving the other ways is finished by picking the same winner again); Relaunch re-checks the card under the write lock (a card reopened meanwhile gets 409); Relaunch of a worktree card with no project stays in the old card's repo (409 when that repo is gone) instead of the board default.
+
+- Fixes: post-mortem Relaunch now keeps the old card's workspace (a `dir` path; a worktree gets a fresh one), tenant, priority, goal mode and turns, and completion contract, and keeps the project link even when the project is only in the creator profile's projects.db. Clicking Relaunch twice with the same brief for the same bot still returns the first card, but only while that card is live: after it finished, failed or was archived the same brief runs again, and a different bot is always a new relaunch. The 5-relaunch cap now holds under concurrent requests.
+
+- Kanban: bots can suggest next tasks with `kanban_propose`; the owner accepts one (a normal card for the bot the owner names) or dismisses it (never offered again), via `/api/plugins/kanban/proposals` on the Desktop. `/api/plugins/kanban/tries` runs one brief 2-3 ways on idle bots and the owner keeps one result (the others are archived), with a plays/wins hint per bot and model. A scheduled mission's next card names the previous run in its brief. Contracts: docs/pocket-missions.md.
+
+- Kanban: post-mortem Relaunch. `POST /api/plugins/kanban/tasks/{id}/post-mortem/relaunch` (owner on the Desktop) creates a new card from a finished or failed one with the edited brief; the old card is untouched. The link is a gateway-stamped key that bots, the CLI and imports cannot forge; the post-mortem timeline shows `relaunched_as` / `relaunch_of`.
+
+- Fixes: owner mission schedules are booked `ok` on every successful fire (they read as "produced empty response" errors), are stored so an older kit pauses them instead of running a paid agent prompt (`deploy/rollback-schedules.py` pauses them and archives open schedule cards on rollback), cannot be paused, resumed, edited, removed or run by a bot through the `cronjob` tool, and a trigger registration failure on create returns the saved schedule with a warning instead of a 500. A non-Basic account refused while `HERMES_POCKET_OWNER_SUBJECTS` is unset now reads `owner_not_configured` (warned once in the log; was `owner_only` / `permission_denied`): set the variable if your owner signs in with OAuth/OIDC. `GET /api/profiles` gives a non-owner account only `name`, `is_default`, `display_name`. The post-mortem brief no longer spends an hourly slot on a call that returned nothing, caps the card body before redaction, and sends the card fields as one JSON object.
+
+- Kanban: owner mission schedules. `POST/GET /api/plugins/kanban/schedules` (owner on the Desktop only) store a cron job that creates one review-only card per fire, with no model call in the fire: at most one open card per schedule, at most hourly (also after an edit through the cron API or the bot cron tool), a runtime cap is required, at most 10 schedules. Review-only cards (`created_by` `schedule:` or `tries:`) never reach done without the owner: the worker's complete sends them to review, the bot review lane skips them, and other create paths may not use those prefixes. Contract: docs/pocket-missions.md.
+
+- Security: in gated (OAuth/login) mode a signed-in account that is not the owner (the Basic user, or a subject in `HERMES_POCKET_OWNER_SUBJECTS`) now reaches only the Pocket surface: `/api/auth/*`, `GET /api/status`, `GET /api/profiles`, its granted Pocket session list/detail/messages and session rename. Every other `/api/` route answers 403 `owner_only`; console, PTY, event, audio and plugin sockets close with `auth: owner_only`; on `/api/ws` it can call only the forwarded Pocket methods (others: JSON-RPC 4001 `owner_only`). If your dashboard owner signs in with a non-Basic provider, list that subject in `HERMES_POCKET_OWNER_SUBJECTS` before adopting, or the owner is limited the same way. `/api/files/read` is bound to the checked file (409 when it changed) and JSON uploads never write through a link planted at the target name.
+
+- Kanban: task detail carries `block_loop` (as on the board) and `postmortem_state` (`finished`, `failed`, `waiting` or `active`), so the Desktop post-mortem panel uses the gateway's own eligibility.
+
+- Kanban: `POST /api/plugins/kanban/tasks/{id}/post-mortem/brief` returns a model-written post-mortem draft (`{title, body, changes}`) for a finished or failed card from one auxiliary call (the `kanban_decomposer` model settings) on the card's title/body, the part A timeline and the newest run error, each redacted and capped. Nothing is stored. Owner on the Desktop only (the Pocket bearer gets 403), one call in flight per card (409), 10 calls per hour per dashboard process (429). The API-server limiter also keeps its per-peer key fingerprints bounded for peers that are never locked.
+
+- Desktop: the second press of a double-click on Send no longer stops the turn the first press started. The Send button becomes Stop between the presses; a Stop click with `detail > 1` is now ignored (Linux QA N10). Known limit: a deliberate Stop click at the same spot within the system double-click interval after Send is ignored too; a second click or Esc stops the turn.
+
+- Desktop: a fresh chat's first send keeps Stop on screen while the session is created. The minted slice starts busy when the send holds the composer lock, so a Stop press in that window is no longer lost (Linux QA N10).
+
+- Security: the API server's failed-key limiter counts only distinct wrong keys per peer (a stale client retrying one old key counts once), never counts requests without an `Authorization` header toward a lock, never locks a peer that authenticated in the last 15 minutes, treats IPv4-mapped loopback and unnamed peers as loopback, and reads `X-Forwarded-For` only from `platforms.api_server.trusted_proxies` / `API_SERVER_TRUSTED_PROXIES`. The Basic dashboard user is always the Pocket owner; `HERMES_POCKET_OWNER_SUBJECTS` adds subjects (JSON or comma form) and a malformed value answers `owner_misconfigured` on `/api/fs`. Gated WebSocket upgrades no longer write a false token failure audit when a later credential succeeds, and an identity-provider outage on one credential no longer stops the next; `HERMES_WS_QUERY_TOKEN=refuse` is documented as gated-mode only. The spot editor re-checks the path right before the rename (a component swapped to a link fails the save with 409) and refuses a link whose target directory is missing. SSH workspaces also refuse the remote user's own credential files (`~/.ssh`, `~/.aws`, `~/.config/gh`, kube, docker, `.netrc`, private keys, `*.pem`) for preview, listing, download and save.
+
+- Security: with an SSH workspace, file preview (`/api/fs/read-text`, `/api/fs/read-data-url`) resolves the remote path first and refuses credential files (`.env`, `auth.json`, `config.yaml`, token directories, also through a symlink) before reading, and the SSH file list hides them like the local list. The spot editor (`POST /api/fs/write-text`) saves only where preview could open the file: inside the locked managed-files root when one is set, never a credential file (403). Local saves use an exclusive temporary file (no predictable name that could already be a symlink) and keep the file's permissions. In gated mode the `/api/fs` routes are owner-only: a verified non-owner dashboard account gets 403. A remote Desktop in OAuth mode needs its subject in `HERMES_POCKET_OWNER_SUBJECTS`.
+
+- Kanban: `GET /api/plugins/kanban/tasks/{id}/post-mortem` returns a read-only timeline of one card (runs, events, outcome counts, state finished / failed / waiting / active, diagnostics signals) as ids, times, enums and counts only; no model call and no error or question text. Owner-only like `/missions?card=`. Contract: docs/pocket-missions.md. The model-written brief and Relaunch are not built yet.
+
+- Security: WebSocket upgrades accept the session token in an `Authorization: Bearer` header, so a token-mode Remote desktop can keep it out of URLs that proxies and access logs record; the old `?token=` still works for one release with a once-per-process deprecation warning (the value is never logged), and `HERMES_WS_QUERY_TOKEN=refuse` turns it off. The API server answers `429` with `Retry-After` after 20 failed API keys from one TCP peer in 60 s (even for the right key, until the window ends) and logs only the first failure and the lock per window; distributed guessing still needs an edge limiter. The Desktop client still sends `?token=` until the Desktop lane switches it to the header.
+
+- Pocket: attention rules answer `invalid_params` (not an internal error) for a non-string `allow_during_quiet` element, and the gateway itself refuses a non-owner read or write (defense in depth behind the socket owner gate).
+
+- Pocket: the chat feed no longer stops with "Updates stopped" when a reply lands (a turn's revision bump between pinned history pages is now the retryable `stale_transcript`; event polls wait out a publisher's brief lock hold instead of answering `stream_busy`). New owner-only reads/writes: room status (`pocket.authority.read` op `room.status`, `pocket_room_status: "v1"`: running / queued / unknown turns, restart since the client's cursor) and attention rules (`pocket.attention.read|write`, `pocket_attention: "v1"`: notice classes and quiet hours; notice delivery not built yet). `/blocked` reports a block loop as `kind: "block_loop"` with the loop's `block_kind` and `recurrences` (it was overwritten by the inner kind). Verification: unit and route tests only; no tablet proof yet.
+- Pocket and Desktop: `/blocked` shows a parent in another room as a fixed hidden card (no status) and never fails with 500 on an oversized card (assignee and session cut to 512 chars, a card that cannot fit is left out with `truncated`); send fate keeps listing a send's cards after `hermes kanban gc`, reports `unknown_reason: null` when the running gateway (not a restart) marked the send unknown, and a message injected during a send's turn no longer stamps that send's id on its cards.
+- Pocket and Desktop: new read-only, owner-only `GET /api/plugins/kanban/blocked` lists each waiting card of a board with what it waits on (open parents, question, review, retry limit, block kind, block loop, cooldown, no assignee) and the open cards it blocks, root blockers first; the owner's Pocket bearer sees other rooms' neighbours as hidden. Pocket text sends gain `fate` on `pocket.authority.text.lookup` when the gateway advertises `pocket_send_fate: "v1"` and the app asks for it (`fate: true`; older apps see the old result unchanged): accepted / delivered / done / failed / cancelled / stopped / unknown, the accepted, started and finished times, and the cards that send's Captain turn created. The state database gains three nullable time columns and two triggers on its admission table; an older release ignores them. See [docs/pocket-missions.md](docs/pocket-missions.md).
+- Week review: deleting a card (or gc compacting old records) no longer flags every card that leaves a step across that deletion as `review_missing`; only gc-pruned history can hide another card's review request. One card is counted once in `review_missing` (a status-less or out-of-order event before a hole no longer adds it twice).
+- Week review / `/talk`: an in-week exit after a hole in that card's history counts in `review_missing` (mission steps whose review request was pruned by gc); deleting the card with the newest comment no longer makes a live `/talk` head answer 400.
+- Desktop dashboard: `/talk?since=` marks move past rows the filters drop (a quiet room no longer rescans a growing tail and hits the 3 s deadline), delegations are polled by arrival so a late commit is not skipped, page 1 and `head` share one snapshot, `head` is sealed (no volume leak to a room-scoped bearer; 400 after a dashboard restart or when above the store: reload page 1), and a board with no DB file still returns a `head`. Week review: a card that leaves review this week while its review request sits in a pruned/deleted or older hole is counted in `review_missing` instead of adding 0 s unflagged.
+- Desktop dashboard: `GET /api/plugins/kanban/talk` page 1 also returns `head`; `GET /talk?since=<head>` returns only the talk items that arrived after it, oldest first, with a new `head` and `more` (call again while `more`), so a group room can poll for new hand-offs, questions, reviews and comments without re-reading history. Same owner-only gate and room scope; 400 for a foreign `since` or `since` with `cursor`. Kit test `test_desktop_ssh_slot_wait` frame-allocation checks no longer flake when V8 frees an earlier buffer mid-measurement (1 failure in 4 kit runs before).
+- Desktop dashboard: `/talk` `decomposed` items name the bot again (recorded at write time; older rows use the event's `root_assignee`); the comment page looks up each comment's recorded assignee for the returned page only. `/usage`: `running` counts every open run, even one started before the window; `failed` uses the real run outcomes (adds `stale`, drops `protocol_violation`); new `other` bucket so `completed + failed + rate_limited + other + running == runs`; `next` is now an opaque cursor that keeps the first page's window (400 `invalid cursor` for a stale, foreign or other-`days` cursor).
+- Desktop dashboard: new read-only, owner-only `GET /api/plugins/kanban/usage?board=&days=1..7&limit=&after=` lists per-bot run counts, quota-wall (`rate_limited`) hits and the last hit time from board runs; never tokens, keys, account labels or text. Kanban `commented`/`review_requested`/`blocked` events now record the card's assignee when written, so `/talk` `comment`/`review`/`question` items name who the message went to then (older events: null).
+- Desktop dashboard: `GET /api/plugins/kanban/talk` `assign`/`handoff` items name the assignee the event recorded (null when absent), not the card's assignee now; a hand-off's `from` is the creating run's profile; paging marks are `(created_at, id)` like the order, so a clock step back no longer skips items; cursor numbers outside signed 64-bit or non-finite are 400 (was 500); the owner's Pocket bearer no longer sees `from_card_id`/`from` of a creator card in another room.
+- Desktop dashboard: new read-only `GET /api/plugins/kanban/talk?board=&limit=1..100&cursor=` lists the bot-to-bot talk of one board, newest first: Kanban comments (author, card, `size_chars`; never the text), claim-verified hand-offs (`created` with a creator that passes the mission rule; a forged creator is never shown), `decomposed`, `assigned`, `review_requested` and `blocked` events, and delegations of the dashboard's own profile (origin room and state; never the goal, context or result). Paged by an opaque `next` cursor. Owner-only with the same rule as `/missions`: any other account gets 403; the owner's Pocket bearer sees only its own rooms' cards and delegations. No UI uses it yet.
+- "Changes since your last visit": the visit now reads only the `deleted`/`pruned` records above the page it shows, keeps only the ids that page needs, and ignores a record over 16 KB (no record gc or a deletion writes is that large, so a padded record from an edited archive cannot hide a real gap or slow every visit). A second compaction by `hermes kanban gc` carries the earlier record's `compacted` count instead of counting its listed record rows.
+- Kanban event cleanup: `gc_events` now leaves `pruned` events listing the event ids it removed, `payload {"event_ids": [...]}` (at most 500 ids per event), written in the same transaction after the deletes and owned by the board (`task_id` empty, never a card), so nothing later removes them. "Changes since your last visit" can read a pruned hole like a deleted one (reader: `kind IN ('deleted','pruned')`) instead of a history gap. The cleanup count it returns is unchanged (events deleted). A cleanup that removes nothing writes nothing. Verified by unit tests and a cross-check with the v037 reader only.
+- Kanban delete (v037 lead decision 222): deleting a card (`kanban` delete, dashboard delete, or the CLI purge of an archived card) now leaves one `deleted` event on that card id, `payload {"event_ids": [...]}` with every event id it removed, written in the same transaction after the deletes. "Changes since your last visit" can then read the hole as a deletion instead of a history gap. Event cleanup never prunes this record (it only prunes events of cards that still exist). Verified by unit tests only.
+- Pocket: the account socket now re-reads the gateway state at most every 2 s, so a gateway that stops after Pocket connected answers `5033` from then on, and one that comes back lets the session verbs run again, without a reconnect. This replaces the "keeps that state until Pocket reconnects" limit below. Verified by unit tests only.
+- Kanban: a `block_loop_detected` event whose `kind` is a list or object (for example from an edited board archive) reads as an unknown loop kind instead of raising `TypeError` in the board view, `kanban list --json`, `--status triage` and `kanban show`.
+- Kanban unblock: only the literal placeholder `<answer>` (any case) counts as no answer; a real answer written in angle brackets, such as `<use the staging db>`, is kept.
+- Kanban board import: an archive's `consecutive_failures` lands only as an integer from 0 to 1000 (else 0), and `max_retries` only as an integer from 0 to 1000 (else unset, so the board default applies).
+- Pocket (gateway stopped): a Pocket account socket opened on the dashboard while no gateway is ready now answers JSON-RPC `5033` with `data.reason: "unavailable"` for the session verbs it used to run in-process (`session.active_list`, `session.resume`, `session.activate`, ...). Before, those refused the room as `4031`, which Pocket showed as an AUTH error. Forwarded `pocket.*` reads keep `5001 owner_unreachable`; the scoped issuer keeps HTTP 503 `unavailable`; a bad credential still closes the socket `4401` / answers HTTP 401 and never triggers the gateway lookup. The socket keeps that state until Pocket reconnects. Verified by unit tests only.
+- Kanban retry counter: a timed-out, crashed or reclaimed card that the owner blocked, finished or skipped in the same moment keeps its failure count and last error (the counter update now has the same status guard as the retry-limit stop).
+- Desktop/TUI chat (goal follow-up, auto-continue after an interrupted turn, Kanban card notices): a chained turn now shows one `message.start`, not two, and a Kanban notice the session refuses no longer leaves an orphaned start. `_run_prompt_submit` is the one emitter, after admission, with the same diagnostic mute rule. Verified by unit tests only (no live client check).
+- Tests: a goal follow-up or auto-continue kickoff refused at admission shows no `message.start`.
+- Kanban retry limit: when a timed-out or reclaimed card reaches its retry limit after it already left the retry loop (for example the owner blocked it with a question in that moment), the dispatcher no longer writes a `gave_up` stop over it. The card keeps its own block, so it stays in Needs owner with the open question instead of reading "Retries stopped". An ordinary trip is unchanged.
+- Kanban watchers and CLI (copy-paste safety): a needs-input ping now ends with `hermes kanban unblock <id> --reason '<answer>'` (single quotes, so a pasted answer with `$VAR` or backticks stays literal in bash). The board pin rewrites only that appended command, never the worker's reason, and backticks in the reason are shown as `'`. `kanban unblock --reason '<answer>'` pasted unchanged counts as no answer (the no-answer warning shows, no comment is recorded). A skipped card keeps its watcher subscription while a Todo card still waits behind it (the skip can be restored); it ages out only once none is left.
+- Mission view (Pocket Home rail, Mission detail, Desktop Local Home): a step the retry limit stopped (newest stop `gave_up`) now reads `waiting: "blocked"` with a new `retry_stopped: true` flag, instead of the `needs_input` kind left on the card by an earlier, answered question, so it no longer shows as an open question. Matches the board's needs-owner rule. Older clients ignore the new flag.
+- Kanban watchers: subscriptions on a skipped card now age out on the same clock as Done and Blocked cards (`kanban.done_sub_retention_days`, default 30 days with no new event on the card). Before, a skipped card's watcher rows stayed forever and were re-read on every notifier tick. A card skipped inside the window, or one with any newer event, keeps its subscription.
+- Kanban watchers: a skip older than 10 minutes when the watcher first reads it stays silent (the watcher still moves past it), so skips made before this update do not arrive as a burst of old pings. A watcher that was offline for more than 10 minutes also misses that skip ping; skips never wake anyone. Dashboard: dragging a done card back to Todo, Ready or Triage now clears its completion time, so a later archive no longer counts it as a completed mission step.
+- Kanban watchers: when a card is skipped (from the dashboard board or from Pocket), the channels that watch it now get one ping: `⏭ Kanban <id> → skipped · from=<previous status> via=pocket|board`. It never wakes the creator's agent. For Desktop/Pocket (TUI) subscriptions it is sent as a `status.update` status line, not a new model turn. The Pocket audit fields (actor hash, intent id) are never printed.
+- Mission view (Pocket Mission detail, Local Home missions): a step archived before the skip migration (`legacy_pre_skip`) with a completion time now counts as completed, matching the board's step progress (one shared rule). Before, it counted as released.
+- Local Home and the board: a step archived before the skip migration (`legacy_pre_skip`) that has a completion time now counts as finished, as the dependency rules already do. Before, such a parent kept reading "Partly done". A legacy archived step with no completion time still counts as open.
+- Local Home and the board: a parent card's step progress now counts a skipped step, and a done or skipped step that was archived later, as finished. Before, such a parent read "Partly done" forever. A step archived unfinished still counts as open.
+- Desktop card warnings: a skipped card no longer shows the repeated-failure or repeated-crash warning (a skip ends no run, so its old streak is history, as for done and archived cards).
+- Pocket chats list: in a profile where the owner link does not apply (not the launch profile and not listed in `HERMES_POCKET_LINK_LOCAL_PROFILES`), another local owner's Desktop/CLI room is no longer listed. Before, it was listed without a tag and opening it answered "Session project context unavailable" (503). The list now matches Board, Search and the Home rail. Your own rooms are unchanged.
+- Pocket owner link: the same profile rule now applies to every Pocket reader. Board, Bots, Search, card history, the Home mission rail and the chats list (room tag, "no project" for a room with no folder) show another local owner's Desktop/CLI room of the signed-in profile only when that profile is the launch profile (the gateway's or the dashboard's) or is listed in `HERMES_POCKET_LINK_LOCAL_PROFILES`. Before, a linked room in an unlisted profile could show on Board without opening in Mission detail. With `["default"]` on a `default`-launched host nothing changes. Your own rooms are unchanged.
+- Pocket owner link: Mission detail and cost for a linked Desktop/CLI room now need that room's profile to be the gateway's launch profile or listed in `HERMES_POCKET_LINK_LOCAL_PROFILES` (checked when the ticket is issued and again on every read). Before, any profile the gateway served was accepted. Your own Pocket rooms are unchanged.
+- Pocket owner link: Mission detail, cost and the Home rail now include linked Desktop/CLI rooms that have no working folder (they read as "no project"; read grants only, never the owner's own rooms or card actions). With the user link inside one profile, such rooms also open from the chats list. Linked chat rows carry a message count and last activity time, so empty "Untitled chat" rooms can be told apart.
+- Pocket owner link across profiles: every linked Desktop/CLI room opens in Pocket now. A linked room with no working folder (most Desktop and CLI rooms) reads as "no project" on the chats list and on room detail; before, the list marked it unknown and detail answered 503, so only rooms with a folder opened.
+- Owner link variables (`HERMES_POCKET_LINK_LOCAL_USERS`, `HERMES_POCKET_LINK_LOCAL_PROFILES`) also take a comma list without quotes (`uid:1000,local:unowned`). Use it in systemd drop-ins: a JSON value there made Desktop's gateway Stop and Start fail with "Could not confirm the request".
+- Local Home: after "Show more" on the missions list, keyboard focus moves to the first newly shown mission again (it stayed on the page after the pager was centred).
+- Pocket owner link across profiles, off by default. With `HERMES_POCKET_LINK_LOCAL_PROFILES` (for example `["default"]`) set next to `HERMES_POCKET_LINK_LOCAL_USERS` on the gateway and the dashboard, the Pocket owner signed into one profile (for example `tester`) also sees the linked Desktop/CLI rooms of the named profiles on Chats, Board, Bots, Search, card history, the Home mission rail and Local Home's missions route. Those rows carry `room_tag` and `room_profile`; Chats rows open read-only (room detail and messages); sending, room edits and card actions stay refused. Non-owner accounts and other accounts' rooms in the linked profile never appear. See [owner link across profiles](docs/pocket-missions.md#across-profiles-off-by-default).
+- Kit defaults are Claude, not Codex (owner decision 2026-11-30). The default team (`examples/team.small.json`) is five Claude profiles; in the full team the Claude twin is preferred for every family and the planner (`legion-strategist`) is a Claude profile. The six Web lanes are retired: they stay registered so existing profiles and bundles still validate, but rank below every native twin, and the Captain and role-routing texts no longer suggest them. Hermes' built-in MoA default uses `claude-sonnet-5-5` for the Codex reference slot and the aggregator, and prompt suggestions no longer fall back to a Codex subscription. Installed profiles are not changed; Codex stays available as an opt-in provider. See [default providers](docs/bot-roles.md#default-providers).
+- Pocket owner link: linked Desktop/CLI rooms no longer include delegated subagent runs (they inherit the Desktop or CLI source with no owner) or sessions first created by kanban, tool, oneshot, subagent or cron runs.
+- Pocket can show Desktop and CLI rooms (owner pick B), behind a flag that is off by default. With `HERMES_POCKET_LINK_LOCAL_USERS` set on both the gateway and the dashboard (for example `["uid:1000","local:unowned"]`), the Pocket owner's Board, Bots, Search, card history, Home mission rail, Mission detail and the Pocket view of Local Home's missions route also list rooms owned by those local users; such rows carry `room_tag` ("desktop", "cli" or "local"). Linked rooms are read-only from Pocket: sending, card actions and owner decisions still need a room the account owns. Non-owner accounts never see linked rooms. The Pocket chats list (`/api/sessions?pocket_context=true`) also tags local rooms.
+- Pocket missions follow-ups: archiving old done or skipped cards no longer brings them back onto Pocket Home or Local Home; only cards archived before they finished stay for the seven-day window. Live, waiting and stuck missions now always list ahead of finished ones, so finished work cannot push a running mission off the capped rail. A Pocket release file whose text holds control, bidi-format or lone surrogate characters is now left out on its own instead of breaking the update manifest for every release.
+- The Local updater verifies launchd shutdown on macOS and systemd shutdown on Linux before handing off the gateway reservation.
+- The Local Desktop updater can verify and release a gateway reservation through its native controller.
+- The Local Desktop updater has a reservation helper that blocks gateway startup during recovery work.
+- Pocket Home and Local Home keep a mission that was archived before it finished for the seven-day window, shown as finished with released steps; before, it disappeared as soon as its cards were archived.
+- The Local Desktop update installer can refresh its rollback snapshot while an exclusive writer hold is active.
+- The Local Desktop update installer keeps the prepared candidate and its pre-switch snapshot in one private transaction.
+- The Local Desktop update installer has a helper to take a private rollback snapshot while the old database stays open.
+- Pocket's update sheet can show the release date and the full release notes. A release file may add `releasedAt` (`YYYY-MM-DD`) and `releaseNotes` (up to 40 lines); older Pocket builds ignore them.
+
+- Pocket missions follow-ups: within one Captain chat turn, cards created without parents now stay in the turn's mission and take its project even after an earlier card of the turn joined a project mission. `kanban_create` no longer accepts a `session_id` argument; a card's room comes only from the chat session (or the worker's own card), so another room's agent cannot plant a card that this room inherits a project from. A step that went back to review through unblock or promote keeps its `asked_at`. Local Home's missions route answers 503 instead of 500 for a hand-edited board with non-numeric times.
+
+- Pocket missions follow-ups: a chat card or `kanban_continue` card created with no project inside a project card's mission now takes that card's project (same room only), so it stays in the mission instead of splitting off. A chat card whose mission root is in another project starts its own mission, so it is no longer hidden. Mission members that are Asking (blocked or in review) carry `asked_at`, the time they entered that state, in `pocket.missions.read`, `pocket.mission.view` and Local Home's `GET /api/plugins/kanban/missions`.
+
+- Pocket missions follow-ups: a message queued while the Captain is busy starts its own mission instead of joining the previous message's. A chat card of another project no longer joins the turn's mission (where it could not be shown); it starts its own. Replaying an existing card by its idempotency key no longer makes that card the turn's mission root.
+
+- New Captain chat missions show their steps. Cards the room's chat creates in one turn without naming parents now join the first card of that turn, so a fan-out reads as one mission in Pocket and Local Home. Workers, delegated agents, API-server turns, the CLI and the dashboard still cannot add cards to a chat mission. Older missions are unchanged.
+
+- Pocket and Local Home show real mission steps. A mission is its root card plus the cards the dispatcher decomposed from it, the cards its own runs created, and, for new work, the cards the room's chat (Captain) created after it. Each step shows its stage, class, assignee, waiting state and timing; forged or foreign cards never appear. Cards without a project are board-level and show in project rooms marked unscoped. Pocket reads `pocket.missions.read`, `pocket.mission.view` and `pocket.mission.usage`; Local Home reads `GET /api/plugins/kanban/missions`. Older finished missions may still say "Steps unknown". An opt-in usage ledger (`HERMES_USAGE_LEDGER=capture`) records per-run usage with honest completeness, and an authenticated Pocket update channel serves APK releases from a local directory. A worker's card joins its mission only when the worker holds that card's live claim, so a terminal cannot plant cards in another room's mission; inside a worker run `hermes kanban create` records the worker profile and refuses `--created-by`. Outside a run, `--created-by` now defaults to the active profile instead of `user`. Idempotency keys starting `role-step:` or `role-replan:` are reserved for role plans, and `tenant` is limited to 256 characters. The board gains a small index for mission reads, built once on the first connect after adoption. Old event pruning keeps only a card's mission link, not its workspace, branch or tenant. On Local Home linked-task progress wins over a one-card mission, and account bearers see only their own rooms. A worker now proves its claim with a secret per-run token that never appears in events or `show`; Pocket missions, usage, cost and updates answer only the owner (Basic login, or `HERMES_POCKET_OWNER_SUBJECTS` for other sign-in providers); too many links on a mission flag it instead of hiding it, and never hide a stuck or waiting step. Boards created before the token existed keep running card workers: the column is added on first open. Codex-runtime workers' cards join their mission again. Local Home missions are owner-only for remote dashboard accounts. With the usage ledger on, a run sealed early (still running past two days) is read from observed totals, not the partial ledger. See [docs/pocket-missions.md](docs/pocket-missions.md).
+
+- On Linux, the Desktop window reconnects after Start gateway even when the host is slow to start the `hermes` command during a held stop.
+
+- Pocket missions follow-ups: the owner-only gate on missions, usage and cost now applies to every remote account WebSocket, with or without a subprotocol. A toolset change no longer hides lost usage capture when the opt-in usage ledger is on. Codex shell commands no longer receive the worker's claim token. A blank plan id in a room-chat `kanban_create` no longer splits the card from its parent's mission.
+
+- The Local Desktop update installer can hand the verified archive to the staging helper and cancel it safely before activation.
+- The new Local Desktop updater can unpack a verified source kit in private staging and check it before handoff.
+- The new Local Desktop updater can check a staged kit against the signed inventory.
+- The new Local Desktop updater verifies the exact archive handed to the installer.
+- Added signed release manifest checks for the new Local Desktop updater.
+- Added the Desktop update panel and Settings page for installs with the new Local updater.
+- Fresh Focus chats offer three editable prompt suggestions.
+- Split chat panes use consistent 32-pixel title rows.
+- Compact chats keep the transcript above the message editor as the draft grows.
+- Inline chat charts cap at 560 pixels and fit narrower conversations.
+- Settings uses an icon-only configuration actions button with a tooltip, an accessible name, and a visible keyboard focus outline.
+- Typography uses short Zoom and Text size labels and explains which parts of the app each setting resizes.
+- Settings Search uses one search row with a Back arrow that opens the full command palette.
+- Settings organizes both the sidebar and the compact menu into General, Connections, Security, and Advanced.
+- Gateway Settings keeps Save and reconnect as the main action. Its arrow opens Save for next restart, and Local write errors stay beside the controls.
+- Gateway Settings keeps the Keychain switch beside its label, with the same storage explanation underneath.
+- Gateway Settings has a single Open logs row. Searching for Diagnostics takes keyboard focus directly to the button.
+- History names other profiles and labels both chats when they share a title across profiles.
+- History shows a spinner during saved-message search and a profile count you can open to see which profiles were skipped.
+- History hides the Pinned section when there are no pinned chats.
+- Preview saved chat messages alongside the History list on wide windows or in a full-width view on narrow windows.
+- History keeps one heading while you switch between the Chats and Projects tabs.
+- Keyboard focus outlines the whole Files row and still marks the Remove or Restore button when it is active.
+- Collection previews open in a right-side drawer with Edit page and Close controls in the header.
+- Open the selected collection’s Trash from the Files sidebar to find and restore removed items.
+- Files collections use compact rows. Remove appears on hover or keyboard focus and stays visible on touch devices.
+- Use one Add menu in Files to create collections and add pages or files.
+- Files has simpler headings and shows a lock on owner-only collections.
+- Reconnect to Local Hermes directly from an open Work card when the gateway goes offline.
+- The Work drawer status chip frees up space. Copy the full card ID from Task actions.
+- Work card Activity shows a step-by-step timeline of recorded events.
+- The Work card drawer groups properties in a compact icon grid and hides empty fields.
+- Open the Work overflow menu to show or hide Orchestration settings.
+- Work shows a preview of the board layout during its first load and keeps available cards visible while updating.
+- Work cards show installed Local pets, compact run times, and a dot for raised priority. Copy task IDs from the card drawer.
+- Work shows Running, Ready, and Blocked counts in tiles. Use the question mark to reopen board help.
+- Work puts the board picker and three view icons in one header. Open the board menu for History.
+- Current Work groups empty columns behind a single control and reveals them when you drag a card. Current Work and History each show their total once.
+
+- The compact Settings menu uses available width for localized view names.
+
+- Type a view name in the compact Settings menu without opening Search.
+
+- Read long view names in the compact Settings menu.
+
+- Read Settings view labels in the narrow titlebar at high zoom, with two lines for longer names. The Actions menu stays inside the window.
+
+- Read full provider card names in API keys at high zoom.
+
+- Press Tab once to reach the provider key selected in Search.
+
+- Read Settings field and credential names, context, and section headings in Search at high zoom.
+
+- Find provider keys by their environment variable names in global Search and Settings Search.
+
+- Open chat from a Local approval moves keyboard focus to the matching request for review.
+- Pending Local approvals show each bot’s installed pet beside its name when the profile match is exact.
+- Local approvals show the agent’s current iteration when the running turn reports it.
+- Local approvals show the linked Work card’s title when the card still matches the active run.
+- Local approvals show a bot’s configured role beside its task context when the profile match is current and unique.
+- Approval descriptions follow the dialog body text size and line spacing.
+- You can select approval command text across wrapped lines in the inbox.
+- Approval commands use the dialog body text size and keep their fixed-width formatting.
+- The approval sheet shows requests closer to its title, with connection context available to screen readers.
+- Pending requests and recent Pocket decisions show ages in the selected Hermes language.
+- Pending approvals show a title or goal when available. Copy card ID is in the approval’s actions menu.
+- Bot Monitor’s Table groups activity and usage into five columns and marks missing values with an em dash.
+- Switch Bot Monitor to Team to see roles, status, and worker progress on cards. Open a card for recorded tokens, cost, and model.
+- Clicking a Bot Monitor row opens its chat. Open chat stays available on the keyboard.
+- Bot Monitor keeps keyboard focus on status filters when window size or zoom switches between chips and the compact picker.
+- Bot Monitor shows how many searched rows match each status filter, including in the compact picker.
+- The Local inbox bell stays in Device & profile on Bots, Chat and Work.
+- Manual roster refresh is available from Bot actions. Periodic updates continue while the view is open.
+- The Bots header keeps New bot primary and groups team management and group chat in the adjacent menu.
+- Bot Monitor reports show their source, bot profile and capture time together, with retained reports marked.
+- Bot Monitor shows its search and filters sooner. Open Details for the bot count and explanations of reported activity and usage.
+- Bot Monitor uses a compact status picker at very high zoom so all five choices remain reachable.
+- Model settings keeps a refused API key masked and shows the error beside the field. A corrected retry prepares the model selection for Apply.
+- During provider setup, a refused API key stays masked and ready to retry, with a message at the password field.
+- Edit API keys at high zoom with a full-width field when space is tight and Save and Remove controls that stay inside the card.
+- API-key save errors appear at the password field and keep the draft available for a retry.
+- Account removal errors are announced and return lost keyboard focus to Cancel. Tab reaches the retry action.
+- Accounts shows confirmation after removing an account and returns keyboard focus to the Accounts heading.
+- Canceling account removal returns keyboard focus to the Remove button.
+- Connected account names and status wrap at high zoom, and Accounts fits without sideways scrolling.
+- In Accounts, open Other providers and press Tab to reach the first provider.
+- API Keys keeps keyboard focus on the selected profile while its keys load. Unsaved drafts clear when you switch profiles.
+- Find and open Custom Endpoints from either global Search or Settings Search. Page names and breadcrumbs wrap. API Mode choices, form actions, and saved endpoint card controls stay visible at high zoom. Canceling deletion returns focus to Delete. New Endpoint and saved endpoint cards take you to the Name field. Test and Save results appear beside the form controls. Use changes to Active on the selected card and keeps keyboard focus. Confirmed deletion shows its result before returning focus to the endpoint list. Profile switches keep keyboard focus on the selected profile, and long names wrap at high zoom.
+
+- Find the same configuration field again in Settings Search and it flashes each time.
+
+- Keep typing in reopened Settings Search while an earlier result finishes scrolling into view.
+
+- Open Gateways from Search with the keyboard, then press Escape to return to Search.
+
+- Close the last saved chat with Cmd+W or Ctrl+W and keep using the rail button you were on.
+
+- Close a saved chat tab with Cmd+W or Ctrl+W and keep typing in the draft underneath.
+
+- Close a tab above the primary saved chat with Cmd+W or Ctrl+W and keep typing in its editor.
+
+- Close a saved chat with Cmd+W or Ctrl+W and keep typing in the neighboring chat that appears.
+
+- Close a saved chat with Cmd+W or Ctrl+W. If Work returns, typing starts in Filter cards.
+
+- If a saved chat opened with the keyboard fails to load, press Enter on the focused Retry button.
+
+- Open a saved message with the keyboard and keep focus in its tab while the chat loads.
+
+- On Work, open Search with Cmd+K or Ctrl+K. Press the shortcut again or press Escape from the Search root to return to the control you were using.
+
+- Press Escape to close Search on Home or Work and return keyboard focus to the Search button that opened it.
+
+- Search shows saved-chat actions on their own when command search has no matches.
+
+- See highlighted saved-message matches in narrow Search results, even when a long excerpt comes before the match.
+
+- Read the full Search all saved chats action at high zoom, even when the search term is long.
+
+- Return keyboard focus to the Work button that opened New task when you cancel or press Escape.
+
+- Search and scroll Local Bots at high zoom. The compact header keeps Monitor, team actions, and Refresh within reach of the roster.
+
+- Reach Chat history search without scrolling at high zoom. History only shows Pinned when it has pinned chats.
+
+- Scroll through Local Files at high zoom without horizontal clipping. Collection navigation, search, and previews stay reachable.
+
+- Scroll the Local Work board at high zoom to reach cards below its controls.
+
+- Use the Local Rooms list and composer at high zoom. Room actions use compact icons, and long names stay available from their tooltips.
+
+- Use Local Settings at high zoom without the section picker, Actions, Search, and Close overlapping. Actions uses an icon at the tightest widths.
+
+- Read the full Chat caption in French and the Local connection status in narrow, zoomed windows. At the tightest widths, switch between Wide and Focus from Device & profile.
+
+- See a bot’s pet beside its linked step on Local Home when its portrait is available in Team pets.
+
+- See a preview of linked step names and their status on Local Home, including completed steps.
+
+- Start a new mission from Local Home. Work opens its Triage form for the board you were viewing.
+
+- See how many bots were working at the selected board’s last update on Local Home. Each bot counts once.
+
+- See how many missions are active or stuck on the selected board at the top of Local Home.
+
+- See today’s completed-task count for the selected board at the top of Local Home.
+
+- See seven days of completed tasks for the selected board on Local Home.
+
+- See assigned Team pets on Local Home, even with desktop Characters off.
+
+- See linked-task completion on Local Home mission cards. Missions without step data show Steps unknown.
+
+- Undo a Local Home approval or denial while the response is pending. Desktop checks that the request is still current before sending.
+
+- Open the Local Inbox from a compact header bell or from Waiting for you on Home.
+
+- Local Desktop opens Home by default. Turn on Reopen Last Chat on Launch in Appearance to resume your last chat or page.
+
+- Open All features from Search (Ctrl+K or ⌘K), including in narrow Local Desktop windows.
+
+- Switch between Wide and Focus from the Local Chat header, even in a narrow window.
+
+- Open the work summary from Activity on Local Home. Closing it returns keyboard focus to the All button.
+
+- Find chat files and shared collections under Files. Existing Hub links and searches still open the same store.
+
+- In Local Chat, New chat sits beside the tabs and opens an empty tab while keeping your current draft.
+
+- Review the exact command and approve once or deny eligible Local requests from the Home panel.
+
+- Local Home shows questions and approvals under Waiting for you. Open Inbox to review and answer them without leaving Home.
+
+- The Local Home icon shows how many owner requests are waiting while you work elsewhere. The badge clears when you open Home or answer the last request.
+
+- Local Home lists current missions. Filter by Working, Stuck, or Asking and open a card in Work. Home shows linked-task progress when available.
+
+- The Local navigation rail opens Home with live Work board counts and shortcuts to Work and Catch up.
+
+- Long room names fit the Rooms list in narrow windows, and room titles and member names wrap inside the workspace.
+
+- Escape dismisses Settings Search and returns focus to the control that opened it. Settings stays on the current page. The Back icon stays visible at high zoom.
+
+- In narrow Settings windows, Search sits below the navigation row so the section picker, Actions and Close remain easy to click.
+
+- Local Gateway status in Settings and the chat toolbar shows how many peer and Pocket account connections are open on the gateway listener. Reopen the status menu or refresh Settings for a new count.
+
+- Stable overlay layer (`patches/stable-overlay/`, applied after stable-full): the Pocket server ports the Pocket app uses (pets, card actions, cost read, scoped issuer and their canonical base) beside the stable-full Pocket RPC surface, Linux Desktop Start/Stop/Restart of the kit gateway user unit, and a Legion update identity that never falls back to upstream. [Overlay notes](docs/stable-overlay.md), [Linux install route](docs/linux-install-update.md).
+
+## v0.36.1 — Clearer time and size labels
+
+- Relative dates and the last update time now switch units when rounding reaches a minute, an hour or a day.
+- Agent runs, tool calls and installation steps carry rounded seconds into minutes. A step that takes just under two minutes now reads “2m 0s” instead of “1m 60s”.
+- File previews, pasted text and memory usage switch to megabytes when rounding reaches 1,024 kilobytes. File previews and download speeds drop the extra decimal when a value rounds to ten.
+- Model downloads now show “1 min” as the estimate reaches a minute and “1.0 GB/s” as the speed reaches a gigabyte per second.
+
+Rebuild Desktop from this kit to see the changes. The standalone installer
+needs a separate rebuild. These fixes affect labels only. Linux Desktop tests
+and build checks passed, along with the installer timer tests. Native macOS
+checks are still pending.
+
 ## v0.36.0 — Owner Inbox and Work Cards
 
 Answer waiting bots from one inbox on the active connection, then open the

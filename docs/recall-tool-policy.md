@@ -30,11 +30,11 @@ For an existing example profile with the pinned default defer list:
 ```sh
 : "${HERMES_BIN:?Select the supported native Hermes executable}"
 : "${RECALL_FRAGMENT:?Select examples/native/recall-tools.fragment.json}"
-"$HERMES_BIN" --profile legion-archivist-codex config path
+"$HERMES_BIN" --profile legion-archivist-claude config path
 # Continue only after confirming this is the intended profile and recording its prior value.
 recall_deferred_tools=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["tools"]["tool_search"]["defer"]))' "$RECALL_FRAGMENT")
-"$HERMES_BIN" --profile legion-archivist-codex config set tools.tool_search.defer "$recall_deferred_tools"
-"$HERMES_BIN" --profile legion-archivist-codex config get tools.tool_search.defer
+"$HERMES_BIN" --profile legion-archivist-claude config set tools.tool_search.defer "$recall_deferred_tools"
+"$HERMES_BIN" --profile legion-archivist-claude config get tools.tool_search.defer
 ```
 
 Select any other profile explicitly. The native per-key setter preserves unrelated

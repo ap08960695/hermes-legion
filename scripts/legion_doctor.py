@@ -80,7 +80,10 @@ def diagnose(*, team=None, bundle=None, checkout=None, phase='installed', snapsh
         checks.append({'code': 'checkout-not-inspected', 'status': 'unknown'})
     else:
         try:
-            verify(checkout, read_json(manifest if manifest is not None else ROOT / 'patches/manifest.json'), phase)
+            # A list selects stacked layers, e.g. stable-full then stable-overlay.
+            selected = ([read_json(path) for path in manifest] if isinstance(manifest, list)
+                        else read_json(manifest if manifest is not None else ROOT / 'patches/manifest.json'))
+            verify(checkout, selected, phase)
             checks.append({'code': 'pinned-checkout-' + phase, 'status': 'pass'})
         except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
             checks.append({'code': 'checkout-incompatible', 'status': 'fail'})
@@ -95,7 +98,8 @@ def main():
     parser.add_argument('--team', type=Path)
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--checkout', type=Path)
-    parser.add_argument('--manifest', type=Path, help='explicit patch manifest; requires --checkout')
+    parser.add_argument('--manifest', type=Path, action='append',
+                        help='explicit patch manifest, repeat for stacked layers; requires --checkout')
     parser.add_argument('--skill-copy', type=Path, help='explicit installed goal-driven-execution directory')
     parser.add_argument('--phase', choices=['base', 'installed'], default='installed')
     parser.add_argument('--snapshot', type=Path)

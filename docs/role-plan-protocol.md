@@ -185,15 +185,39 @@ After Local reconnect, new board edits refresh the open card.
 If you close the drawer or switch cards while confirmation is pending, a
 successful ACTION still appears on the board without changing your view.
 
-**Proceed** confirms the current preview. **Sequence after conflicting cards**
-adds those cards as native prerequisites. These buttons keep keyboard focus
-while confirmation is pending. A changed preview places the warning before
-the revised overlaps and confirmation buttons. If focus is on a confirmation
-choice, it returns to **Check declared writes**. Pressing Enter there
+**Proceed** confirms the current preview and keeps the plan's existing
+prerequisites. The ACTION drawer lists completed and open prerequisite cards
+under **Dependencies**. Select a card there to open it. If you opened ACTION
+from the board, Escape returns focus to its button when it is still in place.
+Press Enter to reopen the card. If a refresh removes that button while
+the same board is open, Escape moves focus to **Filter cards…**.
+
+If a timeout or connection failure leaves a confirmation's outcome
+unknown, Work explains that ACTION may already exist. The last check
+stays visible, and confirmation choices return only after a fresh
+**Check declared writes**. If the gateway already created ACTION,
+the check opens that card. For a saved **Sequence**, the original peer
+cards remain listed under **Dependencies**. If the first confirmation did
+not create ACTION, the check shows the current overlaps. Choose a
+confirmation again to create the card using that fresh check.
+If Local is still offline after a gateway restart, select **Reconnect**
+inside the THINK drawer. The drawer keeps the selected checkout and
+returns keyboard focus to **Check declared writes** after you activate
+Reconnect. Once connected, run Check to recover the saved ACTION.
+
+Choose **Sequence after conflicting cards** to add the overlapping cards
+as prerequisites. These buttons keep keyboard focus while confirmation is pending. A changed
+preview places the warning before the revised overlaps and confirmation
+buttons. If focus is on a confirmation choice, it returns to **Check declared
+writes**. Pressing Enter there
 rechecks the paths. To create the ACTION, select a confirmation choice again.
+If another overlapping card appears before the gateway handles **Sequence**,
+review the updated list and choose **Sequence after conflicting cards** again.
+The new ACTION waits for every card in that list.
 **Re-scope** leaves the step
 uncreated so THINK can submit a new plan. After activating **Re-scope** with
-the keyboard, focus returns to **Check declared writes**. A changed conflict
+the keyboard, focus returns to **Check declared writes** and the checkout
+stays selected. Press Space there to run another preview. A changed conflict
 set requires a fresh confirmation. A direct `kanban_create` with a confirmed overlap returns
 the conflicting cards and paths before creating an ACTION. An existing native
 dependency can already sequence the work.

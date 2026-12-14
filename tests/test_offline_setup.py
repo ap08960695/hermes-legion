@@ -49,19 +49,19 @@ class SetupTests(unittest.TestCase):
         out = json.loads(result.stdout)
         self.assertFalse(out['written'])
         self.assertIn('--- /dev/null', out['diff'])
-        self.assertIn('+++ profiles/legion-artificer-codex/config.example.json', out['diff'])
+        self.assertIn('+++ profiles/legion-artificer-claude/config.example.json', out['diff'])
         self.assertEqual(sorted(x.name for x in self.base.iterdir()), ['models.json', 'team.json'])
 
     def test_generated_configs_are_targeted_no_fallback_and_doctor_accepts_bundle(self):
         dest = self.base / 'bundle'
         result = self.generate(dest)
         self.assertEqual(result.returncode, 0, result.stderr)
-        cfg = json.loads((dest / 'profiles/legion-artificer-codex/config.example.json').read_text())
-        self.assertEqual(cfg['model'], {'provider': 'openai-codex', 'default': 'example-model'})
+        cfg = json.loads((dest / 'profiles/legion-artificer-claude/config.example.json').read_text())
+        self.assertEqual(cfg['model'], {'provider': 'anthropic', 'default': 'example-model'})
         self.assertEqual(cfg['fallback_providers'], [])
         self.assertEqual(cfg['fallback_model'], [])
         self.assertNotIn('delegation', cfg)
-        self.assertTrue((dest / 'profiles/legion-forge-web/SOUL.md').read_text().strip())
+        self.assertTrue((dest / 'profiles/legion-legatus/SOUL.md').read_text().strip())
         self.assertFalse(any(x.name in ['auth.json', '.env', 'config.yaml'] for x in dest.rglob('*')))
         result = self.cli('legion_doctor.py', '--bundle', dest)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -114,7 +114,7 @@ class SetupTests(unittest.TestCase):
             with self.subTest(change=change):
                 dest = self.base / change
                 self.assertEqual(self.generate(dest).returncode, 0)
-                soul = dest / 'profiles/legion-artificer-codex/SOUL.md'
+                soul = dest / 'profiles/legion-artificer-claude/SOUL.md'
                 if change == 'missing': soul.unlink()
                 if change == 'altered': soul.write_text('changed')
                 if change == 'extra': (dest / 'extra.json').write_text('{}')
@@ -125,7 +125,7 @@ class SetupTests(unittest.TestCase):
     def test_doctor_semantics_reject_fallback_even_when_inventory_hash_is_updated(self):
         import hashlib
         dest = self.base / 'bundle'; self.assertEqual(self.generate(dest).returncode, 0)
-        rel = 'profiles/legion-artificer-codex/config.example.json'; f = dest / rel
+        rel = 'profiles/legion-artificer-claude/config.example.json'; f = dest / rel
         raw = json.loads(f.read_text()); raw['fallback_model'] = [{'provider': 'example'}]
         f.write_text(json.dumps(raw)); manifest = json.loads((dest / 'bundle.json').read_text())
         for row in manifest['files']:
@@ -168,6 +168,11 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((ROOT / 'must-not-be-created').exists())
 
     def test_empty_web_model_suffix_is_refused(self):
+        # The default team has no Web lane (retired 2026-11-30); the retired template stays guarded.
+        self.team = json.loads((ROOT / 'examples/team.full.json').read_text())
+        self.models = {p['id']: ('chatgpt-web/example-model' if p['id'].endswith('web') else 'example-model')
+                       for p in self.team['profiles']}
+        self.assertEqual(self.generate(self.base / 'ok').returncode, 0)
         self.models['legion-forge-web'] = 'chatgpt-web/'
         self.assertNotEqual(self.generate(self.base / 'bundle').returncode, 0)
 
@@ -187,6 +192,9 @@ class SetupTests(unittest.TestCase):
         self.addCleanup(checkout.temp.cleanup)
         selected = self.base / 'selected-manifest.json'
         selected.write_text(json.dumps(checkout.manifest))
+        # A second, empty layer on the same pin: --manifest repeats to stack layers.
+        layer = self.base / 'second-layer-manifest.json'
+        layer.write_text(json.dumps({**checkout.manifest, 'files': []}))
         for profile in self.team['profiles']:
             profile['model'] = self.models[profile['id']]
         team, _ = self.inputs()
@@ -211,6 +219,11 @@ class SetupTests(unittest.TestCase):
                 self.assertIn({'code': 'pinned-checkout-' + phase, 'status': 'pass'}, report['checks'])
                 self.assertEqual({p.name: p.read_bytes() for p in checkout.root.glob('*.py')}, before)
                 self.assertEqual(checkout.git('status', '--porcelain'), status)
+                stacked = self.cli('legion_doctor.py', '--team', team, '--checkout', checkout.root,
+                                   '--phase', phase, '--manifest', selected, '--manifest', layer)
+                self.assertEqual(stacked.returncode, 0, stacked.stderr + stacked.stdout)
+                self.assertIn({'code': 'pinned-checkout-' + phase, 'status': 'pass'},
+                              json.loads(stacked.stdout)['checks'])
 
     def test_doctor_selected_manifest_refusals_do_not_echo_private_input(self):
         from test_release_tools import CheckoutTests

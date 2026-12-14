@@ -38,22 +38,22 @@ if [ "$legion_actual_config_path" != "$HERMES_HOME/config.yaml" ]; then
   echo "The executable did not select the requested private home. Stop and inspect it." >&2
   exit 1
 fi
-"$HERMES_BIN" profile create legion-artificer-codex --no-alias --description "Implementation worker: code, offline tests and artifact handoff."
-"$HERMES_BIN" profile create legion-artificer-claude --no-alias --description "Implementation worker on an alternate authorized native provider."
-"$HERMES_BIN" profile create legion-forge-web --no-alias --description "Public-data Web coding specialist with verified worker tools."
+"$HERMES_BIN" profile create legion-legatus --no-alias --description "Captain: coordinate, specify, route and inspect evidence."
+"$HERMES_BIN" profile create legion-artificer-claude --no-alias --description "Implementation worker: code, offline tests and artifact handoff."
+"$HERMES_BIN" profile create legion-auditor-claude --no-alias --description "Independent reviewer of another worker's output."
 ```
 
 These native commands create only the three named profiles in the selected home. They do not install the full 34-profile team. Do not use `--clone`, `--clone-all`, `--clone-channels` or automatic imports as a privacy shortcut. Profile creation can notify a multiplexer serving that home; this is why a genuinely fresh home/installation is required. Do not run this recipe against active profiles.
 
 ## 2. Configure each new bot and install its role instructions
 
-First choose three supported model IDs from existing, authorized routes. Do not run inference or an allowance probe to fill these variables.
+The default team is Claude-only (see [default providers](bot-roles.md#default-providers)): Opus for thinking/planning roles, Sonnet for base and action workers, Haiku for compression. Confirm each ID is available on your authorized Anthropic route. Do not run inference or an allowance probe to check it.
 
 ```sh
-# Replace these values; they are explanatory placeholders, not account IDs or keys:
-export LEGION_CODEX_MODEL="CHOOSE_EXISTING_MODEL_ID"
-export LEGION_CLAUDE_MODEL="CHOOSE_EXISTING_MODEL_ID"
-export LEGION_WEB_MODEL="chatgpt-web/CHOOSE_EXISTING_WEB_MODEL_ID"
+# Model IDs, not account IDs or keys:
+export LEGION_THINK_MODEL="claude-opus-5-5"
+export LEGION_BASE_MODEL="claude-sonnet-5-5"
+export LEGION_COMPRESSION_MODEL="claude-haiku-5-5"
 ```
 
 After replacing the placeholders, use native `config set` rather than overwriting the whole YAML file. The function preserves unrelated native settings/caps and explicitly clears both current and legacy fallback chains. It operates only on the fresh profiles created above.
@@ -74,30 +74,33 @@ legion_configure_profile() {
   "$HERMES_BIN" -p "$legion_profile" config set "credential_pool_strategies.$legion_provider" fill_first
   cp "$legion_soul" "$HERMES_HOME/profiles/$legion_profile/SOUL.md"
 }
-legion_configure_profile legion-artificer-codex openai-codex "$LEGION_CODEX_MODEL" "$LEGION_ROOT/profiles/artificer/SOUL.md"
-legion_configure_profile legion-artificer-claude anthropic "$LEGION_CLAUDE_MODEL" "$LEGION_ROOT/profiles/artificer/SOUL.md"
-legion_configure_profile legion-forge-web openai-codex "$LEGION_WEB_MODEL" "$LEGION_ROOT/profiles/web/forge-web/SOUL.md"
-"$HERMES_BIN" -p legion-artificer-codex config get model.provider --json
-"$HERMES_BIN" -p legion-artificer-codex config get model.default --json
-"$HERMES_BIN" -p legion-artificer-codex config get fallback_providers --json
-"$HERMES_BIN" -p legion-artificer-codex config get fallback_model --json
+legion_configure_profile legion-legatus anthropic "$LEGION_THINK_MODEL" "$LEGION_ROOT/profiles/legatus/SOUL.md"
+legion_configure_profile legion-artificer-claude anthropic "$LEGION_BASE_MODEL" "$LEGION_ROOT/profiles/artificer/SOUL.md"
+legion_configure_profile legion-auditor-claude anthropic "$LEGION_BASE_MODEL" "$LEGION_ROOT/profiles/auditor/SOUL.md"
+for legion_profile in legion-legatus legion-artificer-claude legion-auditor-claude; do
+  "$HERMES_BIN" -p "$legion_profile" config set auxiliary.compression.provider anthropic
+  "$HERMES_BIN" -p "$legion_profile" config set auxiliary.compression.model "$LEGION_COMPRESSION_MODEL"
+done
+"$HERMES_BIN" -p legion-artificer-claude config get model.provider --json
+"$HERMES_BIN" -p legion-artificer-claude config get model.default --json
+"$HERMES_BIN" -p legion-artificer-claude config get fallback_providers --json
+"$HERMES_BIN" -p legion-artificer-claude config get fallback_model --json
 ```
 
-`profiles/native/*.config.example.json` contains the equivalent native settings for the other profiles; JSON is valid YAML. Use the selected provider/model and empty fallback fields without replacing an existing entire config file. A model placeholder may parse as a string but does not certify a live model. Review the corresponding family `SOUL.md` / Web instructions, add only applicable reusable skills, and set an explicit English worker description. Do not use `profile describe --auto` when additional model calls are prohibited.
+`profiles/native/*.config.example.json` contains the equivalent native settings for the other profiles; JSON is valid YAML. Use the selected provider/model and empty fallback fields without replacing an existing entire config file. A model placeholder may parse as a string but does not certify a live model. Review the corresponding family `SOUL.md`, add only applicable reusable skills, and set an explicit English worker description. Do not use `profile describe --auto` when additional model calls are prohibited.
 
 ## 3. Authenticate through the native flow
 
 For a shared root pool, run the supported interactive authentication flow in the selected private root. Choose accounts you already own or are authorized to use; do not paste keys into shell command arguments or into the repository.
 
 ```sh
-"$HERMES_BIN" auth add openai-codex
 "$HERMES_BIN" auth add anthropic
 ```
 
 Repeat only to add a genuinely different already-authorized account when the provider supports it. Re-authenticating the same underlying account does not create extra quota and can replace a single-use grant. For an intentionally independent profile-owned pool, use the native profile-specific flow instead:
 
 ```sh
-"$HERMES_BIN" -p legion-artificer-codex auth add openai-codex
+"$HERMES_BIN" -p legion-artificer-claude auth add anthropic
 ```
 
 A profile-specific login changes that profile's pool ownership; do not assume it remains part of a shared root pool. Resolve actual native account IDs/labels privately and keep all bots sharing an account in the same planning quota group. Never copy OAuth refresh tokens between profiles. `hermes auth list` is a status view; do not use refresh/reset commands or model requests as setup probes.

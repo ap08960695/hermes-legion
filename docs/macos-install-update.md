@@ -94,11 +94,15 @@ test ! -e "$HERMES_CHECKOUT"
 GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0 git -c core.hooksPath=/dev/null -c maintenance.auto=false clone --shared --no-checkout "$HERMES_EXISTING_SOURCE" "$HERMES_CHECKOUT"
 GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0 git -C "$HERMES_CHECKOUT" -c core.hooksPath=/dev/null -c core.autocrlf=false -c gc.auto=0 checkout --detach "$legion_base_commit"
 python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase base \
-  --manifest "$LEGION_ROOT/patches/stable-full/manifest.json"
-git -C "$HERMES_CHECKOUT" apply --check "$LEGION_ROOT/patches/stable-full/0001-stable-full.patch"
-git -C "$HERMES_CHECKOUT" apply "$LEGION_ROOT/patches/stable-full/0001-stable-full.patch"
+  --manifest "$LEGION_ROOT/patches/stable-full/manifest.json" \
+  --manifest "$LEGION_ROOT/patches/stable-overlay/manifest.json"
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply -
 python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase installed \
-  --manifest "$LEGION_ROOT/patches/stable-full/manifest.json"
+  --manifest "$LEGION_ROOT/patches/stable-full/manifest.json" \
+  --manifest "$LEGION_ROOT/patches/stable-overlay/manifest.json"
 ```
 
 A shared clone borrows the original Git object store. Keep that store available and do not prune it while the trial depends on it. This is an experiment-space saving, not an independent backup. Missing objects, a different base or changed files must stop preparation; do not force a checkout, fetch implicitly or patch the running installation.
@@ -295,6 +299,29 @@ the system temp directory for its singleton socket when only
 attach without using launchd. Keep the nonlocal network deny in place.
 
 After the backend import repair, two native Electron interaction tests passed on the Mac: answer cards fit beside an open artifact in a narrow chat tile, and the freshly packaged app cold-restored a synthetic older session absent from the first history page. Local mock-provider requests remained zero. Tests used an isolated home and a network sandbox that permitted loopback/Unix IPC but denied external networking. An earlier guard that also blocked Chromium's local singleton socket was a harness error, not evidence that a real owner instance should be terminated. These two checks are not a full Mac UI audit, signed distribution or production-app migration.
+
+### Check a cold Local Work launch
+
+Use the same loopback and filesystem fence for this smoke. Place a
+disposable arm64 package under a fresh physical `HERMES_E2E_RUN_TMP`
+directory. Set the trial environment before invoking the Work test.
+
+```sh
+export HERMES_E2E_WORK_PACKAGED_APP="$HERMES_E2E_RUN_TMP/Hermes.app"
+export HERMES_E2E_WORK_CREATE_PYTHON="$LEGION_TRIAL/py/bin/python"
+export HERMES_E2E_WORK_CREATE_OUTPUT="$LEGION_TRIAL/work-proof"
+cd "$HERMES_CHECKOUT/apps/desktop"
+"$HERMES_NODE" ../../node_modules/playwright/cli.js test \
+  e2e/local-work-history.spec.ts --workers=1 --grep 'Cold Local Work'
+```
+
+The test checks that Electron runs the requested package and loads the
+renderer from that bundle. It opens a synthetic Work card by keyboard and
+records one exact gateway detail read, zero Work writes and zero inference
+prompts. The output directory contains the open card screenshot and a JSON
+audit with the launch mode. To exercise the same path using a built source
+checkout, omit `HERMES_E2E_WORK_PACKAGED_APP`. The audit then reports
+`source`. The packaged acceptance gate requires a `packaged` audit.
 
 Adopt only after the [deployment acceptance checklist](acceptance-checklist.md) passes in the intended environment. Keep the exact previous source/package until the new version has been accepted, then retire only explicitly owned trial outputs. See [storage and backups](storage-and-backups.md) for retention boundaries.
 

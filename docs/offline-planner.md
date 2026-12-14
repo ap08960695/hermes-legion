@@ -25,7 +25,7 @@ python3 scripts/legion_plan.py --team examples/team.full.json   --snapshot examp
 python3 scripts/legion_plan.py --team examples/team.full.json   --snapshot examples/snapshots/synthetic-ready.json   --tasks examples/scenarios/private-coding.json --now 1
 ```
 
-Profiles using the same account debit one group. The private task cannot select a public-only Web lane. Other ready eligible accounts can serve **new** sessions without increasing a cap.
+Profiles using the same account debit one group. The private task cannot select a public-only Web lane; the example Web lanes are retired and rank below every native twin. Other ready eligible accounts can serve **new** sessions without increasing a cap.
 
 ## Demonstrate session affinity and cooldown
 

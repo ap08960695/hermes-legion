@@ -362,7 +362,7 @@ No model call, account login, live session resume, service restart, dependency i
 
 ## A Captain-led team, not just role names
 
-The [full team example](../examples/team.full.json) describes **34 profiles**: Captain/planner, native-provider twins for thirteen specialist families, and six purpose-specific Web bots. Code, analysis, research, review, testing, documents, media, voice preparation, operations and maintenance have distinct responsibilities. No private bot names, accounts, avatars or persona files are copied.
+The [full team example](../examples/team.full.json) describes **34 profiles**: Captain/planner, native-provider twins for thirteen specialist families, and six retired purpose-specific Web bots (Claude is the default provider; see [default providers](bot-roles.md#default-providers)). Code, analysis, research, review, testing, documents, media, voice preparation, operations and maintenance have distinct responsibilities. No private bot names, accounts, avatars or persona files are copied.
 
 - [Team and workflow](team-workflow.md) · [complete role roster](bot-roles.md)
 - [Multiple accounts and native pool ownership](multi-account.md)
@@ -384,7 +384,7 @@ This repository contains generic source changes and synthetic examples. Live dat
 
 MIT licensed. Preserve the upstream copyright notice when redistributing included Hermes code. This project does not grant permission to bypass a provider's terms or limits.
 
-Native UI guides: [Hub and shared collections](shared-spaces.md), [Rich answers](rich-answers.md), and [Focus and Workflow](focus-workspace.md).
+Native UI guides: [Files and shared collections](shared-spaces.md), [Rich answers](rich-answers.md), and [Focus and Workflow](focus-workspace.md).
 
 Hosted Group Chats now keep empty profiles thread-free behind the native ready gate. See [idle hosted rooms](hosted-room-idle.md) for discovery, stop fencing and measured limits.
 

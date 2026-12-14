@@ -1,11 +1,57 @@
 #!/usr/bin/env python3
 """Run Desktop Vitest inside a prepared macOS loopback sandbox."""
 import argparse
+from contextlib import ExitStack, closing, suppress
 import os
 from pathlib import Path
+import select
 import shutil
+import signal
 import subprocess
 import sys
+
+
+def run_vitest(command, *, cwd, env):
+    interrupted = None
+
+    def remember_interrupt(signum, _frame):
+        nonlocal interrupted
+        if interrupted is None:
+            interrupted = signum
+
+    with ExitStack() as handlers:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            previous = signal.signal(signum, remember_interrupt)
+            handlers.callback(signal.signal, signum, previous)
+
+        if interrupted is not None:
+            return 128 + interrupted
+
+        with closing(select.kqueue()) as events, subprocess.Popen(
+            command, cwd=cwd, env=env, start_new_session=True,
+        ) as process:
+            try:
+                # Observe exit without reaping the process-group leader.
+                watch = [select.kevent(
+                    process.pid, filter=select.KQ_FILTER_PROC,
+                    flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT, fflags=select.KQ_NOTE_EXIT,
+                )]
+                try:
+                    while interrupted is None and not events.control(watch, 1, .25):
+                        watch = None
+                except ProcessLookupError:
+                    # A short-lived process can exit before registration.
+                    pass
+
+                if interrupted is None:
+                    return process.wait()
+                return 128 + interrupted
+            finally:
+                if process.returncode is None:
+                    # The leader still anchors this group ID, even after exit.
+                    with suppress(ProcessLookupError):
+                        os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
 
 
 def run(checkout, scratch, fence, hermes_python, test_args):
@@ -54,12 +100,12 @@ def run(checkout, scratch, fence, hermes_python, test_args):
         str(vitest), "run", "--configLoader", "runner", "--no-cache", "--no-color",
         "--maxWorkers", "1", *test_args,
     ]
-    return subprocess.run(command, cwd=desktop, env=env, check=False).returncode
+    return run_vitest(command, cwd=desktop, env=env)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", type=Path, help="prepared stable-full source checkout")
+    parser.add_argument("checkout", type=Path, help="prepared source checkout (stable-full + stable-overlay)")
     parser.add_argument("scratch", type=Path, help="empty, short scratch directory admitted by the sandbox")
     parser.add_argument("fence", type=Path, help="sandbox profile for loopback and the scratch directory")
     parser.add_argument("hermes_python", type=Path, help="prepared Hermes test interpreter")

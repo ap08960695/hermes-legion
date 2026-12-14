@@ -4,17 +4,17 @@ This release implements the approved interface in the native Hermes Desktop rend
 
 ## Find the work without a crowded sidebar
 
-Focus has four icon-led destinations: **Chat**, **Work**, **Bots**, and **Hub**. Hub replaces the former Library and Spaces doors. Short captions remain visible, and accessible names describe each control. **All features** opens a searchable catalog grouped by work, team capabilities, and system settings. Registered plugin pages are included when they become available.
+Local Desktop opens **Home** on launch. In Settings → Appearance → General, turn on **Reopen Last Chat on Launch** to resume your last chat or page. The Local Focus rail includes **Home**, **Chat**, **Work**, **Bots**, and **Files**. Files is the destination for chat outputs and shared collections. In **All features**, **File browser** opens the separate workspace file pane. Controls have accessible names. In the smallest windows, inactive destinations show icons with tooltips. Open **Search** (Ctrl+K or ⌘K) and choose **All features** for the catalog of work, team capabilities, and system settings. Registered plugin pages are included when they become available.
 
 Chat returns through the existing session-opening path. It does not create another conversation. Bots opens a full native workspace with role/source/status cards, search and group filters, using the existing canonical conversation rules; legacy installations fall back to the native roster or Profiles. Work opens an installed Kanban page, or the existing worker-runs page when no board is registered. Navigation never enables a plugin or dispatches a worker implicitly.
 
-Use **Wide** to switch from Focus to Workspace, and **Focus** to return. The existing native Simple/Advanced layout scopes preserve their separate arrangements and underlying display preferences. A one-time presentation migration selects Focus; it does not rewrite model, account, quota or bot configuration. Existing keyboard shortcuts and advanced tools remain available.
+In Local Chat, use the header icon labeled **Switch to Wide** or **Switch to Focus**. From other Local pages, use **Simple mode** in the command palette. The existing native Simple/Advanced layout scopes preserve their separate arrangements and underlying display preferences. A one-time presentation migration selects Focus; it does not rewrite model, account, quota or bot configuration. Existing keyboard shortcuts and advanced tools remain available.
 
 On a narrow viewport, the primary destinations move to a bottom bar. Motion uses short, finite transitions and a selection accent, with reduced-motion support. There is no added frame loop or background animation scheduler.
 
 ## Current work and task history
 
-Work uses the actual native Kanban board, card controls and detail dialog. Both main-window modes close the old permanent Sessions/Bots side pane so the canvas has its own space. **History** opens saved conversations directly. **All features → Sessions** opens the same history dialog. The old top-left sidebar trigger is absent in both Focus and Wide, and keyboard actions cannot restore the legacy Sessions/Bots column. Secondary-window layout controls retain their existing behavior. Click and touch selection work immediately, including when the pointer has not moved. Start a chat from the rail's **New chat**, Ctrl+N (⌘N on Mac) or the command palette. Drag **New chat** into a chat zone to choose its placement, or open its context menu for **Open in split**. The Sessions pane keeps project- and profile-scoped creation actions. The rail follows the focused destination: leaving the Bots pane for Work, Hub or Chat clears its highlight even if the roster remains mounted.
+Work uses the actual native Kanban board, card controls and detail dialog. Both main-window modes close the old permanent Sessions/Bots side pane so the canvas has its own space. **History** opens saved conversations directly. **All features → Sessions** opens the same history dialog. The old top-left sidebar trigger is absent in both Focus and Wide, and keyboard actions cannot restore the legacy Sessions/Bots column. Secondary-window layout controls retain their existing behavior. Click and touch selection work immediately, including when the pointer has not moved. In Local Chat, choose **New chat** beside the tabs to open an empty tab. Ctrl+T (⌘T on Mac) also opens a tab. Ctrl+N (⌘N on Mac) and the command palette can start a fresh chat in place. Drag **New chat** into a chat zone to choose its placement, or open its context menu for **Open in split**. The Sessions pane keeps project- and profile-scoped creation actions. The rail follows the focused destination: leaving the Bots pane for Work, Files or Chat clears its highlight even if the roster remains mounted.
 
 **Current work** excludes completed and archived columns. **History** shows terminal columns and initially mounts at most 50 cards per column; **Show more** adds another 50. Search still filters the complete board data already fetched from the native API, including older history beyond the visible batch. This bounds rendering, not backend fetching. It is not server pagination or an archive/delete operation. Unknown statuses remain in Current work rather than disappearing.
 
@@ -40,9 +40,9 @@ Use zoom, **Fit graph**, scrolling and keyboard focus. The initial graph is boun
 
 Workflow opts into links on the existing board read only while selected. It reuses native event invalidation and the existing fallback cadence. Selecting a node reuses the native task-detail query; it adds no model call, worker dispatch, automatic retry or separate polling loop. Reading the graph never changes task status.
 
-## Open files inside Hub
+## Preview chat files
 
-Click a file in **Hub** to open the internal viewer. Text and source files use the native read-only editor; HTML has a sanitized, opaque sandbox with scripts and external resource loading disabled. Images, PDFs, audio and supported video use embedded viewers. Image cards also have an explicit **Open** button.
+Click a file in **Files** to open the internal viewer. Text and source files use the native read-only editor; HTML has a sanitized, opaque sandbox with scripts and external resource loading disabled. Images, PDFs, audio and supported video use embedded viewers. Image cards also have an explicit **Open** button.
 
 **Browse containing folder** lists files and subfolders inside the same dialog. Selecting a file opens it within Hermes; **Copy path** copies its resolved location. Existing native file and size guards still apply. A bounded metadata preflight disables unsupported, missing, unreadable and oversized files before opening the viewer. Explicit Refresh rechecks the visible batch; there is no new polling loop. A successful click reads once before opening the dialog, so stale entries do not create a known-failing preview. Files that disappear after the check remain unavailable in the app. This view does not edit, rename, delete or execute files. Office/archive conversion is not included. Ordinary web links retain their existing link behavior.
 
@@ -50,11 +50,11 @@ A file read is pinned to its originating connection, profile and session. Relati
 
 ## Shared collections and richer answers
 
-[Hub collections](shared-spaces.md) provides local pages, explicitly imported file copies, selected read-only bot membership, and recoverable removal. It does not import old conversations or dispatch bots automatically. [Rich answers](rich-answers.md) documents native Markdown tables, Mermaid and opt-in cards with supplied images and sources.
+[Shared collections](shared-spaces.md) provides local pages, explicitly imported file copies, selected read-only bot membership, and recoverable removal. It does not import old conversations or dispatch bots automatically. [Rich answers](rich-answers.md) documents native Markdown tables, Mermaid and opt-in cards with supplied images and sources.
 
 ## Configure an existing session's goal
 
-Open **All features → Goal**, or **Catch up → Configure goal**. The form combines:
+Open **All features → Goal**. From Local Home, **Activity → All** also offers **Configure goal**. The form combines:
 
 1. The objective and an explicit completion criterion.
 2. Decision authority within the already approved scope.
@@ -69,9 +69,11 @@ A new goal uses the profile's existing `goals.max_turns`. Editing preserves its 
 
 Skill references do not enable tools, install skills or grant new permissions. Decision text does not waive owner, review, rights, spending or publication gates. Existing quotas and the no-paid-fallback policy remain controlling.
 
-## Catch up from evidence already received
+## Review activity from Local Home
 
-Catch up shows native goal and session state, provider notices, explicit process/session/time wait barriers, and links to unread finished conversations, worker runs and the output library. It reads existing stores only while open; it adds no polling, inference or replay mechanism.
+The Local header uses a bell for the Inbox. Home shows pending requests under **Waiting for you**, with **Open Inbox** for the full list. The Home navigation badge shows the pending count while another page is open.
+
+Choose **Home → Activity → All** to open the work summary. **Catch up** also opens it from **All features**. The panel shows native goal and session state, provider notices, explicit process/session/time wait barriers, and links to unread finished conversations, worker runs and the output library. It reads existing stores only while open; it adds no polling, inference or replay mechanism.
 
 A finished reply is distinguished from a completed goal. An unavailable snapshot remains **Not reported**, rather than being described as absent or successful. Wait targets and reported timestamps are shown without invented completion estimates.
 

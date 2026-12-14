@@ -21,8 +21,12 @@ desktop:
 For a Linux source build, the helper needs a C compiler and the X11 and Xext
 development libraries (`libx11-dev` and `libxext-dev` on Debian and Ubuntu).
 The runtime needs XWayland or Xorg, X Shape 1.1, `libX11.so.6` and
-`libXext.so.6`. Use the **Characters** switch and size selector in the
-Desktop title bar.
+`libXext.so.6`. Use a compositing session for transparent backgrounds.
+If the X11 window lacks a 32-bit visual, Desktop closes it before
+expanding it. Enable compositing before running the X11 fixture or using
+the **Characters** switch in the Desktop title bar.
+The input helper needs access to `/proc/self/fd` at startup to close
+descriptors inherited from Desktop before it connects to X11.
 
 ## What works where
 

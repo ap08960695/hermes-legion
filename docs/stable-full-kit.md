@@ -1065,21 +1065,24 @@ set -eu
 export LEGION_ROOT="$(pwd)"
 export HERMES_CHECKOUT="/absolute/path/to/new-hermes-stable-checkout"
 legion_manifest="$LEGION_ROOT/patches/stable-full/manifest.json"
-legion_patch="$LEGION_ROOT/patches/stable-full/0001-stable-full.patch"
+overlay_manifest="$LEGION_ROOT/patches/stable-overlay/manifest.json"
 legion_base_commit="$(python3 -c 'import json; print(json.load(open("patches/stable-full/manifest.json"))["upstream_commit"])')"
 test ! -e "$HERMES_CHECKOUT"
 git clone --depth 1 --branch v0.22.5 --no-checkout https://github.com/NousResearch/hermes-agent.git "$HERMES_CHECKOUT"
 git -C "$HERMES_CHECKOUT" checkout --detach "$legion_base_commit"
-python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase base --manifest "$legion_manifest"
-git -C "$HERMES_CHECKOUT" apply --check "$legion_patch"
-git -C "$HERMES_CHECKOUT" apply "$legion_patch"
-python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase installed --manifest "$legion_manifest"
+python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase base --manifest "$legion_manifest" --manifest "$overlay_manifest"
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply -
+python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase installed --manifest "$legion_manifest" --manifest "$overlay_manifest"
 ```
 
 A moved release tag, different source, unrelated edits or pre-existing added target
 must refuse. Do not force, fuzz, reset another person's work or stack full alternatives.
-The patch has one line of context; exact before hashes and the pinned commit remain
-mandatory. Native Git attributes preserve the PowerShell checkout's CRLF exception.
+The text patch has one line of context. The verified combined patch also includes
+Desktop images from the hashed asset sidecar. Exact before hashes and the pinned
+commit remain mandatory. Native Git attributes preserve the PowerShell checkout's CRLF exception.
 
 Use upstream's native package manager and matching frozen dependency groups. Do not
 repair an environment with raw pip/uv or substitute a different Python/Node runtime.
@@ -1121,8 +1124,9 @@ python3 scripts/run_macos_desktop_tests.py "$HERMES_CHECKOUT" "$SHORT_SCRATCH" \
 ```
 
 The runner uses a fresh home and socket directories. It stages an unprivileged,
-ad hoc signed copy of the system `ps` for the test process probes. Reuse the same
-sandbox rules and test filters with a fresh scratch directory for each revision.
+ad hoc signed copy of the system `ps` for the test process probes. SIGINT and
+SIGTERM stop its isolated Vitest process group. Reuse the same sandbox rules and
+test filters with a fresh scratch directory for each revision.
 
 For a Desktop merge comparison, run the same Vitest selection and environment
 on both revisions. Keep the console output and add
@@ -1218,10 +1222,12 @@ ready from its family label. Preserve native limits and diagnose unsupported rou
 ## Roll back an unused matching checkout
 
 ```sh
-python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase installed --manifest "$legion_manifest"
-git -C "$HERMES_CHECKOUT" apply --reverse --check "$legion_patch"
-git -C "$HERMES_CHECKOUT" apply --reverse "$legion_patch"
-python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase base --manifest "$legion_manifest"
+python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase installed --manifest "$legion_manifest" --manifest "$overlay_manifest"
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply --reverse --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-overlay | git -C "$HERMES_CHECKOUT" apply --reverse -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply --reverse --check -
+python3 "$LEGION_ROOT/scripts/prepare_desktop_source.py" --emit-patch | git -C "$HERMES_CHECKOUT" apply --reverse -
+python3 "$LEGION_ROOT/scripts/verify_checkout.py" "$HERMES_CHECKOUT" --phase base --manifest "$legion_manifest" --manifest "$overlay_manifest"
 ```
 
 This source reversal is not a live database restore. Keep the compact source/application

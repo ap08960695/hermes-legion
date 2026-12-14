@@ -39,9 +39,9 @@ def test_documented_profile_creation_uses_the_existing_native_parser():
     assert FILES, "copy the Legion native JSON fragments into the documented fixtures directory"
     parser = argparse.ArgumentParser()
     build_profile_parser(parser.add_subparsers(), cmd_profile=lambda: None)
-    args = parser.parse_args(["profile", "create", "legion-artificer-codex", "--no-alias",
+    args = parser.parse_args(["profile", "create", "legion-artificer-claude", "--no-alias",
                               "--description", "Synthetic implementation worker"])
-    assert args.profile_name == "legion-artificer-codex" and args.no_alias
+    assert args.profile_name == "legion-artificer-claude" and args.no_alias
     assert not args.clone and not args.clone_all and not args.clone_channels
 
 
@@ -83,14 +83,14 @@ def test_actual_create_configure_and_soul_walkthrough(monkeypatch, tmp_path, cap
     capsys.readouterr()
     native("config", "path")
     assert capsys.readouterr().out.strip() == str(home / "config.yaml")
-    names = ["legion-artificer-codex", "legion-artificer-claude", "legion-forge-web"]
+    names = ["legion-legatus", "legion-artificer-claude", "legion-auditor-claude"]
     for name in names:
         native("profile", "create", name, "--no-alias", "--description", "Synthetic test duty")
         target = profiles.get_profile_dir(name)
         assert target.is_relative_to(home) and target.is_dir()
         assert profiles.read_profile_meta(target)["description"] == "Synthetic test duty"
-        provider = "anthropic" if "claude" in name else "openai-codex"
-        model = "chatgpt-web/example-model" if name.endswith("web") else "example-model"
+        provider = "anthropic"  # Claude-only default team since 2026-11-30
+        model = "claude-opus-5-5" if name == "legion-legatus" else "claude-sonnet-5-5"
         token = set_hermes_home_override(target)
         try:
             # A pre-existing operator cap must survive the documented targeted updates.

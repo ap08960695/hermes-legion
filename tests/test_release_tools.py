@@ -1,12 +1,16 @@
 """Behavior checks use disposable repositories only; no Hermes or model imports."""
 import base64
+import gzip
 import hashlib
 import importlib.util
 import json
+import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +24,50 @@ def load(name):
 
 checkout = load("verify_checkout")
 release = load("verify_release")
+
+
+class OverlayWiringTests(unittest.TestCase):
+    """V36: stable-full ships only together with stable-overlay."""
+    FULL = {"patch_file": "patches/stable-full/0001-stable-full.patch"}
+    OVERLAY = {"patch_file": "patches/stable-overlay/0001-stable-overlay.patch"}
+
+    def test_full_alone_is_refused_even_with_wiring_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for phase in ("base", "installed"):
+                with self.assertRaises(ValueError):
+                    checkout.require_overlay(Path(tmp), [self.FULL], phase)
+
+    def test_installed_main_ts_must_carry_the_overlay_wiring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            main = Path(tmp) / checkout.MAIN_TS
+            main.parent.mkdir(parents=True)
+            main.write_text("registerTerminalIpc({})\n")
+            with self.assertRaises(ValueError):
+                checkout.require_overlay(Path(tmp), [self.FULL, self.OVERLAY], "installed")
+            main.write_text("\n".join(checkout.OVERLAY_WIRING))
+            checkout.require_overlay(Path(tmp), [self.FULL, self.OVERLAY], "installed")
+
+    def test_layer_free_manifests_are_not_affected(self):
+        checkout.require_overlay(Path("/nonexistent"), [{"files": []}], "installed")
+
+    def test_documented_gates_never_check_stable_full_alone(self):
+        # Every gate a doc tells the operator to run must pass require_overlay.
+        for doc in sorted((ROOT / "docs").glob("*.md")):
+            text = doc.read_text(encoding="utf-8")
+            for name, value in re.findall(r'^(\w+)="([^"\n]*)"$', text, re.M):
+                text = text.replace(f'"${name}"', value)
+            for command in re.split(r"(?<!\\)\n", text):
+                if ("verify_checkout.py" in command or "legion_doctor.py" in command) \
+                        and "stable-full/manifest.json" in command:
+                    self.assertIn("stable-overlay/manifest.json", command, f"{doc.name}: {command}")
+
+    def test_overlay_patch_adds_what_stable_full_lacks(self):
+        full = (ROOT / "patches/stable-full/0001-stable-full.patch").read_text(errors="replace")
+        over = (ROOT / "patches/stable-overlay/0001-stable-overlay.patch").read_text(errors="replace")
+        for marker in checkout.OVERLAY_WIRING:
+            self.assertTrue(any(l.startswith("+") and marker in l for l in over.splitlines()), marker)
+        self.assertFalse(any(l.startswith("+") and "protocol.handle(PREVIEW_PROTOCOL" in l
+                             for l in full.splitlines()))
 
 
 class CheckoutTests(unittest.TestCase):
@@ -51,6 +99,32 @@ class CheckoutTests(unittest.TestCase):
         (self.root / "module.py").write_text("result = 2\n")
         (self.root / "new.py").write_text("new = True\n")
         self.assertEqual(checkout.verify(self.root, self.manifest, "installed"), 2)
+
+    def test_layer_stack_uses_first_base_and_last_installed_image(self):
+        overlay = {"upstream_commit": self.manifest["upstream_commit"], "files": [
+            {"path": "module.py", "before_sha256": self.sha("result = 2\n"),
+             "after_sha256": self.sha("result = 3\n")},
+            {"path": "layer.py", "before_sha256": None, "after_sha256": self.sha("layer = True\n")},
+        ]}
+        stack = [self.manifest, overlay]
+        self.assertEqual(checkout.verify(self.root, stack, "base"), 3)
+        (self.root / "module.py").write_text("result = 2\n")
+        (self.root / "new.py").write_text("new = True\n")
+        self.assertEqual(checkout.verify(self.root, self.manifest, "installed"), 2)
+        with self.assertRaises(ValueError):
+            checkout.verify(self.root, stack, "installed")
+        (self.root / "module.py").write_text("result = 3\n")
+        (self.root / "layer.py").write_text("layer = True\n")
+        self.assertEqual(checkout.verify(self.root, stack, "installed"), 3)
+        with self.assertRaises(ValueError):
+            checkout.verify(self.root, self.manifest, "installed")
+        with self.assertRaises(ValueError):
+            checkout.verify(self.root, [self.manifest, dict(overlay, upstream_commit="0" * 40)], "installed")
+        broken = dict(overlay, files=[
+            dict(overlay["files"][0], before_sha256=self.sha("incorrect intermediate image")), overlay["files"][1],
+        ])
+        with self.assertRaisesRegex(ValueError, "layers do not match"):
+            checkout.verify(self.root, [self.manifest, broken], "installed")
 
     def test_readonly_verifier_does_not_run_a_checkout_fsmonitor_hook(self):
         hook = self.root / '.git' / 'monitor-hook'
@@ -122,6 +196,164 @@ class ReleaseTests(unittest.TestCase):
         manifest.write_text(json.dumps(inventory))
         return target
 
+    def staged_digest(self):
+        return self.sha((self.root / release.MANIFEST).read_bytes())
+
+    def staged_cli(self, digest):
+        return subprocess.run(
+            ["python3", str(ROOT / "scripts/verify_release.py"), "--root", str(self.root),
+             "--expected-manifest-sha256", digest], capture_output=True, text=True,
+        )
+
+    def test_staged_cli_accepts_the_exact_signed_inventory(self):
+        result = self.staged_cli(self.staged_digest())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "PASS: 3 release files; no changes made\n")
+
+    def test_staged_inventory_rejects_replacement_manifest_and_payload(self):
+        original = self.staged_digest()
+        payload = b"different but internally consistent\n"
+        (self.root / "README.md").write_bytes(payload)
+        path = self.root / release.MANIFEST
+        manifest = json.loads(path.read_text())
+        next(row for row in manifest["files"] if row["path"] == "README.md")["sha256"] = self.sha(payload)
+        path.write_text(json.dumps(manifest))
+        self.assertEqual(release.verify(self.root), 3)
+        with self.assertRaisesRegex(ValueError, "manifest digest"):
+            release.verify(self.root, expected_manifest_sha256=original)
+
+    def test_staged_inventory_rejects_changed_payload_under_unchanged_manifest(self):
+        (self.root / "README.md").write_text("changed content\n")
+        with self.assertRaisesRegex(ValueError, "unlisted or changed"):
+            release.verify(self.root, expected_manifest_sha256=self.staged_digest())
+
+    def test_staged_inventory_rejects_duplicate_signed_json_keys(self):
+        path = self.root / release.MANIFEST
+        canonical = path.read_text()
+        path.write_text('{"files": [],' + canonical[1:])
+        self.assertEqual(release.verify(self.root), 3)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            release.verify(self.root, expected_manifest_sha256=self.staged_digest())
+
+    def test_staged_inventory_rejects_files_ignored_by_legacy_and_empty_directories(self):
+        digest = self.staged_digest()
+        for name in (".git/config", "__pycache__/fixture.pyc", "fixture.pyc", "unexpected/"):
+            with self.subTest(name=name):
+                target = self.root / name
+                if name.endswith("/"):
+                    target.mkdir()
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(b"ignored metadata\n")
+                try:
+                    self.assertEqual(release.verify(self.root), 3)
+                    with self.assertRaisesRegex(ValueError, "unlisted staged"):
+                        release.verify(self.root, expected_manifest_sha256=digest)
+                finally:
+                    if target.is_dir():
+                        target.rmdir()
+                    else:
+                        target.unlink()
+                        if target.parent != self.root:
+                            target.parent.rmdir()
+
+    def test_staged_cli_rejects_case_folded_dir_collision_on_mac_or_linux(self):
+        path = self.root / release.MANIFEST
+        manifest = json.loads(path.read_text())
+        manifest["files"].extend({"path": name, "sha256": self.sha(b"example\n")}
+                                 for name in ("docs/a.md", "Docs/b.md"))
+        path.write_text(json.dumps(manifest))
+        result = self.staged_cli(self.staged_digest())
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("REFUSED", result.stderr)
+        with self.assertRaisesRegex(ValueError, "case-folded"):
+            release.verify(self.root, expected_manifest_sha256=self.staged_digest())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX file entry types")
+    def test_staged_inventory_refuses_symlinks_hardlinks_and_fifos(self):
+        digest = self.staged_digest()
+        payload = self.root / "README.md"
+        outside = self.root.parent / (self.root.name + "-outside")
+        outside.write_bytes(payload.read_bytes())
+        self.addCleanup(outside.unlink)
+        for create in (lambda: payload.symlink_to(outside), lambda: os.link(outside, payload),
+                       lambda: os.mkfifo(payload)):
+            payload.unlink(missing_ok=True)
+            create()
+            with self.assertRaisesRegex((ValueError, OSError), "regular single-link|staged file|symbolic link"):
+                release.verify(self.root, expected_manifest_sha256=digest)
+        index = self.root / release.MANIFEST
+        original = outside.with_name(outside.name + "-manifest")
+        index.rename(original)
+        self.addCleanup(original.unlink)
+        index.symlink_to(original)
+        with self.assertRaises((ValueError, OSError)):
+            release.verify(self.root, expected_manifest_sha256=digest)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX no-follow opens")
+    def test_staged_reader_checks_opened_file_after_directory_scan(self):
+        digest = self.staged_digest()
+        target = self.root.resolve() / "README.md"
+        with tempfile.TemporaryDirectory() as outside:
+            replacement = Path(outside) / target.name
+            replacement.write_bytes(target.read_bytes())
+            original_read = release._read_staged_regular
+
+            def replace_before_open(path, limit):
+                if path == target:
+                    path.unlink()
+                    path.symlink_to(replacement)
+                return original_read(path, limit)
+
+            with patch.object(release, "_read_staged_regular", side_effect=replace_before_open):
+                with self.assertRaises(OSError):
+                    release.verify(self.root, expected_manifest_sha256=digest)
+            self.assertTrue(target.is_symlink())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX descriptor checks")
+    def test_staged_manifest_closes_descriptor_when_opened_entry_is_a_directory(self):
+        digest = self.staged_digest()
+        manifest = self.root / release.MANIFEST
+        manifest.unlink()
+        manifest.mkdir()
+        actual_open = os.open
+        opened = []
+
+        def remember_open(*args):
+            descriptor = actual_open(*args)
+            opened.append(descriptor)
+            return descriptor
+
+        try:
+            with patch.object(release.os, "open", side_effect=remember_open):
+                with self.assertRaises((ValueError, OSError)):
+                    release.verify(self.root, expected_manifest_sha256=digest)
+            self.assertEqual(len(opened), 1)
+            with self.assertRaises(OSError):
+                os.fstat(opened[0])
+        finally:
+            for descriptor in opened:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+
+    def test_staged_inventory_bounds_manifest_and_payload_reads(self):
+        digest = self.staged_digest()
+        for name, cap in (("MAX_STAGED_MANIFEST_BYTES", 10), ("MAX_STAGED_FILE_BYTES", 10),
+                          ("MAX_STAGED_TOTAL_BYTES", (self.root / release.MANIFEST).stat().st_size + 10)):
+            with self.subTest(name=name), patch.object(release, name, cap):
+                with self.assertRaisesRegex(ValueError, "limit"):
+                    release.verify(self.root, expected_manifest_sha256=digest)
+
+    def test_staged_mode_refuses_history_and_malformed_expected_digest(self):
+        with patch.object(release.subprocess, "run") as command:
+            with self.assertRaisesRegex(ValueError, "history"):
+                release.verify(self.root, expected_manifest_sha256=self.staged_digest(), history=True)
+            command.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "expected manifest digest"):
+            release.verify(self.root, expected_manifest_sha256="identity-from-an-untrusted-field")
+
     def test_screenshot_formats_in_documentation_inventory(self):
         gif = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
         webp = base64.b64decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAAAcQ/Y/+BwAAAA==")
@@ -163,6 +395,32 @@ class ReleaseTests(unittest.TestCase):
                     release.verify(self.root)
                 target.unlink()
                 manifest.write_bytes(original)
+
+    def test_tracks_only_the_declared_desktop_asset_archive(self):
+        stable_text = b"synthetic stable patch\n"
+        archive = gzip.compress(b"synthetic image diff\n", mtime=0)
+        self.add_inventory_file("patches/stable-full/0001-stable-full.patch", stable_text)
+        self.add_inventory_file(release.DESKTOP_ASSET_PATCH, archive)
+        stable_manifest = self.add_inventory_file(release.STABLE_FULL_MANIFEST, json.dumps({
+            "patch_file": "patches/stable-full/0001-stable-full.patch",
+            "patch_sha256": self.sha(stable_text),
+            "asset_patch_file": release.DESKTOP_ASSET_PATCH,
+            "asset_patch_sha256": self.sha(archive),
+        }).encode())
+        index = self.root / release.MANIFEST
+        manifest = json.loads(index.read_text())
+        manifest["additional_patch_manifests"] = [release.STABLE_FULL_MANIFEST]
+        index.write_text(json.dumps(manifest))
+        self.assertEqual(release.verify(self.root), 6)
+
+        broken = json.loads(stable_manifest.read_text())
+        broken["asset_patch_sha256"] = self.sha(b"unrelated")
+        changed = json.dumps(broken).encode()
+        stable_manifest.write_bytes(changed)
+        next(row for row in manifest["files"] if row["path"] == release.STABLE_FULL_MANIFEST)["sha256"] = self.sha(changed)
+        index.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "patch hash differs"):
+            release.verify(self.root)
 
     def test_other_binary_payloads_are_still_refused(self):
         gif = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")

@@ -14,6 +14,8 @@ History opens a saved-message match under the device and profile that
 returned it, even if a loaded chat in another profile has the same ID.
 If that other chat is already open, Desktop opens the result in a separate window
 so the existing chat keeps its owner.
+The separate window opens on the profile from the result. After Local
+reconnect, each window keeps its own chat and unsent draft.
 If the main tab holds an unsent new-chat draft, History opens a different
 saved chat in another tab. Select the main tab to continue your draft.
 Press Enter or Space on a History result to move focus into the saved
@@ -45,11 +47,11 @@ focused button returns keyboard focus to the search field.
 
 ![Search in messages fixture with three saved chats and the second result selected by keyboard.](images/saved-message-search-fixture.webp)
 
-Open **Settings** from the navigation rail in Focus or Workspace. In a compact window it sits beside **History**. The Settings shortcut (⌘, on Mac, Ctrl+, on Windows and Linux) and the command palette also open Settings. Typing in Settings opens its search with the first character already entered. Standalone chat windows have a Settings gear in their titlebar.
+Open **Settings** from the navigation rail in Focus or Workspace. In a compact window it sits beside **History**. The Settings shortcut (⌘, on Mac, Ctrl+, on Windows and Linux) and the command palette also open Settings. Typing in Settings opens its search with the first character already entered. In a narrow Settings window, the Search button sits below the section picker and Actions. Press Escape to dismiss Settings Search and return to the current Settings page. Standalone chat windows have a Settings gear in their titlebar.
 
-When you choose a second Hub file while the first is still loading, only the newer choice can open a preview. In Hub, **Back** returns through the actual file/folder navigation history. At the starting file it returns to Hub and retains the previous search. Folder browsing and supported previews remain inside Hermes. Missing, inaccessible and unsupported files keep their existing preview gates.
+When you choose a second file while the first is still loading, only the newer choice can open a preview. In **Files**, **Back** follows the file and folder history. At the starting file it returns to the previous search. Folder browsing and supported previews remain inside Hermes. Missing, inaccessible and unsupported files keep their existing preview gates.
 
-A collection search names its scope. No matches are distinct from an empty collection. Use **Clear search and filters** to recover the collection or **Search all Hub** to keep the query and expand its scope. Searching does not grant bot membership or share a private chat file.
+A collection search names its scope. No matches are distinct from an empty collection. Use **Clear search and filters** to recover the collection or **Search all files** to keep the query and expand its scope. Searching does not grant bot membership or share a private chat file.
 
 Use Tab to reach **Copy** and other message actions. An inset outline
 shows which action has keyboard focus, including in forced colors.
@@ -59,6 +61,11 @@ wraps so you can still read the full label. If the table no longer fits
 when you reopen the chat in a narrower window, scroll sideways to see the
 remaining columns.
 Double-click the divider to restore the original column widths.
+
+Long Thai drafts wrap inside the composer at the minimum window width.
+The new-chat welcome clears while you compose and returns when the
+draft is empty. Scroll inside the editor to review the last line. Use
+Tab to reach Send when the draft is ready.
 
 ## Recovering an earlier message
 
@@ -98,6 +105,36 @@ Switching devices or active profiles returns the picker to **default**.
 
 ![Accounts fixture with Gemini API, a separate AGY reading, a NIM reading, and a local model.](images/accounts-provider-fixture.webp)
 
+## Recovering a task creation
+
+If Work loses the reply after you create a task, reopen **New task**
+on the original board and lane and choose **Check previous task**.
+The check looks for that submission and refreshes the board when it
+finds the card. Your current draft stays in the dialog. If the check
+finds no match, choose **Retry previous task** to resend the original
+submission to the same board. If the gateway already received it,
+the retry identifies the existing card, including an archived card.
+After an interrupted check, press Enter again when **Check previous
+task** is focused and available. If the check returns focus to Title
+while you are holding Enter, release it before pressing Enter again
+to submit the current draft.
+
+If the original request was for Todo and recovery finds the card in
+Ready, choose **Move recovered task to Todo**. The move checks the
+card's current status on the gateway. A claim that arrives first
+leaves the card in Running, and Work keeps your new draft open.
+
+If recovery confirms the card in the original Todo dialog, select
+**Move to Todo** when you are ready. If Work cannot confirm the move,
+choose **Retry move**. Work checks that the move belongs to the
+original card on its board. If the gateway already moved that card,
+the retry confirms the placement. If you close the dialog after an
+unconfirmed move, reopen it from the same Todo lane in Work and choose
+**Check previous task**. If the card is already in Todo, Work confirms
+the move and keeps your current draft. A worker claim that arrives first
+retires the move and leaves the creation confirmation visible.
+You can close the dialog and see the card's current lane in Work.
+
 ## Reading Workflow
 
 **Fit graph** fits both dimensions. Large graphs may need small overview text; select a destination to highlight its recorded ancestry and use **Focus selected card** to return that task to readable size. Focusing scrolls after the scaled layout is committed. Bot journeys remain based on recorded runs and dependencies. No animation fabricates progress or dispatches work.
@@ -109,7 +146,7 @@ read the full request and open the text diff for that round's handoffs.
 
 ## Choosing and creating bots
 
-Use **New bot** or **New group chat** in the Bots workspace header. In **Manage team**, the roster toolbar has a separate **New section** button. The standalone Bots roster keeps its creation menu.
+Use **New bot** or **New group chat** in the Bots workspace header. **Monitor**, the owner inbox and **New bot** form one group at the header's right edge; narrow windows wrap them below the title. Monitor's **Show more** sits under its row count at the width of its label. In **Manage team**, the roster toolbar has a separate **New section** button. The standalone Bots roster keeps its creation menu.
 
 Cards show the model and provider already reported by the roster. Missing values say **not reported**. These are configured profile values: an existing chat can retain a different model. They do not prove provider readiness or remaining allowance. The display adds no provider or quota probe.
 
@@ -187,20 +224,91 @@ its selection to assistive technology. Tab moves the focus outline between
 cards. Enter or Space chooses the focused mode in the form. Saving is a
 separate action.
 In a short window, scroll the settings panel to reach **Save and reconnect**.
-A focus outline follows Tab between **Save for next restart** and
-**Save and reconnect**. In Local mode, the button keeps its outline
-while the request runs if it still has keyboard focus.
+In **Settings → Gateways → This window**, the arrow beside it opens
+**Save for next restart**, which saves changes without reconnecting now.
+Tab moves from the primary button to the arrow. Enter opens the menu.
 While Local applies the settings, the recovery panel shows **Gateway
 connection restarting**.
-If the Local reconnect request fails, the error stays next to
-**Save and reconnect** in both recovery and **Settings → Gateway → Connection**.
-Choosing **Save and reconnect** again clears the previous error as the new
-attempt starts. In **Settings → Gateway → Connection**, a failed Local
-**Save for next restart** also shows its reason beside the save controls.
-Use the same button to retry without restarting the current connection.
-Under **Diagnostics**, Tab reaches **Open logs** and shows its focus
-outline. If Desktop cannot reveal the log in your file manager, the
-row shows the failure. Use **Open logs** again to retry.
+A failed Local save shows the reason next to the controls. Retry
+**Save and reconnect** from the button, or reopen the arrow menu to
+retry **Save for next restart**.
+In **Settings → Gateways → This window**, select **Open logs**.
+Searching for **Diagnostics** takes keyboard focus straight to that
+button. If Desktop cannot reveal the log in your file manager, the
+failure appears below the button. Press Enter or Space to retry.
+
+On the default Local device, use the arrow next to the connection status
+to check the Local gateway. The menu reads once when opened and shows
+the service state, plus its PID, uptime, and version when available.
+It also shows the gateway's peer connections, the Pocket account subset,
+and when the counts were checked. The listener counts open interactive
+native and signed-in account sockets. Pocket account connections include
+scoped tickets and account tickets using the Pocket-compatible gateway
+protocol. Reopen the menu or choose **Refresh status** in Settings to take
+another reading. Older gateways may show **Connection counts · Unavailable**.
+Choose **Gateway settings** to go directly to the controls and logs.
+**Pausing new work** means the gateway has confirmed it stopped taking
+new work and is still running. On macOS and Linux, pausing new work on
+the default Local gateway pauses new Desktop
+chat runs and Kanban task and review claims under the same Hermes
+root. Existing work can finish. Taking new work again resumes messages
+the gateway had already queued. If you send a chat message while
+new work is paused, Desktop keeps it available for **Retry** after the gateway
+returns to **Running**.
+
+On macOS, **Start gateway** can register the installed Local
+LaunchAgent again when launchd has unloaded it and the definition
+matches this Hermes installation. If Desktop cannot confirm a start
+request, use **Refresh status** to check the gateway before trying again.
+
+Open **Review stop impact** to see the last check of paused new work on the Local gateway,
+active work and Work claims. On macOS and Linux, **Stop taking new work** asks
+the running default Local gateway to pause new work. **Take new work again**
+resumes admission when the gateway acknowledges removal of the
+request from Desktop. Requests from other tools stay under those tools'
+control. **Refresh activity** reads a fresh snapshot.
+Paused new work can be verified only when its owner acknowledges the current
+request, the checked work is clear, and the installed service matches
+that owner. A replacement stays pending until the gateway sees it.
+Older requests without a generation still pause admission and show
+unverified readiness. **Active work** includes a schedule scan the
+gateway already accepted, even before it hands any job to a worker.
+While paused new work is confirmed, newly offered legacy background
+notifications that require an intake receipt are deferred. Their
+producers can retry after **Take new work again**, and notifications the
+gateway has already queued can continue. The gateway also defers
+in-process API wakes for served profiles that are still loading their
+session when new work is paused. Pending Kanban completions can retry
+without spending a delivery attempt. A gateway-driven `/loop` that
+has yet to reach its session stays due with the same run budget.
+After **Take new work again**, the gateway can retry that tick. **Active work**
+includes a loop tick while its claim or settlement is still being
+written, including when the gateway must restore its due time.
+It also counts accepted background wakes in the adapter or its follow-up
+queue. A wake stays counted as the adapter prepares it and the runner
+takes over. Discarded or finished wakes drop from the next check.
+The panel reports what it observed at that time.
+
+On macOS, **Stop gateway** becomes available after paused new work is verified.
+Open the confirmation and choose **Stop now**. Desktop checks paused new work,
+work and installed service again before sending the request. The Local
+gateway stays stopped across Desktop relaunches. Use **Start gateway**
+to start it again, then choose **Take new work again** to resume taking work.
+If Desktop reopened while stopped, open **Gateway settings** from the
+startup screen. Use **Retry** after starting the gateway to reconnect.
+
+On macOS, **Restart gateway** is available after paused new work is verified.
+Desktop confirms a replacement from the same installed service before
+allowing automatic starts again. Choose **Take new work again** to resume new
+work. If Desktop cannot confirm the restart, refresh status and use
+**Start gateway** to recover.
+
+On macOS and Linux, open **Settings → Gateways → This window** for the
+default Local gateway, then expand **Recent gateway logs**. The preview
+reads up to 200 recent complete lines from the current gateway log and
+redacts recognized credentials before showing them. Use **Refresh logs**
+to read a new snapshot. The preview keeps a fixed scroll area at narrow
+widths and supports keyboard scrolling.
 The startup recovery dialog also shows a failed log reveal below its
 actions. Retry with **Open logs** to clear the message after success.
 Choose **Show recent logs**, then press Tab to reach the log pane and
@@ -211,6 +319,8 @@ before showing entries again.
 Keyboard focus stays on **Save and reconnect** while the request is pending
 unless you move it, so you can press Enter again after a refusal.
 You can go back and reopen Gateway settings during the request.
+Reconnecting to the same Local gateway from startup recovery keeps the
+unsent Chat draft selected.
 The recovery screen shows **Gateway connection restarting** while the
 same request is pending. **Retry** becomes available again when it
 finishes. If the request fails after Back, the recovery screen shows
@@ -245,6 +355,8 @@ in two panes. Select part of the split draft before reconnecting.
 Verify the selection returns when you stay in that pane. Repeat
 while moving focus to the other pane during reconnect. Check both
 drafts, and confirm focus stays where you moved it.
+If another Local profile has the same saved chat ID, verify the split
+returns to its original profile and shows that profile's transcript.
 If an unchanged draft gets a new session key while its editor is
 focused, the selected text stays selected. Typing replaces that range.
 An in-progress IME composition also survives a key change within the
@@ -254,8 +366,11 @@ Ordinary typing just before IME starts is saved with the draft while
 the input method is still offering candidates.
 When switching away from a composing draft, the next edit is saved in
 the draft you are now viewing.
-If Local reconnect interrupts IME in a split Chat, the restored draft
-keeps your caret or selection from just before composition.
+If Local reconnect interrupts IME in a split Chat, Chat restores the last
+committed draft and its previous caret or selection. Uncommitted IME
+preedit text is discarded. Holding Enter across the interruption skips
+repeated keystrokes. Release it, then press Enter again to send once
+to the split Chat’s original profile.
 A leading blank line stays in place when you paste before or over
 the first inline reference in the restored draft.
 Typing also stays on the restored line next to an inline reference
@@ -280,7 +395,7 @@ Regression tests and real isolated Electron interactions use disposable conversa
 
 After a fitted overview, **Zoom out** always makes the graph smaller; controls disable at their manual limits. Fit can still show a larger graph at a smaller overview scale.
 
-Closing a changed Hub document asks whether to **Keep editing** or **Discard changes**. Unchanged forms close directly, and successful saves close without a discard question. Inputs stay disabled during a pending save; a refused save keeps the draft and reports the error without retrying.
+Closing a changed document in Files asks whether to **Keep editing** or **Discard changes**. Unchanged forms close directly, and successful saves close without a discard question. Inputs stay disabled during a pending save; a refused save keeps the draft and reports the error without retrying.
 
 **Manage bot access** searches locally by a bot's reported name or canonical identity, shows the selected count and keeps selected members outside the search result. An existing member missing from the reported profile list remains visible with an explicit label. Filtering does not save membership or grant access.
 
@@ -289,7 +404,7 @@ History/Projects and Settings indicate the current destination. The navigation r
 
 ## Resilient searches and lighter browsing (v0.6.4)
 
-Pasted bot-role and Hub-title queries ignore surrounding whitespace. Changing Hub's All/Pages/Images filters uses the already loaded collection list; entering or leaving Trash still reads the correct server scope. A pending list shows **Loading collection items…** instead of claiming that a collection is empty.
+Pasted bot-role and file-title queries ignore surrounding whitespace. Changing the All, Pages, or Images filters uses the already loaded collection list; entering or leaving Trash still reads the correct server scope. A pending list shows **Loading collection items…** instead of claiming that a collection is empty.
 
 Saved-chat search retires results from another query or profile immediately. A failed full-text request shows a small error with **Retry**, keeps any applicable local matches, and does not reuse the previous full-text hits. There is no new retry timer or polling loop. Retry makes one new debounced search request through the existing native transport.
 
@@ -297,8 +412,24 @@ Saved-chat search retires results from another query or profile immediately. A f
 
 ## Bot Monitor
 
+You can switch between **Working** and **All** while Monitor refreshes.
+The rows update when the new roster arrives. If focus is on the filter,
+it stays there. Tab to **Open chat** on the bot you want and press Enter
+to open its Bot Chat.
+An empty Bot Chat shows the selected bot's face and name before you
+send a message. As a draft grows, a compact face, name and hint stay
+above the composer. Scroll inside the editor to reach the last line.
+
+If the last **Working** row finishes while its **Open chat** button has
+focus, Monitor moves focus to Search and keeps **Working** selected.
+Tab to **Clear filters** and press Enter to show **All** bots. Focus
+returns to Search. If a new worker matches while **Clear filters** has
+focus, Monitor keeps **Working** selected and moves focus to Search.
+
 **Recent task reports** stays open to the same captured report while
 Local reconnects. Reopen it after the roster refresh to see new reports.
+When a refresh moves focus to the preceding bot, Monitor scrolls
+its name into view.
 If Local drops while **Open chat** is looking up the chat, choose
 **Open chat** again after Monitor refreshes.
 While Monitor looks up a bot’s chat, the button shows **Opening chat…**
@@ -308,6 +439,13 @@ Leaving Monitor during the lookup discards the old result. Return to
 Monitor and choose **Open chat** again to start a fresh lookup.
 If you switch to Work or another page while a Bot Chat is loading,
 that page stays open even if the old chat retry finishes later.
+If you switch from Monitor to Work while the roster refreshes,
+focus stays on the Work card you choose when the reply arrives.
+Press Enter to open that card.
+If you switch from Work History to Monitor while a page loads,
+the **Open chat** button keeps focus when the Work request ends.
+A failed Work request shows no error in Monitor. Press Enter to
+resume the focused bot's chat.
 
 When an open Bot Chat asks for an answer, **Monitor** shows **Waiting
 for your answer** under **Needs attention**. The bot stays listed when
@@ -359,6 +497,10 @@ with Tab after the refreshed list arrives.
 When Local is offline, open **Waiting for owner** and select **Reconnect**,
 even if there are no cached requests. The inbox shows when Hermes is
 reconnecting and when the attempt fails. Press Enter on **Reconnect** to retry.
+You can return to Chat while that attempt is pending. Chat shows the
+shared connection progress, and your unsent draft stays in the composer.
+If you start the retry in Chat, **Waiting for owner** shows the same
+progress. You can send an answer once the inbox refreshes the request.
 
 After you reconnect from the inbox, focus waits on the heading
 while the list loads. If that read fails and focus is still there,
@@ -377,7 +519,18 @@ On cards with revision history or accepted usage, **Delivery evidence**
 shows the available revision and usage details in the same drawer.
 If the comparison is stale, use **Refresh card** to load current rounds.
 If the server cannot refresh the card, the last loaded comparison stays
-available to read and retry. Editing resumes after a successful refresh.
+open and read-only. If **Refresh card** had focus, it keeps it.
+Press Enter there to try again. Editing resumes after a successful
+refresh.
+
+Escape closes **Task actions** and returns focus to its button.
+Tab and Shift+Tab cycle through the open drawer's controls. Press
+Escape again to close the drawer and return to the card.
+On Mac, minimizing and restoring the Work window keeps its open
+drawer in place. Press Escape to return to the card that opened it.
+If you close the window, open **Work** in the new window and select
+your board. Work remembers the board's last view and you can open
+the card again.
 **Copy card ID** is also available for linked requests. If Work says **Card unavailable on
 this board**, close the drawer and use the board picker to continue.
 If the board itself is unavailable, closing the drawer moves keyboard
@@ -388,3 +541,54 @@ If the row shows a board slug, match it in the board picker. The picker
 shows the slug below a different display name, so you can distinguish
 boards with the same name. Paste the ID into that board's **Filter cards**
 to find the card even when other cards share its title.
+
+In **Current work** and **History**, type in **Filter cards**, then press
+Down Arrow to focus the first matching card in an expanded lane.
+If results are still loading, Work waits and moves focus when the
+match appears, as long as the same filter still has focus. After
+switching boards, press Down Arrow again for the selected board.
+Once its card has focus, a late reply from the previous board leaves
+focus on that card.
+Press Enter on the card to open it. Escape closes the detail drawer
+and returns focus to that card while it is still shown in the lane.
+Tab still moves through the board controls. If no card matches,
+Down Arrow and Enter leave focus in the filter. Clear the search
+to show the board's cards again.
+
+In **History**, Done opens with up to 50 cards. Use **Show archived**
+under **Filters** to include the Archived lane. With **Show more**
+focused, press Enter to reveal up to 50 more cards in that lane.
+Focus moves to the first card revealed, so Enter can open it.
+The button disappears once that lane is fully shown.
+
+If loading more cards fails, History keeps the cards already shown.
+Press Enter again on the focused **Show more** button to retry the
+same page. You can also use the **Board** menu to continue working
+on another board while the retry is pending. If you leave Work and
+reopen it on another board, a late reply from the original board
+leaves the new board's open card in place.
+
+If you leave Work and reopen the same board, expanding History
+requests a fresh page while the earlier reply is pending. When the
+old reply settles, the fresh cards and current keyboard focus stay
+in place. A failure from the old request does not show a retry on the
+reopened board.
+
+You can switch to **Current work** while History loads more cards.
+When you return to **History**, it opens at the requested page size
+and keeps the cards in order.
+
+If a server error interrupts a Work board refresh, Work shows the last
+loaded cards with the current filter. Tab to **Retry board** and press
+Enter to reload the same board. Focus returns to **Filter cards** so
+you can press Down Arrow to reach the current matches.
+
+If a temporary server error or a Local connection timeout prevents
+the drawer from loading a card, it exposes the error as a screen reader status. Tab to
+**Retry** and press Enter. **Retry** keeps focus while the drawer
+reloads the same card. On success, focus moves to **Close**. Press
+Escape to return to the card on the board, even before the retry
+finishes. If the reply arrives after you close the drawer, you
+keep your place on the board or in the next card you opened.
+Reopen the same card from the board to load fresh details while
+the old reply is still pending. Focus stays in the reopened drawer.

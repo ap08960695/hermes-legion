@@ -93,7 +93,7 @@ source account ownership, tool access, skill policies and shared limits; do not
 copy OAuth grants or channel identities. In the Bots editor, give both the same
 role and family, opposite THINK/ACTION modes and reciprocal counterpart names.
 Choose each bot's eligible model/effort independently. For the example fragments, name the bots
-`legion-artificer-think-codex` and `legion-artificer-action-codex`. The examples
+`legion-artificer-think-claude` and `legion-artificer-action-claude`. The examples
 [THINK](../examples/native/developer-think.fragment.json) and
 [ACTION](../examples/native/developer-action.fragment.json) are role fragments,
 not complete profiles or credential templates.

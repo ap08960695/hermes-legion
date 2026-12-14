@@ -45,7 +45,7 @@ The [Focus guide](focus-workspace.md) describes the Workflow dependency graph, t
 
 ## Shared content and native navigation
 
-- [Hub and shared collections](shared-spaces.md): explicit bot readers, pages, imported copies, bounded read-only CLI, revision conflicts, trash and restore.
+- [Files and shared collections](shared-spaces.md): explicit bot readers, pages, imported copies, bounded read-only CLI, revision conflicts, trash and restore.
 - [Rich answers](rich-answers.md): existing native tables/diagrams plus opt-in literal-data cards with sources.
 - Full Bots workspace, single Focus rail, working first-click session selection, Workflow ancestry and truthful running-only motion, and availability-gated internal file previews.
 
