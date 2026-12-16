@@ -5,6 +5,13 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.38.2 — Bot Mode in Thai
+
+- In Thai, the Bot Mode roster toolbar, section management and bot cards show Thai text instead of English.
+- Counts and names inside Thai sentences keep their order, and optional step limits read correctly.
+
+Rebuild Desktop to use these changes. Checks used Desktop unit tests, including Thai coverage of every roster, sections and bot entry.
+
 ## v0.38.1 — Right-to-left team talk and monitor values
 
 - In the Team room, each "writer → reviewer" hand-off line keeps every handle in its own direction. In right-to-left languages the arrow points from the sender to the receiver.
