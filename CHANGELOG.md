@@ -5,6 +5,14 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.38.1 — Right-to-left team talk and monitor values
+
+- In the Team room, each "writer → reviewer" hand-off line keeps every handle in its own direction. In right-to-left languages the arrow points from the sender to the receiver.
+- In the Arabic bot monitor, recorded costs and model ids keep their own direction, so "<$0.0001" no longer shows a mirrored "<".
+- Screen readers in Russian read a hand-off as "от writer к reviewer" instead of reading the arrow.
+
+Rebuild Desktop to use these changes. Checks used Desktop unit tests in Arabic, Russian and mixed scripts.
+
 ## v0.38.0 — Faster chat history, board filters and bulk actions
 
 - When you filter the board, screen readers announce separate match counts for **Current work** and **History**. The counts wait for the full board and stay silent if the refresh fails.
