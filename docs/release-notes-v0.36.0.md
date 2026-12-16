@@ -106,7 +106,7 @@ Eight plugin test files used an isolated PM worker fixture prepared
 from local dependencies. Frozen PM acquisition remains open.
 
 Loopback OpenSSH checks cover connection reuse, helper admission and cleanup,
-and reconnect backoff. The owner's installed Hermes.app, the real ai backend,
+and reconnect backoff. The owner's installed Hermes.app, a live remote backend,
 and tablet-to-Desktop answer recovery are outside this release's verification.
 [Desktop SSH evidence](desktop-ssh-resources.md)
 

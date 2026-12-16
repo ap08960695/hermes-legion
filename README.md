@@ -4,7 +4,7 @@
 
 An independent open-source companion kit for [Hermes Agent](https://github.com/NousResearch/hermes-agent), with reviewed source patches, operating skills, and role templates.
 
-[**v0.37.0 · Keyboard review and card notifications**](docs/release-notes-v0.37.0.md) · [**MIT license**](LICENSE) · [**Mac quick start**](#quick-start-on-mac) · [**Changelog**](CHANGELOG.md)
+[**v0.38.0 · Faster chat history, board filters and bulk actions**](docs/release-notes-v0.38.0.md) · [**MIT license**](LICENSE) · [**Mac quick start**](#quick-start-on-mac) · [**Changelog**](CHANGELOG.md)
 
 ![Hermes Bot Monitor lists two bots and one worker, with six small generated desktop pets shown beneath the table.](docs/images/hero.webp)
 
@@ -12,7 +12,7 @@ An independent open-source companion kit for [Hermes Agent](https://github.com/N
 
 ## Quick start on Mac
 
-1. Use this source checkout or extract the v0.37.0 source ZIP from [Releases](https://github.com/ap08960695/hermes-legion/releases). Run this in Terminal from the source directory.
+1. Use this source checkout or extract the v0.38.0 source ZIP from [Releases](https://github.com/ap08960695/hermes-legion/releases). Run this in Terminal from the source directory.
 
    ```sh
    python3 scripts/verify_release.py
@@ -82,6 +82,8 @@ Open a delivered PDF in the built-in viewer, or glance at Markdown and CSV conte
 
 ![Side-by-side character previews showing Markdown source and CSV rows with the file paths collapsed.](docs/images/markdown-csv-previews.webp)
 
+See [Desktop features shipped this week](docs/whats-new.md).
+
 ## What changed
 
 | Before | After |
@@ -91,7 +93,7 @@ Open a delivered PDF in the built-in viewer, or glance at Markdown and CSV conte
 | **Separate bot cards.** You opened individual cards for context. ![Older Bots view showing two separate cards.](docs/images/bots-before-monitor.webp) | **One table.** Bot and worker activity can be searched, filtered, and sorted together. ![Bot Monitor table with worker activity, usage, models, and report actions.](docs/images/bot-monitor.webp) |
 | **Before manual refresh.** A fixture sprite read timed out. ![The Characters switch is on at Large and the fixture scene has no active characters.](docs/images/characters-before-manual-refresh.webp) | **After Refresh Characters.** The fixture actor returns. ![The same fixture shows the Writer character after a successful manual refresh.](docs/images/characters-after-manual-refresh.webp) |
 
-[Keyboard review and card notifications in v0.37.0](docs/release-notes-v0.37.0.md) · [Owner Inbox and Work Cards in v0.36.0](docs/release-notes-v0.36.0.md) · [Desktop Characters in v0.35.0](docs/release-notes-v0.35.0.md) · [Bot Monitor in v0.34.0](docs/release-notes-v0.34.0.md) · [Full changelog](CHANGELOG.md)
+[Faster chat history, board filters and bulk actions in v0.38.0](docs/release-notes-v0.38.0.md) · [Keyboard review and card notifications in v0.37.0](docs/release-notes-v0.37.0.md) · [Owner Inbox and Work Cards in v0.36.0](docs/release-notes-v0.36.0.md) · [Desktop Characters in v0.35.0](docs/release-notes-v0.35.0.md) · [Bot Monitor in v0.34.0](docs/release-notes-v0.34.0.md) · [Full changelog](CHANGELOG.md)
 
 ## FAQ
 
@@ -99,9 +101,9 @@ Open a delivered PDF in the built-in viewer, or glance at Markdown and CSV conte
 
 The Mac guide builds a separate trial app and leaves your current app and data in place.
 
-### How do Local and ai differ?
+### How does Local differ from a remote connection?
 
-Local uses the gateway on this Mac. The ai option refers to a separately configured remote backend. This walkthrough and the screenshots use Local. Remote resource and reconnect acceptance is still separate.
+Local uses the gateway on this Mac. A remote connection uses a gateway you configure on another machine. This walkthrough and the screenshots use Local. The examples do not cover remote resource use or reconnection.
 
 ### Why is a character or button missing?
 

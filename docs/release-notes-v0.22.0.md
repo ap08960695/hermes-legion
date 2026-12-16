@@ -61,10 +61,10 @@ spawn failures, error/close accounting, overflow, captured identity and validati
 Native Python audit negative controls pass; these are not OS containment.
 
 The existing shared scheduler is extended at its owner. Five existing native files change: three prior targets and two newly included
-upstream test files. All 1,041 unrelated prior targets and P0 SSH protection stay
+upstream test files. All 1,041 unrelated prior targets and SSH protection stay
 exact. Native patch apply/reverse/readback, companion tests, release inventory,
-secret scans and advisor review gate handoff. No owner app, home, config, data,
-ESTOP, pause or timer was changed; no other machine was contacted.
+secret scans and review gate handoff. No owner app, home, config, data,
+emergency stop, pause or timer was changed; no other machine was contacted.
 
 This does not cap backend installation/selection before lookup, requests already
 assigned to a helper, other helper entrypoints or global Hermes memory. Low or

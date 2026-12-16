@@ -22,10 +22,9 @@ else:
 
 
 MAX_COMPRESSED_BYTES = 64 * 1024 * 1024
-MAX_ENTRIES = 4096
+MAX_ENTRIES = release.MAX_STAGED_ENTRIES
 MAX_ZIP_DIRECTORY_BYTES = 1024 * 1024
 MAX_TAR_TRAILER_BYTES = 64 * 1024
-MAX_PATH_DEPTH = 16
 CHUNK_BYTES = 64 * 1024
 TAR_BLOCK = b"\0" * tarfile.BLOCKSIZE
 ZIP_FOOTER = struct.Struct("<4s4H2LH")
@@ -103,8 +102,6 @@ class Stage:
 
     def entry(self, name, size, directory):
         parts = release.staged_path_parts(name)
-        if len(parts) > MAX_PATH_DEPTH or any(len(part) > 255 for part in parts):
-            raise ValueError("staged path limit exceeded")
         if len(self.entries) >= MAX_ENTRIES:
             raise ValueError("archive entry limit exceeded")
         if name in self.entries:

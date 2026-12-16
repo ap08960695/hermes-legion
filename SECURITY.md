@@ -1,9 +1,7 @@
-# Security policy
+# Report a security problem
 
-Never include credentials, tokens, private keys, cookies, prompts or production logs in a public issue, pull request or CI attachment.
+Please do not post vulnerability details, credentials, private keys, cookies, personal messages or unredacted logs in a public issue. Use this repository's private vulnerability-reporting facility if it is enabled. If it is unavailable, ask for a private contact without sharing the details; the publisher must supply a support contact before release. For upstream Hermes issues, see the [upstream security policy](https://github.com/NousResearch/hermes-agent/security/policy).
 
-For a potential Legion vulnerability, use this repository's private vulnerability-reporting facility if enabled. If no private reporting channel is available, do not disclose exploit details publicly; request a private contact without including the details. Security issues in upstream Hermes must follow the [upstream security policy](https://github.com/NousResearch/hermes-agent/security/policy).
+A useful private report describes the affected version and platform, what happened, steps using synthetic data, and the possible impact. Do not test against systems or accounts without permission. The maintainer will need to confirm receipt and coordinate a fix and disclosure; a response time has not yet been committed.
 
-The patch and role instructions operate inside Hermes' existing trust envelope. Prompt rules, quota policies, completion checks, diagnostic redaction and scanners are not an OS security boundary. Use appropriate process/container isolation for untrusted work.
-
-This kit stores no shared account or API credential. Configure your own authorized authentication outside this repository. Do not add real credentials even for a test. A detected leak must block publication; deleting a file in a later commit does not remove it from history, and a publicly exposed credential requires revocation through its issuer.
+App instructions and scanners are not an operating-system security boundary. Use appropriate isolation for untrusted work. If a real credential is exposed, revoke it through its issuer; removing it from a later commit does not erase Git history.

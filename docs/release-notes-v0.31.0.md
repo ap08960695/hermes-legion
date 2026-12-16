@@ -66,9 +66,7 @@ messages and driver tasks remained zero; populated chat history and model execut
 were not exercised. Native transport/error and old-capability cases have unit proof.
 
 The before reference is the earlier native group view with the unchanged original
-workspace. Private images include r96-15-room-reopened.jpg,
-r103-19-rename-saved.jpg (first candidate's stale tab),
-r103-24-restart-room-retained.jpg and r103-27-caption-and-draft-updated.jpg.
+workspace. Screenshots remain private.
 Both launches passed actual 60-second Local gates with zero SSH attempts or
 executions and at most four sampled Hermes processes. First/final runs collected
 2490/1574 samples, with observer-inclusive RSS maxima of 940,228,608/884,637,696

@@ -66,11 +66,11 @@ Hermes counts stay at most four; observer-inclusive RSS maxima are 895,795,200,
 913,227,776 and 886,013,952 bytes. These are bounded samples, not continuous peaks,
 physical RAM accounting or savings. All owned processes/ports end and original
 profile/config baselines, denied folder modes and the 313-entry trial bundle with
-strict signature restore. No owner app/data, other host, ESTOP, pause or timer changes.
+strict signature restore. No owner app/data, other host, emergency stop, pause or timer changes.
 
 This covers the existing per-Bot legacy metadata dialog. Canonical room membership
 mutation, the standalone room member picker, cross-device transport, actual group
-dispatch, daily-app adoption, Linux/ai, spoken VoiceOver and narrow-window coverage
+dispatch, daily-app adoption, remote Linux, spoken VoiceOver and narrow-window coverage
 remain unverified. Unsupported/unavailable gateways keep the previous fallback;
 only an explicit failed save contract triggers this warning. Prior startup paint
 symptoms remain unresolved; these two final launches needed no Reload, without a

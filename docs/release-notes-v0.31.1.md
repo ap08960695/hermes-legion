@@ -49,9 +49,7 @@ Synthetic usage counters are not provider-usage or savings measurements.
 
 The baseline showed both cards Stopped after B completed. The final renderer
 showed A Stopped / B Running, then A Stopped / B Done before releasing the held
-parent reply. Private images are r104-10-wrong-second-terminal-card.jpg,
-r104b-09-stop-a.jpg and r104b-10-separate-terminal-cards.jpg under the local UI
-evidence directory. Their dimensions/hashes and native before/after receipts are
+parent reply. Screenshot dimensions, hashes and native before/after receipts are
 retained separately from the public source kit.
 
 Both launches passed actual 60-second Local gates with zero SSH attempts or
@@ -61,7 +59,7 @@ samples with maxima of 1,224,884,224/1,295,679,488 bytes including observer. The
 resource-bound samples, not a continuous peak or a memory-saving comparison.
 All owned identities ended; gateway and model ports closed; original 313-entry
 trial bundle, strict signature and exact config baselines were restored. The
-owner's app/home/data, ESTOP, pauses and timers stayed untouched.
+owner’s app, home directory and data, emergency stop, pauses and timers stayed untouched.
 
-Daily-app adoption, Linux parity, ai connectivity, legacy/sibling monitoring,
+Daily-app adoption, Linux parity, remote connectivity, legacy/sibling monitoring,
 the full native suite and production efficiency remain open.

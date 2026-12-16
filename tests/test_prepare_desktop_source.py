@@ -30,6 +30,9 @@ class DesktopSourcePreparationTests(unittest.TestCase):
         self.destination = self.root / "prepared"
         self.manifest_dir = self.kit / "patches/stable-full"
         self.manifest_dir.mkdir(parents=True)
+        # Prevent Git's apply --numstat from inheriting an enclosing checkout
+        # when TMPDIR itself is inside a repository.
+        subprocess.run(["git", "init", "-q", "--template=", str(self.kit)], check=True)
         self.patch_file = self.manifest_dir / "0001-stable-full.patch"
         self.git("init", "--template=")
         self.git("config", "user.name", "Fixture")
@@ -168,6 +171,9 @@ class DesktopSourcePreparationTests(unittest.TestCase):
         return icon, tree, asset_patch
 
     def test_verified_asset_sidecar_preserves_exact_tree_and_manual_patch(self):
+        # The kit can itself be nested below a different Git checkout.
+        subprocess.run(["git", "init", "--template=", str(self.root)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         icon, tree, asset_patch = self.image_sidecar()
         self.write_manifest(tree=tree, asset_patch=asset_patch)
 

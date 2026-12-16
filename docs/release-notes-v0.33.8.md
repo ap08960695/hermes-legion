@@ -58,10 +58,10 @@ interrupted observer has only its earlier 60-second resource sample, not final
 statistics. All owned processes/ports and Computer Use ended; original device cap
 absence and the 313-entry trial bundle/signature were restored. No Send, inference
 or upload ran; session/message/delegation/hosted-room stores stayed empty. Owner
-app/data, other machines, ESTOP, pauses and timers were untouched.
+app/data, other machines, emergency stop, pauses and timers were untouched.
 
 Actual attachment preview/rejection, Image Attachments mode effects, pending-read
 races, native IME, crash/disk-full recovery, all Settings pages, daily-app adoption,
-Linux/ai and cross-device transport remain unverified. Existing main-process write
+remote Linux and cross-device transport remain unverified. Existing main-process write
 failure reporting is unchanged. Earlier startup paint symptoms remain unresolved.
 Resource observations are bounded samples, without peak-memory or savings claims.

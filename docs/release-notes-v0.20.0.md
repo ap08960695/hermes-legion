@@ -87,7 +87,7 @@ integration regression caught the initially omitted native config-loader bridge
 and passes with that bridge included. Existing native tests were not rewritten.
 
 The cumulative kit pins 1,042 targets. All 1,036 unrelated prior target hashes
-and patch sections, including P0 Desktop fan-out protection, remain exact.
+and patch sections, including Desktop fan-out protection, remain exact.
 No new preset or defaults change is bundled beyond registering the opt-in key
 with its backward-compatible `true` default. See [verification](verification.md)
 for release checks and limits. The selected runtime lacks pytest/Ruff; no full

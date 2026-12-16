@@ -66,7 +66,7 @@ The canonical native pytest/Ruff environment was unavailable; no full native
 suite or lint pass is claimed.
 
 The cumulative kit now pins 1,038 targets. All 1,029 unrelated prior target
-hashes and patch sections, including Desktop P0 fan-out protection, remain exact.
+hashes and patch sections, including Desktop fan-out protection, remain exact.
 The source round-trip, companion suite, disposable release inventory and secret
 scan results are recorded in [verification](verification.md). Existing daily
-apps, profiles, models, owner data, ESTOPs, pauses and timers were not changed.
+apps, profiles, models, owner data, emergency stops, pauses and timers were not changed.

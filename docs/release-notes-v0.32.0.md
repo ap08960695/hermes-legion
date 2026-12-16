@@ -72,7 +72,7 @@ to the composer after both Close and Escape; this is not an opener-focus claim
 for the whole app. Tests also isolated the toolbar tooltip consuming an initial
 Escape before the modal. Native viewer closing succeeded on the exercised paths.
 
-Accepted before/final launches passed actual 60-second Local gates with SSH0,
+Accepted before/final launches passed actual 60-second Local gates with no SSH connections,
 at most four sampled Hermes processes and observer-inclusive RSS maxima of
 1,186,381,824/1,365,884,928 bytes over 1183/1917 samples. A preparatory launch was
 stopped by its conservative process guard before CUA or Send: it counted an
@@ -83,11 +83,9 @@ No resource or network limit was raised. The rejected run and failure log remain
 
 All three process sets ended; gateway/model ports and model threads closed.
 Original 313-entry trial bundle, hashes, strict signature and baseline configs
-were restored. No owner app/data, other host, ESTOP, pause or timer was touched.
+were restored. No owner app/data, other host, emergency stop, pause or timer was touched.
 Counts and RSS are samples, not continuous peaks or a RAM-saving comparison.
-Private before/after images include r105-03-baseline-report.jpg,
-r105c-03-readable-chart.jpg, r105c-04-full-data.jpg,
-r105c-07-chart-full-view.jpg and r105c-20-history-data-retained.jpg. Dimensions,
+Screenshots, dimensions,
 hashes, raw state, control failures and rollback receipts stay outside the kit.
 
 Native coverage is one wide Mac window and a bar chart; line/pie data have unit

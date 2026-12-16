@@ -45,8 +45,8 @@ scheduled; this is existing behavior, not an old-code bug. The feature packages
 existing controls with a tested application recipe.
 
 The 1,030-target native patch and manifest remain byte-for-byte unchanged,
-including P0 SSH protection. The companion adds a fragment, recipe and native
+including SSH protection. The companion adds a fragment, recipe and native
 verification fixture; no runtime dependency or default changes. Full native
 pytest/Ruff, Linux/Windows runtime, whole-gateway idle RAM and daily-app use remain
-unverified. The owner's app, homes, data, ESTOP, pauses and timers were untouched;
-acceptance never connected to another machine or ai.
+unverified. The owner's app, homes, data, emergency stop, pauses and timers were untouched;
+acceptance never connected to another machine.

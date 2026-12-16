@@ -41,8 +41,10 @@ def git_invocation(directory, *args):
     )
 
 
-def git(directory, *args, patch=None):
+def git(directory, *args, patch=None, ceiling=None):
     command, env = git_invocation(directory, *args)
+    if ceiling is not None:
+        env["GIT_CEILING_DIRECTORIES"] = os.fspath(ceiling)
     result = subprocess.run(command, env=env, input=patch, capture_output=True, check=True)
     return os.fsdecode(result.stdout).rstrip("\r\n")
 
@@ -175,7 +177,8 @@ def read_release_patch(kit_root, manifest):
     if len(assets) > MAX_ASSET_PATCH_BYTES:
         raise ValueError("expanded stable-full asset patch is too large")
     try:
-        paths = git(kit_root, "apply", "--numstat", "-z", "-", patch=assets).split("\0")[:-1]
+        paths = git(kit_root, "apply", "--numstat", "-z", "-", patch=assets,
+                    ceiling=kit_root.parent).split("\0")[:-1]
     except subprocess.CalledProcessError as exc:
         raise ValueError("invalid stable-full asset patch") from exc
     if not paths or any(

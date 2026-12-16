@@ -54,9 +54,9 @@ intermediate cohort also passes 60.125 seconds and closes normally. These are
 samples, not continuous peaks, physical RAM or production savings. Both cohorts
 end all owned processes, model threads and ports, then restore original config
 bytes/modes and the 313-entry trial bundle with strict signature. No owner app/data,
-other host, ESTOP, pause or timer changes. Required companion, tracked-copy release
-and exact secret gates apply before driver handoff.
+other host, emergency stop, pause or timer changes. Required companion, tracked-copy release
+and exact secret gates apply before release.
 
 Legacy backends, real providers, managed subprocesses, daily-app adoption,
-remote/ai, Linux and full accessibility acceptance remain open. Existing work
+remote connections, Linux and full accessibility acceptance remain open. Existing work
 eligibility and source-status reporting remain the boundary for this label.

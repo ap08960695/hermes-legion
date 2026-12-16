@@ -33,9 +33,9 @@ observation dashboard, not an OS process census or a new worker controller.
 This is a source kit, not a rebuilt Hermes.app. Apply the consolidated
 [stable source kit](stable-full-kit.md) to its pinned upstream base and rebuild
 Desktop through the supported [installation path](macos-install-update.md).
-Existing adoption/rollback protections still apply. This round does not install
-into the owner's daily app or connect to another machine. First ai connection
-and owner-app adoption remain separate lead/owner actions.
+Existing adoption/rollback protections still apply. Verification left the
+installed app unchanged and did not connect to another machine. First remote
+connection and installation both require separate approval.
 
 The bundled agent-desktop source slices are unfinished, explicitly opt-in work
 for the next capability set. The default remains `cua`. Status/capture/ref-input
@@ -52,12 +52,12 @@ navigation use the actual native paths.
 
 | Capability | Native evidence | Boundary |
 |---|---|---|
-| Failed-read recovery and source authority | Round179 retains the failed snapshot, disables Open and recovers after explicit Refresh. | Inventory failure is simulated; not a real transport outage. |
-| Working progress, elapsed and Completed report | Round180 follows the real file-read child, elapsed 17s → 32s, automatic removal and exact nonempty report. | Loopback model replies and usage are fixtures. |
-| Error outcome/report | Round181 shows native worker settlement and the exact Error report. | HTTP400 is supplied by the loopback fixture. |
-| Narrow Stop journey and controls | Round185 passes 480×620 worker search/Working filtering, elapsed sort, keyboard reach, authenticated interrupt, removal and exact Stopped report, including final ACK. | Wheel/trackpad panning is not proven. |
-| Existing canonical chat reopening | Round187 matches explicit named Open to the pre-Open ID/profile/transcript; both DB inventories/messages/API counters stay unchanged, with no navigation model call. | Existing before navigation, not tested across app relaunch. |
-| Recorded-issue search/context | Round186's guarded AX/pixels and independent DB readback agree on default-only Error membership, query retention, excerpt and reset. | Later report-click admission fails its phase budget; INVALID/STOP/noACK remains. This is corroborating observation, not accepted completion. |
+| Failed-read recovery | When the inventory read failed, Monitor kept the last snapshot and disabled Open. Refresh restored access. | The test simulated the failed read. A transport outage remains untested. |
+| Progress and Completed report | A worker read a real file. Elapsed time advanced from 17 to 32 seconds, the worker left the active list automatically and the Completed report matched the expected text. | A local fixture supplied the model replies and usage. |
+| Error report | The worker entered the Error state and its report matched the expected text. | A local fixture supplied the HTTP 400 response. |
+| Stop at 480×620 | Worker search, Working status filtering, elapsed time sorting and keyboard access passed. The authenticated interrupt removed the worker, produced the expected Stopped report and received final acknowledgement. | Wheel and trackpad panning remain untested. |
+| Reopen an existing chat | Open displayed the same chat ID, profile and transcript. Both database inventories, messages and API counters stayed unchanged. Navigation made no model call. | The chat already existed. Reopening after an app restart remains untested. |
+| Recorded issue search | Accessibility data, screenshots and database records agreed on which errors appeared by default, the retained query, the excerpt and the reset. | The later attempt to open the report timed out. The run stopped without acknowledgement, so the full workflow did not pass. |
 
 The actual component/query/SDK/preload and DB regressions cover rendering,
 usage/source selection, canonical identity, recorded outcomes, stale retention,
@@ -70,30 +70,13 @@ broad suites and all 1120 targets are not rerun for release bookkeeping.
 Native live Recorded stalled/Unknown presentation, Error-only report-dialog
 filter selection, wheel/trackpad pan, relaunch persistence and spoken screen-reader
 behavior remain untested. Production billing, pricing accuracy, paid-provider
-behavior, whole-service RAM savings, owner adoption and ai operation are not
+behavior, whole-service RAM savings, owner adoption and remote operation are not
 established. Earlier failed trials remain failed; source tests do not turn those
 failures into native passes.
 
 ## Before/after captures
 
-Owner-local images remain private under `../evidence/`, outside the public source
-inventory. This handoff does not upload or publish them.
-
-- Narrow before-fix / working / Stopped: `bot-monitor-narrow-acceptance-20261117/`
-  (`before-fix-181.jpg`, `active.jpg`, `stopped-report.jpg`). Before-fix belongs to
-  a separate failed generation; it is not a controlled performance comparison.
-- Working / advancing / Completed: `bot-monitor-worker-completion-20261117/`.
-- Failed snapshot / recovered: `bot-monitor-query-authority-20261117/`.
-- Existing chat before Open / reopened: `bot-monitor-canonical-reopen-20261117/`.
-- Qualified recorded Error search: `bot-monitor-recorded-issue-search-20261117/`.
-
-## Source release handoff
-
-The source inventory is prepared as v0.34.0. This round does not commit, tag,
-push, publish an archive or adopt the app. The driver re-runs companion unit,
-tracked-copy release and full-directory/all-history secret gates, commits the
-reviewed source inventory, and creates annotated `v0.34.0` on that exact commit.
-Only the lead publishes through the normal sync. Do not move an existing tag.
-The known absent `v0.33.7` and `v0.33.8` tags correspond to commits `065f6e6` and
-`1b3ab5e`; the driver can backfill them separately without rewriting history.
-Other historical tags are outside this review.
+The screenshots are private. They cover the narrow view, worker progress,
+recovery after a failed snapshot, reopening a chat and finding a recorded error.
+The earlier narrow view came from a failed build and cannot serve as a
+controlled performance baseline.

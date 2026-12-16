@@ -62,7 +62,7 @@ checked again after observation, so a reset cannot dequeue replacement work or
 start an obsolete helper.
 
 Exact interpreter, cwd, full environment and profile isolation remain intact;
-no native helper program, grant validation, runtime lookup or P0 SSH policy changes.
+no native helper program, grant validation, runtime lookup or SSH policy changes.
 An existing bridge can still multiplex while other admissions wait, so sustained
 activity can make another profile time out. Assigned-request/stdin buffering and
 the separate 30-second runtime lookup remain outside this cap and mint budget.

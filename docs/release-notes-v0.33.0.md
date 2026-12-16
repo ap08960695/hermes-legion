@@ -73,17 +73,14 @@ no lifecycle records were seeded. Completed API counts were A=0/B=1; the native
 interruption ledger still records A's attempted call. Synthetic token totals are
 fixture accounting, not provider usage or production model-quality evidence.
 
-Both launches passed actual 60-second Local gates with SSH0 and at most four
+Both launches passed actual 60-second Local gates with no SSH connections and at most four
 sampled Hermes processes. Observer-inclusive RSS maxima were
 1,226,244,096/1,228,685,312 bytes over 2272/1753 samples. These are sampled resource
 bounds, not continuous peaks or a memory comparison. Both process sets, gateway
 and model ports and model threads ended. Original 313-entry trial bundle,
 hashes, strict signature and baseline configs were restored. Owner data, other
-hosts, ESTOP, pauses and timers were untouched.
+hosts, emergency stop, pauses and timers were untouched.
 
-Private images include r106-07-two-workers-baseline.jpg,
-r106-13-older-hidden-refresh.jpg, r106b-06-two-workers.jpg,
-r106b-12-B-refresh.jpg, r106b-13-B-heartbeat.jpg and r106b-14-terminal-ready.jpg.
 Images, hashes, raw state and rollback receipts stay outside the public kit.
 Native coverage is the canonical Local full card in one wide Mac window.
 Compact-row/legacy/sibling behavior has offline coverage; native legacy/sibling,

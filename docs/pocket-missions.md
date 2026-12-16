@@ -496,6 +496,22 @@ Pocket bearer counts only runs of cards in its rooms. Errors: 400 invalid cursor
 unavailable (sqlite error or the 3 s deadline).
 
 
+## Board stats: time in Ready (`GET /api/plugins/kanban/stats`, round 78)
+
+Additive keys next to the old ones (`by_status`, `by_assignee`, `oldest_ready_age_seconds`, `oldest_ready`, `now`;
+`oldest_ready*` still count from the card's creation):
+
+- `longest_ready`: `{id, title, seconds, exact, unknown}` or null when no card is Ready. The Ready card waiting
+  longest *this time*, timed from its newest transition event (the CLI `kanban stats` rule). `exact: false` means
+  the move into Ready wrote no event, so `seconds` is an upper bound. `unknown` counts Ready cards with no readable
+  start (history gap); they are never ranked. Ties break by card id.
+- `ready_wait_by_assignee`: `{bot: {seconds, exact}}`, the same rule per assignee (the CLI `kanban assignees`
+  `oldest_ready=` value). A bot whose Ready cards all have an unknown start has no entry.
+- Both fields come from one pass over the Ready cards (round 81). If that pass fails (for example a locked
+  database), both keys are left out (the pre-round-78 shape) and the base keys still answer 200.
+
+Owner routes only; a remote non-owner account gets 403 `owner_only` as before.
+
 ## Blocked map (`GET /api/plugins/kanban/blocked`, round 47, owner idea 3)
 
 `GET /api/plugins/kanban/blocked?board=&limit=1..100&cursor=` lists every waiting card of one board with what
@@ -509,6 +525,27 @@ it waits on and what it blocks. Read-only snapshot, metadata only (never questio
 - `waits_on` items in dispatcher order: `card` / `skipped_parent` (`id`, `status`), `question` (`asked_at`),
   `review` (`asked_at`), `retry_stopped` (`failures`), `blocked` (`block_kind`), `block_loop` (`block_kind`, `recurrences`), `cooldown`
   (`until`, `cause`), `unassigned`.
+- `?signals=true` (round 74, off by default): also `review_overdue` (`hours`, after a `review` item, when the card
+  has waited in Review over 12 h) and `running` cards past 80 % of `max_runtime_seconds` with one
+  `runtime_near_limit` item (`started_at`, `max_runtime_seconds`, `used_pct`; `since` = the run start). Off by
+  default because Pocket builds up to B32 refuse a page with an unknown wait kind; send it only from a client that
+  knows both kinds. Cursor and paging are the same with or without it.
+- `block_kind` contract (round 78; facts only, the Thai wording is a lead decision): `blocked.block_kind` and
+  `block_loop.block_kind` are one of `kanban_db.VALID_BLOCK_KINDS` = `dependency`, `needs_input`, `capability`,
+  `transient`, or `null` (a legacy, imported or unknown value; never raw text, `kanban_blocked.py` and
+  `kanban_run_activity.block_loop_flags`). The kind comes from the card's newest stop, not the column alone (the
+  column survives an unblock). A `blocked` item never carries `needs_input`: an unanswered `needs_input` card is a
+  `question` item, and one the retry limit stopped is `retry_stopped`. A new `dependency` wait parks in `todo` and
+  shows as `card` items, so `blocked` + `dependency` is rare. Who writes `needs_input`: a bot's `kanban_block` tool
+  call (`kind` "you need a human decision/answer"), the owner CLI `hermes kanban block --kind needs_input`, and
+  `block_task` itself when a `dependency` block has no open parent (re-kinded so the card waits for a human
+  instead of respawning). So `needs_input` means "a person must answer", never "waiting on another bot" (that is a
+  `card` item). A fifth kind must update this list and the Pocket/Desktop maps; the drift test
+  `tests/plugins/test_kanban_blocked_route.py::test_block_kind_contract_is_the_pinned_set_and_anything_else_is_null`
+  fails first.
+- Advertising (round 76 lead note): `gateway.ready` carries top-level `kanban_blocked_signals: "v1"` (stdio entry and
+  every WebSocket ready frame except a remote non-owner account's). Desktop (v037 r78) sends `signals=true` only when it
+  sees exactly `"v1"`.
 - `root_blocker`: no open parent is another card that will finish on its own. Root blockers come first, then
   the cards that block the most.
 - The owner's Pocket bearer sees only its rooms' cards; a neighbour in another room is `{"hidden": true}` (a
@@ -622,6 +659,7 @@ Owner on the Desktop only: every bearer (Pocket) and every non-owner account get
 Round 56 (REVIEW-28): the job is stored as a script-less `no_agent` cron job with no prompt, so an older kit (rollback) pauses it on its first fire instead of running it as an agent job. Its prompt/script/skills/no_agent/monitor fields cannot be edited. The bot `cronjob` tool may list it but every other action is refused (owner route only). A successful fire is booked `ok` (it used to read as an empty-response error). Rollback from round 56 or later: run `rollback-schedules.py` (pause mission jobs in every profile, archive open `schedule:`/`tries:` cards) with the old tree before starting it.
 
 `GET /api/plugins/kanban/schedules` -> `{"schedules": [<row>]}`; row = `id, name, schedule, next_run, paused, board, title, assignee, last_cards` (newest 5 cards: `id, status, created_at` only; `null` when the board cannot be read).
+Round 74 (additive): `held_by` = `{card_id, status, since}` of the newest card while it is not done/skipped/archived (every fire is `skipped_open` until the owner closes it; `since` = the card's creation time), else `null` (also `null` when the board cannot be read, or, round 85, when the card's creation time cannot be read: `since` is always an int). `runs_7d` / `runtime_7d_s` = runs of this schedule's cards started in the last 7 days plus open runs, and their worker seconds in that window (an open run counts up to now). Worker time, never money. Both `null` when the board cannot be read or the query misses its 3 s deadline. Round 75: the v1 `/schedules/list` items carry `held_by` too (null also when the newest card is in another room; contract text: `docs/contracts/pocket-mission-workflows-held-by-proposal.md`); `runs_7d` / `runtime_7d_s` stay off v1.
 
 Each fire creates one card (`created_by = schedule:<job id>`, title `<title> - <local date>`), with no model call in the fire itself. The card is review-only: the worker's `kanban_complete` sends it to review, the bot review lane never claims it, and only the owner's Keep (review -> done) finishes it. While the previous card of the schedule is not done, skipped or archived, a fire creates nothing (`skipped_open`). Pause, resume, run now and delete use the existing owner-only `/api/cron/jobs/{id}` routes. The `schedule:` and `tries:` prefixes are reserved: any other create path (tool, CLI, dashboard) that sets them in `created_by` or an idempotency key is refused.
 
@@ -662,7 +700,7 @@ Rules for every route:
 - **Another account's room:** 404 (`proposal not found`, `try-set not found`, `schedule not found`, `task not found`). The 404 leaves the board and the cron store unchanged.
 - **Owner-linked Desktop/CLI room** (owner link, rounds 16-22): readable through the GET lists and `GET /tries/{root}`, but every write answers 404. Linked rooms stay read-only.
 - **Desktop-made items:** a schedule or try-set made on the Desktop has no room. Pocket does not see it.
-- **Room gone (rounds 62-63):** when a schedule's room is deleted, its next fire makes no card and pauses it with `paused_reason: "room_gone"`; this skip is not counted as a run, so a repeat-limited or one-time schedule stays paused instead of completing. The owner's Pocket bearer still sees such a schedule and may pause or delete it. Resume answers 409 `room_gone` while the room is gone (it would only pause again); offer Delete instead.
+- **Room gone (rounds 62-63):** when a schedule's room is deleted, its next fire makes no card and pauses it with `paused_reason: "room_gone"`; this skip is not counted as a run, so a repeat-limited or one-time schedule stays paused instead of completing. A one-time schedule's occurrence stays used (round 67, no hand-back): after the room returns, resume answers 409 once the one-shot time is past the grace window; create a new schedule instead. The owner's Pocket bearer still sees such a schedule and may pause or delete it. Resume answers 409 `room_gone` while the room is gone (it would only pause again); offer Delete instead. Pausing such a schedule again answers ok and keeps `paused_reason: "room_gone"` (round 65).
 - **Caps and limits:** the same as the Desktop routes. That covers the schedule cap and hourly minimum, the one-open try-set per board and the idle gate, the brief's per-card and hourly budget, and the relaunch cap.
 - **Response bodies:** no host paths and no card text beyond what is listed.
 
@@ -673,13 +711,13 @@ Rules for every route:
 | E dismiss | `POST /api/plugins/kanban/proposals/{id}/dismiss` | own room only |
 | F list | `GET /api/plugins/kanban/schedules` | rows gain `session_id` and `paused_reason` (`"room_gone"` or null); the bearer sees its rooms' schedules, and its own schedules whose room is gone |
 | F create | `POST /api/plugins/kanban/schedules` with `mission.session_id` | `session_id` required, own room (else 403; a non-string `session_id` is also 403); each fired card lands in that room |
-| F pause / resume | `POST /api/plugins/kanban/schedules/{id}/pause` or `/resume` -> `{"ok": true}` | own room only; a plain (non-mission) cron job id is 404, also on the Desktop. Resume: 409 when a one-time schedule's time has passed, 409 `room_gone` while its room is gone |
+| F pause / resume | `POST /api/plugins/kanban/schedules/{id}/pause` or `/resume` -> `{"ok": true}` | own room only; a plain (non-mission) cron job id is 404, also on the Desktop. Resume: 409 when a one-time schedule's time has passed, 409 `room_gone` while its room is gone; 200 `{"ok": true, "warning": "<text>"}` when resumed but the external scheduler (Chronos) could not re-arm the trigger (it re-arms on its next start) |
 | F delete | `DELETE /api/plugins/kanban/schedules/{id}` -> `{"ok": true}` | own room only; cards already made stay |
 | G list | `GET /api/plugins/kanban/tries?limit=1..50` -> `{"board", "tries": [<view>]}` | newest first; sets whose root is in the bearer's or a linked room |
 | G create | `POST /api/plugins/kanban/tries` with `"session_id"` | `session_id` required, own room (else 403); a replayed key of another room's set is 404 |
 | G compare | `GET /api/plugins/kanban/tries/{root_id}` | own or linked room; the view carries `discarded_at` (unix seconds or null) |
 | G pick | `POST /api/plugins/kanban/tries/{root_id}/pick` `{"winner"}` | own room only; 409 `this try-set was discarded` after a discard |
-| G discard | `POST /api/plugins/kanban/tries/{root_id}/discard` -> `{"ok": true}` | own room only. Marks the set discarded first, then archives every way and the root (a running way's worker is stopped). 409 `already picked` once a way was picked; a pick and a discard never both win. 409 `... discard again to finish` when an archive failed: retry the discard |
+| G discard | `POST /api/plugins/kanban/tries/{root_id}/discard` -> `{"ok": true}` | own room only. Marks the set discarded first, then archives the root (also when it is done, as `create_tries` leaves it) and every way (a running way's worker is stopped). 409 `already picked` once a way was picked; a pick and a discard never both win. 409 `... discard again to finish` when an archive failed: retry the discard |
 | G picks hint | `GET /api/plugins/kanban/tries/picks` | Desktop only (board-wide statistics): 403 for a bearer |
 | H timeline | `GET /api/plugins/kanban/tasks/{id}/post-mortem` | unchanged since B30 (own or linked room) |
 | H brief | `POST /api/plugins/kanban/tasks/{id}/post-mortem/brief` | own room only (it spends model budget); same budget as the Desktop |
@@ -688,3 +726,120 @@ Rules for every route:
 Errors come back as HTTP status codes with FastAPI `{"detail": ...}`: 400/422 for bad input, 403 for `permission_denied`, 404 for not found or not yours, 409 for a conflict (the G busy form is `{"detail": {"error", "busy": [...]}}`; the schedule and try-set 409s listed in the table), 429 for the brief limit, and 503 when the board is unavailable.
 
 Rollback to B30: B30 ignores `mission.session_id` (its `validate_mission` rebuilds the dict from fixed keys), so a Pocket schedule then fires room-less review-only cards. `rollback-schedules.py` pauses them as before.
+
+## Pocket mission workflows (`/api/pocket/mission-workflows/v1`, rounds 66-72; live since B32, 2026-12-04 12:39)
+
+The board side of the Android contract `android-next/docs/contracts/pocket-mission-workflows-r60.md`. Round 66 (steps 1-5) built the whole contract: four reads, the receipt store, the writes (`ideas/decide`, `schedules/review`, `tries/pick`, `post-mortems/brief`, `post-mortems/relaunch`) and the receipt lookup. The dashboard now advertises `pocket_mission_workflows: "v1"` in the owner's Pocket capabilities (next to `pocket_team_actions`), only to an account the routes accept: a remote non-owner account, or an OAuth account while `HERMES_POCKET_OWNER_SUBJECTS` is unset or unusable, does not see it (REVIEW-38). A client must not call these routes before it sees that feature (older gateways do not have them).
+
+Every route is `POST`, needs `Content-Type: application/json`, and takes a body with exactly the keys listed. The body always has `"scope": {"profile_name", "session_id", "project_id"}`, and `project_id` must be present (it may be null). Unknown, missing or wrongly typed keys answer 400 `invalid_params`, as does a body over 16 KiB (refused on its Content-Length before reading, or at the first chunk past the cap). A reply is `{"protocol": "pocket-mission-workflows-v1", "scope": <echo>, "result": {...}}`. An error is `{"error": "<code>"}`. Every reply, errors included, carries `Cache-Control: no-store`.
+
+| Route | Body keys besides `scope` | `result` |
+|---|---|---|
+| `/ideas/list` | `cursor` (null or `next_cursor`) | `{"items": [{id, revision, proposer, title, reason, brief, related_mission_id, state, queued_mission_id}], "next_cursor"}` |
+| `/schedules/list` | `cursor` | `{"items": [{id, title, cadence, next_run_at, paused, results: [{id, revision, title, summary, state, completed_at, redo_mission_id}] or null, held_by: {card_id, status, since} or null (round 75)}], "next_cursor"}` |
+| `/tries/read` | `target_id` (the try-set's root card) | `{mission_id, title, revision, winner_id, ways: [{id, label, state, summary}]}` |
+| `/post-mortems/state` | `target_id` (a card) | `{mission_id, revision, can_generate}` |
+| `/ideas/decide` | `target_id`, `revision`, `request_id`, `decision` (`accept`/`dismiss`) | receipt; applied result `{decision, queued_mission_id}` |
+| `/schedules/review` | `target_id` (a result card), `revision` (the result's), `request_id`, `decision` (`keep`/`redo`) | receipt; applied result `{decision, queued_mission_id}` (null for keep) |
+| `/tries/pick` | `target_id` (root), `revision`, `request_id`, `winner_id` | receipt; applied result `{winner_id}` |
+| `/post-mortems/brief` | `target_id` (a card), `revision` (the post-mortem revision, an integer), `request_id` | receipt; 202 pending, then applied result `{id, source_revision, expires_at, title, body, changes}` or refused `generation_failed` |
+| `/post-mortems/relaunch` | `target_id`, `revision`, `request_id`, `brief_id` | receipt; applied result `{brief_id, queued_mission_id}` |
+| `/receipt/read` | `operation` (a write route suffix: `ideas/decide`, `tries/pick`, `schedules/review`, `post-mortems/brief`, `post-mortems/relaunch`), `request_id`, `target_id` | receipt, HTTP 200 for every state; `not_observed` (result null) when absent or past 30 days; 409 `intent_conflict` for another operation or target of the id |
+
+Scope rules:
+
+- The owner's Pocket bearer reads its own rooms and owner-linked rooms. The owner's own machine may read any room.
+- `profile_name` must be the profile this dashboard serves (the launch profile, the same store the R60 team routes read). A room of another profile, including an owner-linked room of another profile, answers 404 in v1.
+- The project is the mission root card's `project_id`, and null matches only null. A team idea's project is that of its source card's mission; a missing source card counts as null. Schedule result cards carry no project, so schedules list only under a null project.
+- A room, profile, project or target that is not the caller's answers 404 `not_found`, the same as a missing target.
+- The gates answer before the route, and on this prefix they use the contract body too (round 67, REVIEW-35): a bearer that does not verify (or no session) gets 401 `{"error": "unauthenticated"}`, a non-owner account 403 `{"error": "permission_denied"}`, an account refused because `HERMES_POCKET_OWNER_SUBJECTS` is unset or unusable 403 `{"error": "owner_not_configured"}` / `{"error": "owner_misconfigured"}`, and an auth provider outage 503 `{"error": "unavailable"}`. Other prefixes keep the gates' own bodies.
+- The room must exist in the served profile's session store (an owner-linked room of another profile, or an unknown id, is 404 on every route, the owner's own machine included).
+
+Values:
+
+- Revisions are opaque 16-hex digests of the row fields. The post-mortem revision is the card's newest event id (0 when there is none).
+- Pages hold at most 20 items, newest first by (created time, id). A cursor is bound to the subject, the scope and the route; any other use answers 400.
+- `summary` passes the secret redaction, is capped at 2048 UTF-16 code units, and is null while a result or way is queued or running.
+- Idea `state` is `pending|accepted|dismissed`; expired pending ideas (14 days) are left out.
+- Schedule `results` is null (unavailable) when the board cannot be read or the mission is on another board than the served one; `[]` means zero results.
+- Result `state` is `queued|running|review|kept|redo_queued|failed`. An archived or skipped result that was not done first is `failed`. `redo_queued` is set when a card keyed `schedule:<job>:redo:<card>` exists.
+- Way `state` is `queued|running|finished|failed|cancelled`. An archived way keeps the state it had before archiving: a loser archived after the pick is `finished`. A deleted way is `cancelled`.
+- `can_generate` is true when the card is finished or failed (the post-mortem state) and the room is writable for the caller. Linked rooms are read-only, so they answer false.
+
+Writes:
+
+- A write answers with a receipt as `result`: `{operation, request_id, target_id, status, result}`. `status` is `applied` or `refused` (HTTP 200) or `pending` (HTTP 202, `result` null). A refused receipt carries `{"error": "not_eligible"}`.
+- `request_id` is 8-64 ASCII letters, digits, `_` and `-`. It is bound to the subject, the scope and the exact body. The same id with the same body returns the stored receipt and applies nothing again. The same id with another body, operation or target in the same scope answers 409 `intent_conflict`.
+- A refusal before admission writes no receipt: 404 `not_found`; 409 `stale_revision` when the revision is not the current one (read again); 409 `not_eligible` when the item cannot be decided now.
+- Owner-linked rooms are read-only: a write there answers 403 `permission_denied`.
+- `ideas/decide` writes the receipt in the same transaction as the decision, so it is never pending. Only a `pending` idea can be decided. Accept creates one card keyed `proposal:<id>` in the idea's room and project, assigned to the proposing bot; when that bot is no longer an installed profile, accept answers 409 `not_eligible` (open lead decision: proposer vs an explicit assignee in the body).
+- `tries/pick` needs a set of two or three ways, every way that still exists in the scope room, none queued or running, and the winner in Review. A hard-deleted way counts as finished. The admission (a pending receipt) is committed first; the pick then runs `kanban_tries.pick` (the winner goes to done, the others are archived). A definite refusal after admission (for example a winner kept on the Desktop meanwhile, or the winner left Review) is a refused receipt. Any other failure leaves the receipt pending (202); sending the same request again resumes the pick. One runner per request id (REVIEW-36): while a request of that id is running the pick, a retry answers 202 pending and changes nothing (a lease of 60 seconds on the pending receipt). After a 202, poll `receipt/read` or retry with a backoff of at least 60 seconds; a request whose pick failed hands the lease back, so its own retry resumes at once. An applied pick never ends with a refused receipt (the settle is compare-and-set, and a conflict re-reads the set). A way archived before it finished is `cancelled` and does not block a pick.
+
+- `schedules/review` (round 66 step 5) needs a schedule result card (keyed `schedule:<job>:`) in the scope room, under the null project, in Review, at the current revision. `redo` queues one card keyed `schedule:<job>:redo:<card>` with the schedule's assignee, body and run limit, created by the schedule, so the new result also lands in Review. It runs in one transaction with the receipt (never pending). The original result is not changed (it reads `redo_queued`). The redo counts against the one-open-card rule as the schedule's fire reads it (the schedule's newest card only, REVIEW-38): it is refused (409 `not_eligible`) while a newer card of the schedule is open, or when the schedule no longer exists in this room or uses another board, and the schedule's next fire skips while the redo is open. `keep` moves the result from Review to done and follows the `tries/pick` rules: the admission is committed first, a retry while it runs answers 202 pending (60-second lease), and the same request resumes after a failure. While a keep of the card is running (its live lease), a redo of that card is refused 409 `not_eligible`. A resumed keep re-reads the card first: when a redo was applied to it meanwhile, or it left Review, the keep settles refused `not_eligible` (never both a keep and a redo).
+- `post-mortems/brief` (round 66 step 4) needs a finished or failed card in a writable scope room and the current post-mortem revision. Admission writes a pending receipt and a job row in `pocket_postmortem_briefs` and answers 202; a background job makes one model call (the `auxiliary.kanban_decomposer` settings, the same prompt as the Desktop brief, without the diagnostics signals) and settles the receipt: applied, read as the brief `{id, source_revision, expires_at, title, body, changes}`, or refused `generation_failed` (no model, a malformed reply, a job whose runner process is gone (a dashboard restart or crash: each job row names its runner's pid and boot token), or a job that ran longer than 1020 seconds (8 attempts of the 120-second call timeout plus 60 seconds, so retries and a fallback can finish)). Dead jobs are reaped at dashboard startup, on every `receipt/read` and before every brief or relaunch, so a polling phone converges without further actions; `receipt/read` shows such a receipt refused even when the board is too busy to write. The same sweep drops brief text older than 24 h. A runner thread that cannot start gives its budget slot back and the request answers refused `generation_failed`. The model output passes the secret redaction and is capped in UTF-16 units: title 256, body 4096, at most 8 changes of 512. The same request again returns the stored receipt (pending while its job runs) and never starts a second job. Before admission: 429 `capacity_exceeded` when 4 jobs run or a job for this card runs, 429 `rate_limited` when the hourly brief budget (10 per hour, shared with the Desktop brief) is used up. Opening the timeline or `post-mortems/state` makes no model call.
+- A brief lives 24 hours (`expires_at`). After that its text is removed and its receipt reads refused `brief_expired` (lane pick, swappable: the receipt holds only the brief id, so the text never outlives the brief).
+- `post-mortems/relaunch` queues a new mission from a stored brief of the same subject, scope and card: title = the brief title, body = the brief body plus a "Changes:" list, assigned to the old card's bot, with the old card's room, project and run settings (the same rules as the Desktop relaunch). The old card is not changed. Admission, the checks, the new card and the applied receipt are one transaction, so it is never pending. A brief makes at most one follow-up. Before admission: 404 for a brief that is not this card's (or not this subject's and scope's), 409 `stale_revision` when the revision is not the current one or not the brief's source revision, 409 `brief_expired`, 409 `not_eligible` (the card is not finished or failed, the brief failed or was already used, the card's repo is gone, or 5 relaunches already).
+
+### B32 release notes (live on ai 2026-12-04 12:39, kit `e6099ba5`, src `cc0c4d62b9`)
+
+Every error code a v1 route can answer (the body is always `{"error": code}`):
+
+| HTTP | Code | When |
+|---|---|---|
+| 400 | `invalid_params` | unknown, missing or wrongly typed key; bad JSON; body over 16 KiB; cursor of another subject, scope or route |
+| 401 | `unauthenticated` | the bearer does not verify, or no session (gate) |
+| 403 | `permission_denied` | non-owner account (gate), or a write into an owner-linked (read-only) room |
+| 403 | `owner_not_configured` / `owner_misconfigured` | OAuth account while `HERMES_POCKET_OWNER_SUBJECTS` is unset / unusable (gate) |
+| 404 | `not_found` | room, profile, project or target that is not the caller's, or missing |
+| 409 | `stale_revision` | the revision is not the current one (read again) |
+| 409 | `not_eligible` | the item cannot be decided now (also a refused receipt's `result.error`) |
+| 409 | `intent_conflict` | the same `request_id` with another body, operation or target |
+| 409 | `brief_expired` | relaunch of a brief past 24 h (also a refused receipt's `result.error`) |
+| 429 | `capacity_exceeded` / `rate_limited` | brief: 4 jobs running or one for this card / hourly brief budget used up |
+| 503 | `unavailable` | auth provider or board unavailable |
+
+A refused receipt (HTTP 200) carries `not_eligible`, `generation_failed` or `brief_expired` in `result.error`.
+
+Tables: `pocket_workflow_receipts` and `pocket_postmortem_briefs` are created lazily in the board db on the first write (reads never create them; a column added later, the brief runner's pid/boot token, is added on first use). No state.db change. B31 code never reads either table, so rolling back to B31 leaves them in place, unused; nothing has to be dropped.
+
+Rollback (B32 to B31): `phaseB32/rollback.sh` in the upgrade dir (to kit `6137336e`; kanban DBs back to the pre-swap snapshot, session stores kept). Unlike the B30 rollback, it does not pause schedule jobs or archive `schedule:`/`tries:` cards, because B31 runs schedules and try-sets itself. After a rollback the Pocket client stops seeing `pocket_mission_workflows` and must hide these actions; `pocket_team_actions` stays advertised.
+
+Advertising: `pocket_team_actions: "v1"` (B31) is advertised to every account that gets Pocket capabilities, a non-owner included (its routes refuse non-owners); `pocket_mission_workflows: "v1"` only to an account the routes accept. Round 75 (option B, not live yet): with it comes `pocket_mission_workflows_profile` = the profile those routes serve, a string in the same `gateway.ready` `features` object as `pocket_mission_workflows` (same gate; omitted when it cannot be resolved; android-next r192 hides the tools when it is missing, null or not a string), so a client signed in to another profile can show "this room is in profile X, the server serves Y" instead of a bare 404. Cross-profile service (option A) is a design only: `docs/contracts/pocket-mission-workflows-linked-profile-design.md`.
+
+Health check: `deploy/live-health.py` in the lane dir (read-only, no tokens, no model calls), see "Live health check" below.
+
+Receipts table `pocket_workflow_receipts` lives in the board db. It is created on the first write, keyed per (subject, scope, request id), and kept for 30 days. Board export drops it, and also `pocket_postmortem_briefs`. B31 code never reads either table.
+
+### Live health check (`deploy/live-health.py`, round 73)
+
+A read-only check for the lead's two-track check, kept in the gateway lane dir (`hermes-lanes/gateway-features/deploy/live-health.py`). It sends no token, writes nothing and makes no model call. Run it with the live tree's venv python, isolated, from `/tmp` (the exact command is in the script's docstring). It prints one `OK|WARN|FAIL <check> <detail>` line per check and a final JSON line, and exits 1 on any FAIL (WARN never changes the exit code; self-test: `deploy/live-health-selftest.py`):
+
+- `http_root`: `GET /` answers 302 (no redirect followed).
+- `unauth_get`: six owner routes (missions, proposals, tries, schedules, update manifest, fs list) answer 401 without credentials.
+- `unauth_v1`: `POST {}` on `ideas/list`, `receipt/read`, `schedules/review` answers 401 `{"error": "unauthenticated"}` (the gate refuses before the route).
+- `caps_owner`: `owner_capabilities()` against the live gateway (control socket `identify`): the owner's own machine and a QA owner subject (owner list set only inside the check's process) get `pocket_mission_workflows: "v1"`, a QA non-owner subject does not.
+- `tables`: the two lazy tables are absent or readable (row counts only, board opened read-only).
+- `held_schedules` (round 74, WARN only): an enabled mission schedule whose newest card is still open after 24 h. Every fire of that schedule is `skipped_open` until the owner closes the card. Prints schedule id, card id, status and hours; the cron store is read as a file and boards are opened read-only.
+- `brief_jobs` (round 74, WARN only): post-mortem brief jobs still `running` after `_brief_stale()` (the dashboard sweep should have reaped them). Count only.
+- `journal`: error-priority journal lines of `hermes-gateway` + `hermes-dashboard` in the last `--since` minutes (default 60) are at most `--max-errors` (default 0); only the count is printed.
+
+`--skip-caps` runs the HTTP and journal checks only (no live-tree import).
+
+Cadence: each run sends 9 requests without an `Authorization` header to the live dashboard. Where the auth-attempt limiter (R52) sees them, they count in its separate no-header bucket (high limit, never the owner's), and they may appear as refused sessions in `dashboard-auth.log`; run it at most once every few minutes, not in a tight loop.
+
+### B34 deploy probes (round 80)
+
+B34 (rounds 78-81: `/stats` Ready wait, home-subscribe 404/409/`subscribed`, `/home-channels` `card_closed`, the REVIEW-42 fixes) keeps every B33 probe (`probe-r77.py` live + tmp, `live-health.py`, owner-link, skip check, single `message.start`, 5033 unit) and adds `deploy/probe-r80.py` in the lane dir:
+
+- `live` (live home, GETs only, no writes): `GET /stats` is 200 with `longest_ready` (null or `{id, title, seconds, exact, unknown}`) and `ready_wait_by_assignee` (`{bot: {seconds: int, exact: bool}}`); `GET /home-channels` without `task_id` has no `card_closed` key.
+- `tmp` (throwaway `/tmp` home, one fake telegram home in the probe's own environment): DELETE and POST home-subscribe on a missing card are 404; POST on an open card is 200 `subscribed: true` and `card_closed` reads false; DELETE is 200 `subscribed: false`; after completion `card_closed` reads true, POST is 409 `card_closed`, DELETE is 200; an unknown card reads `card_closed: null`; a Ready card one hour old is `longest_ready` and is timed for its assignee (exact). A skipped card (round 81) reads `card_closed: true` and POST is 409 `card_closed`.
+
+- both modes (round 83, REVIEW-43): the served kanban bundle `/dashboard-plugins/kanban/dist/index.js` answers 200 and carries the drawer markers `homeSubFailure` and `HOME_SUBS_CLOSED_ID`, so a swap that deploys the Python but serves a stale bundle fails. It is a read-only GET of an unauthenticated static asset: from `PROBE_DASHBOARD_URL` when set (phaseB34 live must set it to the real dashboard); tmp mode goes in-process through the tree's `dashboard_ui` router. Live mode without `PROBE_DASHBOARD_URL` fails closed (`PROBE_DASHBOARD_URL unset`), unless the self-test sets `PROBE_BUNDLE_IN_PROCESS=1`.
+
+`deploy/probe-r80-selftest.sh <src>` runs both modes on throwaway homes: ok on the source tip, not ok on the B33 source (35f188bb70), and (round 83) not ok in tmp mode on c92a0ee559 (round 79: a skipped card is still open, no round 81/83 bundle), so the round 81 steps and the bundle check are shown able to fail.
+
+### Home-channel subscriptions on closed cards (rounds 79-81)
+
+- Closed = `done`, `skipped`, `archived`. `POST /api/plugins/kanban/tasks/{id}/home-subscribe/{platform}` on a closed card is 409 `{"detail": "card_closed"}` and writes nothing; `DELETE` still removes a stale subscription. The status check, the insert and the `subscribed` read-back run in one write transaction, so a card closed by a worker at the same moment never gets a new subscription.
+- `GET /api/plugins/kanban/home-channels?task_id=` carries `card_closed` (true closed, false open, null unknown card).
+- The bundled dashboard drawer (plugins/kanban/dashboard/dist/index.js) reads `card_closed`: the "turn on" toggle is disabled with a plain reason ("This card is closed. Reopen it to turn on notifications."), turning a subscription off stays allowed, and a failed toggle shows a message under the toggles instead of replacing the whole drawer (REVIEW-42 Medium). Older dashboard builds blank the drawer on the 409; ship this bundle in the same deploy.

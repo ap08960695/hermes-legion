@@ -51,5 +51,5 @@ rollback copies remain outside the public kit.
 
 Native Reset is never confirmed: the real defaults include timer policy, which
 this journey must preserve. Actual Reset routing, races and refused writes have
-offline coverage only. Daily-app adoption, remote/ai/Linux acceptance and the full
-Settings walkthrough remain open. Owner data, ESTOP, pauses and timers are untouched.
+offline coverage only. Daily-app adoption, remote Linux acceptance and the full
+Settings walkthrough remain open. Owner data, emergency stop, pauses and timers are untouched.

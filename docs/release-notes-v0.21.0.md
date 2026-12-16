@@ -66,7 +66,7 @@ full application shutdown or a real memory-provider acceptance test.
 Two existing pytest tests now wait for asynchronous completion and close their
 owned executor. The selected runtime has no pytest or Ruff; their full canonical
 suite/lint pass is not claimed. Standalone contracts, companion tests, release
-inventory, native patch roundtrip and secret scans gate the driver handoff.
+inventory, native patch roundtrip and secret scans are required for release.
 
 Unexpected worker failure is logged and releases its reservation; unclaimed
 agents stay cached. Existing best-effort failure semantics remain: a failed

@@ -73,7 +73,7 @@ covers the actual client/protocol. Six Python audit negatives pass; this is not
 OS containment or full app acceptance.
 
 Three existing native targets change, with 1,048 targets total and all 1,045
-unrelated prior rows, bytes and patch sections preserved, including P0 SSH fan-out
+unrelated prior rows, bytes and patch sections preserved, including SSH fan-out
 protection. Patch roundtrip, installed hashes, companion tests, tracked-only
-release verification, secret scans, advisor review and process/config preservation
-gate driver handoff. No remote host was contacted; lead owns Linux sync.
+release verification, secret scans, review and process/config preservation
+are required for release. No remote host was contacted.

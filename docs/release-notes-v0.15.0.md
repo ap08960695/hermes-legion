@@ -75,7 +75,7 @@ work and prevents stale callbacks from starting helpers.
 
 Exact interpreter, working directory, full environment and profile keys retain
 isolation. No grants or completed results are cached or shared. The native
-helper program and client, runtime lookup, detached gateway lifecycle and P0 SSH
+helper program and client, runtime lookup, detached gateway lifecycle and SSH
 policies remain unchanged. A fresh helper also has an idle timer before its first
 request, so a deadline crossed during startup cannot leave it running unused.
 

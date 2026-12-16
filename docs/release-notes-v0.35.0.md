@@ -51,8 +51,7 @@ The screenshots show the fixture's published scene. [Before](images/characters-b
 
 In an earlier controlled five-character Mac run, steady-state overhead was
 **68.6–71 MiB of summed process RSS** and **1.47–1.73 CPU percentage points**
-over the publisher-only baseline. The lead accepted this against the
-steady-state target. The first walking sample was around **2.3 CPU points**,
+over the publisher-only baseline. This met the steady-state target. The first walking sample was around **2.3 CPU points**,
 mostly WindowServer. These measurements belong to that fixture and do not
 include the entire Hermes service or remeasure the final candidate.
 [Measurement method and limits](design-bot-characters.md#measure-first-presented-sprites-separately-from-walking-cpu).
@@ -60,7 +59,7 @@ include the entire Hermes service or remeasure the final candidate.
 Separate isolated Mac Local runs established a cold launch and restart with zero
 Desktop SSH links. Local process and mock transport checks cover compatible
 master reuse, helper admission and cleanup on transport loss, and reconnect
-backoff. Authenticated SSH fan-out and the real ai backend still require separate
+backoff. Authenticated SSH fan-out and a live remote backend still require separate
 acceptance. [Desktop SSH evidence and limits](desktop-ssh-resources.md).
 
 ## Adopt the source kit
@@ -78,4 +77,4 @@ platforms without the required directory descriptor APIs report installed
 character sprites unavailable. [Linux setup and evidence](linux-desktop-pets.md).
 
 This source packet is prepared for owner approval. Installed-app adoption,
-production timeout and reconnect behavior, and ai operation remain unverified.
+production timeout and reconnect behavior, and remote operation remain unverified.

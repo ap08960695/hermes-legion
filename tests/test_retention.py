@@ -204,15 +204,23 @@ class RetentionTests(unittest.TestCase):
                   "print(flush=True)\n"
                   "time.sleep(30)\n")
         for name, observable in (("gpg-agent", True), ("unknown-closed", False)):
-            child = subprocess.Popen([sys.executable, "-c", script, name], stdout=subprocess.PIPE)
-            try:
-                child.stdout.readline()
-                with self.assertRaises(PermissionError):
-                    os.readlink(f"/proc/{child.pid}/cwd")
-                self.assertEqual(retention.held_paths() is not None, observable, name)
-            finally:
-                child.kill()
-                child.wait()
+            with subprocess.Popen([sys.executable, "-c", script, name], stdout=subprocess.PIPE) as child:
+                try:
+                    child.stdout.readline()
+                    process = Path("/proc") / str(child.pid)
+                    with self.assertRaises(PermissionError):
+                        os.readlink(process / "cwd")
+                    # Unrelated processes can independently make observation
+                    # incomplete. Exercise the real child and its proc entries.
+                    iterdir = Path.iterdir
+
+                    def only_child(path):
+                        return iter([process]) if path == Path("/proc") else iterdir(path)
+
+                    with patch.object(Path, "iterdir", only_child):
+                        self.assertEqual(retention.held_paths() is not None, observable, name)
+                finally:
+                    child.kill()
 
     def test_stuck_entry_does_not_abandon_the_rest_of_the_plan(self):
         h = self.home

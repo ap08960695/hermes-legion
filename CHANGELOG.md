@@ -5,6 +5,187 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.38.0 — Faster chat history, board filters and bulk actions
+
+- When you filter the board, screen readers announce separate match counts for **Current work** and **History**. The counts wait for the full board and stay silent if the refresh fails.
+- Long profile and tenant names wrap in **Filters**, and keyboard focus is easier to see. Thai labels now cover the filter field, more menu options and bulk actions.
+- When you select several cards, the action buttons wrap below the board so they stay reachable at high zoom. Desktop collects card titles in one pass and keeps the results in selection order.
+
+Rebuild Desktop to use these changes. Linux checks used a sample board at five widths with normal and doubled text. VoiceOver checks on macOS are pending.
+
+### Bots and boards
+
+- **Create with AI** drafts a bot from your description. You pick the builder model, edit the drafted name and instructions, and confirm before anything is created.
+- The Team room lists bot proposals from the Captain. Approve or reject each one.
+- A board can show what changed since your last visit: one row per card with its latest event, a count and an expandable trail. It says so when the history is incomplete.
+- The unblock map shows what blocks a board and has a refresh action.
+- A failed History preview reloads in place, and keyboard focus returns to the heading.
+- While the window is hidden, Desktop pauses timers, polls and animations.
+- In Arabic and other right-to-left languages, bot, member and group names in Bots lists keep their own direction.
+- Restarting to load an updated app keeps the Chromium sandbox state of the running app.
+
+See [What's new](docs/whats-new.md) for the short list.
+
+### Chat history
+
+- **Chat history** and the command palette can show pins saved on the server without first indexing every chat. Reordering pins still works after a long chat is compressed.
+- **Chat history** uses the measured height of each visible row as soon as it opens, so taller chats no longer overlap the next row. Changing the spacing of compact rows keeps Inbox cards in place.
+- In **Chat history**, Desktop groups branches under their original chats with fewer repeated checks. Your saved order stays the same.
+- **Chat history** skips sorting conversations that are already in date order, even when the list includes branches or chats without dates. In date order, the newest reply still moves the whole conversation to the top.
+- Desktop avoids copying long chat lists when every date group is open.
+- **Chat history** and **Messaging** reuse lists that already show the newest chats first. A late reply still moves its chat up, and chats with the same timestamp keep their order.
+- After a chat has been compressed many times, Desktop finds its working and unread status faster. The indicators follow the conversation as its ID changes.
+- Starting or finishing a reply updates the activity indicator without rebuilding date groups. If you group by status, chats still move between **Working** and **Done**.
+- In **Chat history**, message counts and previews are easier to read in light and dark modes. Compact rows skip formatting hidden details as you scroll.
+- If you use Thai, **Chat history** now translates the Sessions heading, search labels, results, date groups, ages, message counts and keyboard reorder controls. Thai also covers the session actions menu label, screen reader labels for status indicators and tooltips for chats handed off from another platform or continued automatically. Apply the updated source kit to the gateway that provides your Thai language pack or profile overlay.
+- After a long chat is compressed, **Chat history** keeps the current conversation visible even if an older segment has an invalid date. Branches stay with the conversation.
+- A missing or invalid date no longer makes **Chat history** or the sidebar go blank. Desktop uses the chat’s start time if available. Chats without either date stay in the list without an age label.
+- When you open **Chat history**, Desktop calculates the date group once for consecutive chats from the same day. The day still changes at 4 a.m. local time, and your week starts on the same day as before.
+- **Chat history** remembers your manual order when you filter chats, visit the archive or load a partial list. Moving chats in a filtered list keeps hidden chats in their saved positions.
+- When you open **Chat history**, Desktop skips sorting date groups that already match your saved order. Moving a chat with a very large number of branches no longer causes the list to crash.
+- Desktop restores your manual chat order with fewer passes through long lists. New chats stay above the chats you arranged, and older chats stay below as more pages load.
+- Desktop skips drag setup for read-only chat lists. When you move a chat in **History**, chats in collapsed date groups keep their places.
+- As you scroll through a long list, Desktop skips repeated checks for chats that stay on screen.
+- Date and status headings in History have stronger contrast, making it easier to tell groups of chats apart.
+- When you scroll through a long list or switch to cards, History does less work to keep track of which chat belongs to each profile.
+- History stays open even when a conversation branches thousands of times. If two copies of a chat name different parents, the chat appears once under the first parent in the displayed order.
+- When you open **Chat history**, Desktop skips unnecessary profile checks for chats with branches, even after compression. Branches stay with their parent chat in the same profile and connection. Your manual order stays intact.
+- **Chat history** opens long lists faster by showing the chats near your current position. As you scroll, Desktop reuses measurements for chats it has already shown.
+- You can jump to the oldest loaded chat in one move, even with a preview open or larger text.
+- Refining a search brings the first match into view. Adding a trailing space keeps your place.
+- **Chat history** searches loaded chats faster as you type, especially with a long list. You can still find chats by a source nickname such as “TG” for Telegram.
+- When ranked matches arrive, History spends less time checking which profile owns each result. Chats that share an ID across profiles keep their separate results and the same limits on available actions.
+
+Rebuild Desktop to use these changes. Linux checks covered opening and scrolling sample lists at five widths and searching up to 5,000 chats. Searching message contents still depends on the connected gateway.
+
+### Weekly activity and board history
+
+- Open **Where did the week go?** to compare review waits, execution and overlap down to the second in English, Thai, Japanese, Simplified Chinese and Traditional Chinese. Unavailable measurements now say that coverage is unknown. A recorded zero still appears as zero.
+- Weekly totals wrap at narrow widths. The report has clearer keyboard focus and higher contrast. When dates are invalid, use **Retry board activity** to reload the report. Screen readers announce the problem with the button.
+- In **Changes since last visit**, the focused button stays in view as older changes load. If a page fails, choose **Show older changes** to try again.
+
+Rebuild Desktop to use these changes. Linux checks covered sample reports at five widths with normal and doubled text. Native macOS checks are pending.
+
+### Workflow
+
+- Workflow keeps skipped prerequisites in view ahead of unrelated history. When the board confirms that a skipped card holds up a task, the task has a screen reader description. The zoom controls, skipped status and graph notices are now available in Thai.
+- Select a card to see direct prerequisites and dependents even when the graph omits their links. You can open linked cards outside the graph. If a summary is incomplete, the card ID still works.
+- Cards with the same title now have distinct names in the ranking, selected heading and screen reader labels. If details belong to another card or board, Workflow asks you to refresh.
+- Use the arrow keys to follow a dependency. Focus stays in view when the details panel opens or a card moves. When a refresh removes the focused card, focus moves to a neighbor or the empty graph without opening anything.
+
+Rebuild Desktop to use these changes. Linux checks covered English and Thai on a sample board at five window widths. Native macOS checks are pending.
+
+### Files
+
+- Paste a copied bot reference or a collection and page ID pair into **Search Files**. Files checks the pages already loaded in the current view. Your filters still apply.
+- Files checks that a preview belongs to the item you selected. It keeps incomplete or older pages out of the editor. Changing your search clears outdated preview errors. A delayed preview can no longer open over a new draft and redirect Save to the wrong page.
+- If a save reply does not match your page, the editor keeps your draft open. If a retry finds a newer version, copy your edits before closing and refresh Files to compare.
+- When adding several files, Files stops if it cannot confirm an upload or receives the same receipt twice. Check the collection before retrying. Separate files with the same name still count when each has its own receipt.
+
+Rebuild Desktop to use these changes. Linux tests verified search and a saved edit in a sample collection. Tests for delayed or inconsistent replies used simulated responses.
+
+### Desktop actions and board exports
+
+- When you send a chat to Pocket, **Confirm handoff** responds as soon as it appears. A double-click still sends only one confirmation.
+- If Desktop cannot check the existing plugin folder, it stops the reinstall and leaves the plugin in place. Check the folder permissions before trying again.
+- Desktop checks that requests for notifications, save dialogs, terminal access, file and plugin changes, and Git operations come from the app window.
+- Setup and update controls check the requesting window before acting. First-run installation decisions and update holds stay in the main window. Desktop also checks requests to restart the backend or relaunch the app.
+- When you copy a board as Markdown, tildes and ampersands in card titles and assignee names stay literal. A title such as `~~draft~~` keeps its punctuation.
+
+### Settings
+
+- Desktop keeps your saved language at startup even if its language pack arrives while the app is checking your system language.
+- In Settings, **Keyboard Shortcuts** and **Passwords & Logins** wrap onto a second line when needed. Select a category to open it or use its separate arrow to show more pages.
+- Tab through Settings to see which control has focus. Voice help text is easier to read in light and dark themes.
+- In editable lists, press **Tab** to reach **Show options** and **Enter** to open the list. Click the arrow again to close it. In **Custom Endpoints**, the model picker stays clear of the context field.
+
+Rebuild Desktop from the source kit to use these changes. Linux tests covered the Settings controls with a simulated provider. Native macOS checks are pending.
+
+### Safer bot drafts and faster board history
+
+- Create with AI filters unusable model choices and checks the active connection and profile before sending a request. If the list changes, review the new options. You can still retry an unchanged request after a lost reply on the same connection and profile.
+- Bot drafts and Captain proposals flag reserved names and hidden line breaks before approval. You can correct the name in your own draft or reject a proposal.
+- **Changes since last visit** loads earlier rows only when you expand a card. On small screens, you can scroll down to the board while history stays open. The Activity panel also fits at high zoom.
+
+Rebuild Desktop to adopt these fixes. Linux checks covered keyboard navigation, a local test board and simulated bot replies. Bot creation requires a compatible gateway. Live service and macOS checks remain open.
+
+### Inbox replies, board history and bot confirmations
+
+- The **Activity** tab stays open and lists the event even when its details are empty.
+- **Owner Inbox** and **Waiting for you** keep showing requests and receipts when a date is missing or invalid. Only the affected time is hidden.
+- Mission steps leave out dates outside the supported range. If the finish time is invalid, you can still see a valid start time.
+
+- Owner Inbox keeps your latest edit when you open a linked Work card and return. Clearing the reply also sticks.
+- **Changes since last visit** checks that older pages belong to the same board history. If the history changed, choose **Retry** to reload it. Delayed pages respect your reset and leave keyboard focus where you moved it.
+- Create with AI leaves conflicting builder choices out of the picker. If a creation reply identifies a different draft or bot, your edits stay open so you can check the same request again.
+- The Team room hides ambiguous Captain proposals and leaves a decision unconfirmed when the reply does not match the proposal.
+
+Rebuild Desktop to adopt these fixes. Linux tests used sample boards and simulated bot replies. Bot features require a compatible gateway. Live service and macOS checks remain open.
+
+### Setup recovery and safer updates
+
+- Reopen Desktop to continue an unfinished setup chat. Choose **Run onboarding again** in Settings to start over.
+- Desktop can quit while a settings read is stuck. It still waits for pending edits to save and stays open if a save fails.
+- On macOS and Windows, the native updater now requires a configured update channel. If an older build lacks channel details, install a verified replacement build manually.
+- You can prepare Desktop from a source kit unpacked inside another Git checkout without losing the bundled images.
+
+Rebuild Desktop to adopt these changes. Linux tests covered setup recovery and quitting with delayed replies. Native installer checks used simulated platforms. Packaged macOS and Windows testing remains open.
+
+### Bot model selection, board shortcuts and History retry
+
+- **Create with AI** now tells you when no models are available, even if the connection sends an incomplete list. You can still choose a working model when other entries are unreadable.
+- **Draft bot** stays disabled if the model list fails to reload. Choose **Retry** to refresh the list and continue with your goal.
+
+Rebuild Desktop to use these fixes. Linux checks used simulated gateway replies in English and Thai. Native macOS verification is pending.
+
+### Board shortcuts, card updates and History retry
+
+- Press **?** on the Work board to see keyboard shortcuts. Escape returns focus to the control you were using.
+- Remove a card from **Recently opened** without changing the board. Screen readers announce why a missing card cannot be opened.
+- **Changes since last visit** shows each card once. Expand its earlier updates to see their states and times. If events are missing, the list still says it is incomplete.
+- If a chat preview fails to load, choose **Retry** in History to read it again without opening the chat. Focus returns to the preview heading.
+- **Create with AI** lets you fill in a missing name. If Desktop cannot identify or read the draft, it asks you to try again before you can confirm.
+- Desktop pauses decorative text updates and repeated tip lookups while hidden. A running card updates its clock when the label changes and catches up when you return.
+
+Rebuild Desktop to use these changes. Linux checks used simulated replies, including a failed preview followed by recovery. Native macOS checks are pending.
+
+### Recent cards, board navigation and bot drafts
+
+- In Work, **Recently opened** lets you reopen a card or copy its title or ID. Desktop stores up to eight card titles and IDs per board on this device, across at most fifty lists. Each connection and profile has its own history. Renaming a profile merges its lists and deleting it clears them.
+- A card stays available when Desktop has loaded only part of History. If the complete board no longer contains the card, Desktop explains why you cannot open it.
+- Use the arrows in an open card or press **Alt+Up** and **Alt+Down** to move through the visible cards in its column. Text fields keep their normal keyboard shortcuts.
+- Open **Task actions** and choose **Copy as Markdown** to copy one card with its description and up to five recent comments. A missing or invalid date leaves the comment readable. Check the copied text before sharing it.
+- See which filters are active, remove them individually or choose **Clear all**. Current shows how many cards match. The unassigned filter uses the same label as the menu.
+- **Create with AI** keeps the draft editable when the gateway leaves out an explanation or a list of adjustments. You still confirm before creating the bot.
+
+Rebuild Desktop to use these changes. Linux checks used simulated board and bot responses, including an app restart. Bot drafts need a compatible gateway. Native macOS checks are pending.
+
+### Background activity and review
+
+- When Desktop is hidden, Team room pauses its regular checks for new messages. Gateway and MCP logs, file browser recovery and Telegram pairing also pause their repeated reads. They resume when you return.
+- Time labels for account usage, board cards, agents, scheduled jobs, installation and retries catch up when Desktop becomes visible. A scheduled retry still runs at its chosen time.
+- Open cards fetch the last worker output when work finishes. Repeated log checks stop for completed, skipped and archived cards and resume if you reopen the card.
+- Captain proposals and Create with AI now use the same **Reasoning effort** label in English and Thai. A broken draft shows a warning while the other proposals remain available.
+
+### Create with AI and Captain proposals
+
+- After you approve or reject a Captain proposal, the decision buttons stay disabled until the list refreshes. This prevents a second click from sending the same decision twice.
+- Open **Bots → Bot actions → Create with AI** to draft a bot. Review and edit the draft before confirming. The menu and dialog share one model lookup for the same connection and profile. If loading fails, choose **Retry**.
+- An expired draft returns you to your goal and details. A name conflict keeps your edits and focuses **Name**. Desktop explains hourly limits and tells you when it could not confirm creation.
+- In the Team room, expand a Captain proposal to check requested tools, model, reasoning effort and instructions in English or Thai. Expanding sends no decision. If the tool list is missing or unreadable, refresh before approving.
+- Drafts and proposals have clearer text contrast. Keyboard focus stays in the proposal list after a decision unless you moved elsewhere. Refresh clears the previous notice.
+
+### Copy visible board cards as Markdown
+
+- In Current or History, open **Work actions** and choose **Copy board as Markdown**. The summary includes the board identifier, column counts, card titles, IDs and assignees. Card bodies and comments stay out.
+- Filters, collapsed columns and **Show more** determine which cards appear in the summary. When no cards are visible, Desktop suggests what to change and leaves the clipboard alone.
+- Titles that start with a heading or list marker stay on one line as ordinary card titles.
+- If copying fails, press **Ctrl+C** or **Cmd+C** to copy the selected summary. **Escape** returns focus to Work actions and preserves your card selection. Switching boards clears the summary and discards late clipboard replies.
+
+Linux checks used a simulated board and an isolated clipboard. Check titles and assignees before sharing.
+
+Rebuild Desktop from this kit. Bot creation and proposals require a compatible gateway. The bundled gateway lacks these routes. Linux Desktop tests used simulated replies. Native macOS verification remains pending.
+
 ## v0.37.0 — Keyboard review and card notifications
 
 - In Waiting for you, move between requests with **j** and **k** or the arrow keys. Press **Enter** to review a command, then **a** to approve it once or **d** to deny it. Press **u** to undo before the five-second timer expires.
@@ -25,7 +206,7 @@ and counts. “Notifications paused” describes the connection and cannot
 confirm individual alerts. The Linux build and tests passed with simulated
 replies. Native macOS and live delivery checks are pending.
 
-## v0.37.0 — Technical changes
+### Technical changes
 
 - Fixes: A try-set discard and a pick can no longer both win: the discard marks the set first and a later pick answers 409, and a pick that came first makes the discard answer 409 without archiving its winner. A schedule paused because its room was deleted stays paused (a one-time or repeat-limited schedule is no longer marked completed), the schedule list says why (`paused_reason: "room_gone"`), and resume answers 409 while the room is gone. Creating a schedule no longer holds the cron store lock during an external scheduler's registration call. Contract: docs/pocket-missions.md "Pocket team actions".
 
@@ -55,9 +236,9 @@ replies. Native macOS and live delivery checks are pending.
 
 - Kanban: `POST /api/plugins/kanban/tasks/{id}/post-mortem/brief` returns a model-written post-mortem draft (`{title, body, changes}`) for a finished or failed card from one auxiliary call (the `kanban_decomposer` model settings) on the card's title/body, the part A timeline and the newest run error, each redacted and capped. Nothing is stored. Owner on the Desktop only (the Pocket bearer gets 403), one call in flight per card (409), 10 calls per hour per dashboard process (429). The API-server limiter also keeps its per-peer key fingerprints bounded for peers that are never locked.
 
-- Desktop: the second press of a double-click on Send no longer stops the turn the first press started. The Send button becomes Stop between the presses; a Stop click with `detail > 1` is now ignored (Linux QA N10). Known limit: a deliberate Stop click at the same spot within the system double-click interval after Send is ignored too; a second click or Esc stops the turn.
+- Desktop: the second press of a double-click on Send no longer stops the turn the first press started. The Send button becomes Stop between the presses; a Stop click with `detail > 1` is now ignored. Known limit: a deliberate Stop click at the same spot within the system double-click interval after Send is ignored too; a second click or Esc stops the turn.
 
-- Desktop: a fresh chat's first send keeps Stop on screen while the session is created. The minted slice starts busy when the send holds the composer lock, so a Stop press in that window is no longer lost (Linux QA N10).
+- Desktop: a fresh chat's first send keeps Stop on screen while the session is created. The minted slice starts busy when the send holds the composer lock, so a Stop press in that window is no longer lost.
 
 - Security: the API server's failed-key limiter counts only distinct wrong keys per peer (a stale client retrying one old key counts once), never counts requests without an `Authorization` header toward a lock, never locks a peer that authenticated in the last 15 minutes, treats IPv4-mapped loopback and unnamed peers as loopback, and reads `X-Forwarded-For` only from `platforms.api_server.trusted_proxies` / `API_SERVER_TRUSTED_PROXIES`. The Basic dashboard user is always the Pocket owner; `HERMES_POCKET_OWNER_SUBJECTS` adds subjects (JSON or comma form) and a malformed value answers `owner_misconfigured` on `/api/fs`. Gated WebSocket upgrades no longer write a false token failure audit when a later credential succeeds, and an identity-provider outage on one credential no longer stops the next; `HERMES_WS_QUERY_TOKEN=refuse` is documented as gated-mode only. The spot editor re-checks the path right before the rename (a component swapped to a link fails the save with 409) and refuses a link whose target directory is missing. SSH workspaces also refuse the remote user's own credential files (`~/.ssh`, `~/.aws`, `~/.config/gh`, kube, docker, `.netrc`, private keys, `*.pem`) for preview, listing, download and save.
 
@@ -65,7 +246,7 @@ replies. Native macOS and live delivery checks are pending.
 
 - Kanban: `GET /api/plugins/kanban/tasks/{id}/post-mortem` returns a read-only timeline of one card (runs, events, outcome counts, state finished / failed / waiting / active, diagnostics signals) as ids, times, enums and counts only; no model call and no error or question text. Owner-only like `/missions?card=`. Contract: docs/pocket-missions.md. The model-written brief and Relaunch are not built yet.
 
-- Security: WebSocket upgrades accept the session token in an `Authorization: Bearer` header, so a token-mode Remote desktop can keep it out of URLs that proxies and access logs record; the old `?token=` still works for one release with a once-per-process deprecation warning (the value is never logged), and `HERMES_WS_QUERY_TOKEN=refuse` turns it off. The API server answers `429` with `Retry-After` after 20 failed API keys from one TCP peer in 60 s (even for the right key, until the window ends) and logs only the first failure and the lock per window; distributed guessing still needs an edge limiter. The Desktop client still sends `?token=` until the Desktop lane switches it to the header.
+- Security: WebSocket upgrades accept the session token in an `Authorization: Bearer` header, so a token-mode Remote desktop can keep it out of URLs that proxies and access logs record; the old `?token=` still works for one release with a once-per-process deprecation warning (the value is never logged), and `HERMES_WS_QUERY_TOKEN=refuse` turns it off. The API server answers `429` with `Retry-After` after 20 failed API keys from one TCP peer in 60 s (even for the right key, until the window ends) and logs only the first failure and the lock per window; distributed guessing still needs an edge limiter. In this version the Desktop client still sends `?token=`.
 
 - Pocket: attention rules answer `invalid_params` (not an internal error) for a non-string `allow_during_quiet` element, and the gateway itself refuses a non-owner read or write (defense in depth behind the socket owner gate).
 
@@ -81,8 +262,8 @@ replies. Native macOS and live delivery checks are pending.
 - Desktop dashboard: `GET /api/plugins/kanban/talk` `assign`/`handoff` items name the assignee the event recorded (null when absent), not the card's assignee now; a hand-off's `from` is the creating run's profile; paging marks are `(created_at, id)` like the order, so a clock step back no longer skips items; cursor numbers outside signed 64-bit or non-finite are 400 (was 500); the owner's Pocket bearer no longer sees `from_card_id`/`from` of a creator card in another room.
 - Desktop dashboard: new read-only `GET /api/plugins/kanban/talk?board=&limit=1..100&cursor=` lists the bot-to-bot talk of one board, newest first: Kanban comments (author, card, `size_chars`; never the text), claim-verified hand-offs (`created` with a creator that passes the mission rule; a forged creator is never shown), `decomposed`, `assigned`, `review_requested` and `blocked` events, and delegations of the dashboard's own profile (origin room and state; never the goal, context or result). Paged by an opaque `next` cursor. Owner-only with the same rule as `/missions`: any other account gets 403; the owner's Pocket bearer sees only its own rooms' cards and delegations. No UI uses it yet.
 - "Changes since your last visit": the visit now reads only the `deleted`/`pruned` records above the page it shows, keeps only the ids that page needs, and ignores a record over 16 KB (no record gc or a deletion writes is that large, so a padded record from an edited archive cannot hide a real gap or slow every visit). A second compaction by `hermes kanban gc` carries the earlier record's `compacted` count instead of counting its listed record rows.
-- Kanban event cleanup: `gc_events` now leaves `pruned` events listing the event ids it removed, `payload {"event_ids": [...]}` (at most 500 ids per event), written in the same transaction after the deletes and owned by the board (`task_id` empty, never a card), so nothing later removes them. "Changes since your last visit" can read a pruned hole like a deleted one (reader: `kind IN ('deleted','pruned')`) instead of a history gap. The cleanup count it returns is unchanged (events deleted). A cleanup that removes nothing writes nothing. Verified by unit tests and a cross-check with the v037 reader only.
-- Kanban delete (v037 lead decision 222): deleting a card (`kanban` delete, dashboard delete, or the CLI purge of an archived card) now leaves one `deleted` event on that card id, `payload {"event_ids": [...]}` with every event id it removed, written in the same transaction after the deletes. "Changes since your last visit" can then read the hole as a deletion instead of a history gap. Event cleanup never prunes this record (it only prunes events of cards that still exist). Verified by unit tests only.
+- Kanban event cleanup: `gc_events` now leaves `pruned` events listing the event ids it removed, `payload {"event_ids": [...]}` (at most 500 ids per event), written in the same transaction after the deletes and owned by the board (`task_id` empty, never a card), so nothing later removes them. "Changes since your last visit" can read a pruned hole like a deleted one (reader: `kind IN ('deleted','pruned')`) instead of a history gap. The cleanup count it returns is unchanged (events deleted). A cleanup that removes nothing writes nothing. Verified by unit tests and a cross-check with the board history reader only.
+- Kanban delete: deleting a card (`kanban` delete, dashboard delete, or the CLI purge of an archived card) now leaves one `deleted` event on that card id, `payload {"event_ids": [...]}` with every event id it removed, written in the same transaction after the deletes. "Changes since your last visit" can then read the hole as a deletion instead of a history gap. Event cleanup never prunes this record (it only prunes events of cards that still exist). Verified by unit tests only.
 - Pocket: the account socket now re-reads the gateway state at most every 2 s, so a gateway that stops after Pocket connected answers `5033` from then on, and one that comes back lets the session verbs run again, without a reconnect. This replaces the "keeps that state until Pocket reconnects" limit below. Verified by unit tests only.
 - Kanban: a `block_loop_detected` event whose `kind` is a list or object (for example from an edited board archive) reads as an unknown loop kind instead of raising `TypeError` in the board view, `kanban list --json`, `--status triage` and `kanban show`.
 - Kanban unblock: only the literal placeholder `<answer>` (any case) counts as no answer; a real answer written in angle brackets, such as `<use the staging db>`, is kept.
@@ -109,9 +290,9 @@ replies. Native macOS and live delivery checks are pending.
 - Owner link variables (`HERMES_POCKET_LINK_LOCAL_USERS`, `HERMES_POCKET_LINK_LOCAL_PROFILES`) also take a comma list without quotes (`uid:1000,local:unowned`). Use it in systemd drop-ins: a JSON value there made Desktop's gateway Stop and Start fail with "Could not confirm the request".
 - Local Home: after "Show more" on the missions list, keyboard focus moves to the first newly shown mission again (it stayed on the page after the pager was centred).
 - Pocket owner link across profiles, off by default. With `HERMES_POCKET_LINK_LOCAL_PROFILES` (for example `["default"]`) set next to `HERMES_POCKET_LINK_LOCAL_USERS` on the gateway and the dashboard, the Pocket owner signed into one profile (for example `tester`) also sees the linked Desktop/CLI rooms of the named profiles on Chats, Board, Bots, Search, card history, the Home mission rail and Local Home's missions route. Those rows carry `room_tag` and `room_profile`; Chats rows open read-only (room detail and messages); sending, room edits and card actions stay refused. Non-owner accounts and other accounts' rooms in the linked profile never appear. See [owner link across profiles](docs/pocket-missions.md#across-profiles-off-by-default).
-- Kit defaults are Claude, not Codex (owner decision 2026-11-30). The default team (`examples/team.small.json`) is five Claude profiles; in the full team the Claude twin is preferred for every family and the planner (`legion-strategist`) is a Claude profile. The six Web lanes are retired: they stay registered so existing profiles and bundles still validate, but rank below every native twin, and the Captain and role-routing texts no longer suggest them. Hermes' built-in MoA default uses `claude-sonnet-5-5` for the Codex reference slot and the aggregator, and prompt suggestions no longer fall back to a Codex subscription. Installed profiles are not changed; Codex stays available as an opt-in provider. See [default providers](docs/bot-roles.md#default-providers).
+- The kit uses Claude by default. The default team (`examples/team.small.json`) is five Claude profiles; in the full team the Claude twin is preferred for every family and the planner (`legion-strategist`) is a Claude profile. The six Web lanes are retired: they stay registered so existing profiles and bundles still validate, but rank below every native twin, and the Captain and role-routing texts no longer suggest them. Hermes' built-in MoA default uses `claude-sonnet-5-5` for the Codex reference slot and the aggregator, and prompt suggestions no longer fall back to a Codex subscription. Installed profiles are not changed; Codex stays available as an opt-in provider. See [default providers](docs/bot-roles.md#default-providers).
 - Pocket owner link: linked Desktop/CLI rooms no longer include delegated subagent runs (they inherit the Desktop or CLI source with no owner) or sessions first created by kanban, tool, oneshot, subagent or cron runs.
-- Pocket can show Desktop and CLI rooms (owner pick B), behind a flag that is off by default. With `HERMES_POCKET_LINK_LOCAL_USERS` set on both the gateway and the dashboard (for example `["uid:1000","local:unowned"]`), the Pocket owner's Board, Bots, Search, card history, Home mission rail, Mission detail and the Pocket view of Local Home's missions route also list rooms owned by those local users; such rows carry `room_tag` ("desktop", "cli" or "local"). Linked rooms are read-only from Pocket: sending, card actions and owner decisions still need a room the account owns. Non-owner accounts never see linked rooms. The Pocket chats list (`/api/sessions?pocket_context=true`) also tags local rooms.
+- Pocket can show Desktop and CLI rooms, behind a flag that is off by default. With `HERMES_POCKET_LINK_LOCAL_USERS` set on both the gateway and the dashboard (for example `["uid:1000","local:unowned"]`), the Pocket owner's Board, Bots, Search, card history, Home mission rail, Mission detail and the Pocket view of Local Home's missions route also list rooms owned by those local users; such rows carry `room_tag` ("desktop", "cli" or "local"). Linked rooms are read-only from Pocket: sending, card actions and owner decisions still need a room the account owns. Non-owner accounts never see linked rooms. The Pocket chats list (`/api/sessions?pocket_context=true`) also tags local rooms.
 - Pocket missions follow-ups: archiving old done or skipped cards no longer brings them back onto Pocket Home or Local Home; only cards archived before they finished stay for the seven-day window. Live, waiting and stuck missions now always list ahead of finished ones, so finished work cannot push a running mission off the capped rail. A Pocket release file whose text holds control, bidi-format or lone surrogate characters is now left out on its own instead of breaking the update manifest for every release.
 - The Local updater verifies launchd shutdown on macOS and systemd shutdown on Linux before handing off the gateway reservation.
 - The Local Desktop updater can verify and release a gateway reservation through its native controller.
@@ -373,8 +554,8 @@ snapshot and disable Open until recovery. Apply the consolidated source kit and
 rebuild Desktop; no daily-app adoption is included. Native Local progress,
 Completed/Error/Stopped reports, recovery and existing canonical reopening pass
 in separate scoped runs. Recorded-issue observations retain their failed trial's
-completion boundary. Agent-desktop remains unfinished opt-in work. Source inventory
-prepared; commit/annotated tag/publication remain driver handoff actions.
+completion boundary. Agent-desktop remains unfinished opt-in work. The source inventory
+was prepared separately from publication.
 [Evidence, before/after captures and limits](docs/release-notes-v0.34.0.md).
 
 ## v0.33.8 — Keep attachment size edits when closing Settings
@@ -584,8 +765,8 @@ name. Apply the source kit and rebuild Desktop. The shared picker also serves
 bot creation and advanced configuration.
 
 Native Local wide/narrow screenshots, full-name tooltip and menu dismissal pass.
-Ten real-Radix picker cases, types, build and scoped lint pass. Model changes
-have component proof only this round; no profile was saved or inference run.
+Ten real-Radix picker cases, types, build and scoped lint pass. Only component tests
+covered model changes. No profile was saved and no inference ran.
 Owner-app adoption remains open. See [release notes](docs/release-notes-v0.29.3.md).
 
 ## v0.29.2 — Save bot descriptions without a helper
@@ -705,9 +886,9 @@ release's evidence and scope before choosing settings.
   ([v0.26.0](docs/release-notes-v0.26.0.md)). Explicit remote work can still connect;
   switching to Local does not disconnect remote work already opened.
 
-Local mocks and isolated Mac acceptance do not establish real ai-host behavior,
+Local mocks and isolated Mac acceptance do not establish remote gateway behavior,
 Windows helper cleanup or adoption by the owner's installed app. No first
-ai connection is authorized by these release notes. Config/Bots/Chat visual
+remote connection is authorized by these release notes. Config/Bots/Chat visual
 walkthroughs remain unfinished because Computer Use capture was unavailable.
 
 ### Gateway diagnostics

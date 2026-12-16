@@ -80,5 +80,5 @@ pytest and pinned Ruff remain unavailable locally; no dependencies were fetched.
 See [verification](verification.md) for export, companion and release gates.
 This source kit does not rebuild or modify the owner's installed app/profile.
 Memory-aware helper admission, broader storage dependencies, whole-gateway idle
-RAM and live UI/monitoring work remain open standing-goal items. P0 Desktop SSH
+RAM and live UI/monitoring work remain unverified. Desktop SSH
 bounds remain included unchanged.

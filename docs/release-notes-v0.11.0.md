@@ -69,4 +69,4 @@ for companion, export and release checks.
 This companion kit does not rebuild or modify the owner's Hermes.app or profile.
 The [v0.9.0 Desktop SSH bounds](release-notes-v0.9.0.md) remain included unchanged.
 Memory-aware helper admission, the separate config-loader footprint, update
-helpers and whole-gateway idle memory remain open standing-goal items.
+helpers and whole-gateway idle memory remain unverified.

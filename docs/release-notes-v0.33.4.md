@@ -48,8 +48,8 @@ most four Hermes processes. Observer-inclusive RSS maxima are 905,887,744 and
 or a memory-saving result. All owned identities and gateway ports end; original
 config bytes/modes and the 313-entry trial bundle with strict signature restore.
 Private screenshots, raw records and rollback copies stay outside the public kit.
-No owner app/data, ai, other host, ESTOP, pause or timer is changed.
+No owner app/data, other host, emergency stop, pause or timer is changed.
 
 This proves ratio-control stepping, native persistence, count preservation and
 Settings reopen. It does not prove compression effectiveness, arbitrary range
-validation, full Settings coverage, daily-app adoption or remote/ai/Linux behavior.
+validation, full Settings coverage, daily-app adoption or remote Linux behavior.

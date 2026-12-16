@@ -68,6 +68,5 @@ Ten native paths change: six existing upstream files join the 1,056-target kit,
 and four prior targets change. All 1,046 unrelated prior rows, bytes and patch
 sections remain exact, including the SSH transport/helper protections. Patch
 roundtrip, installed hashes, companion tests, tracked-only release checks,
-secret scans, final advisor review and preservation/cleanup gate driver handoff.
-The lead owns Linux sync and push; this work grants no first-remote-connection
-approval.
+secret scans, final review and preservation/cleanup are required for release.
+These checks do not authorize a remote connection.

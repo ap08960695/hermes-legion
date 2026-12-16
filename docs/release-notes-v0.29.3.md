@@ -45,6 +45,6 @@ included in the Desktop test selection.
 
 DOM tests prove component behavior; native screenshots prove the observed layout.
 Native checks exercised menu dismissal without changing or saving a model.
-Bot creation and advanced configuration use the shared fix but were not walked
-live this round. Group mutations, actual worker monitoring, owner-app adoption
+Bot creation and advanced configuration use the shared fix but were not tested
+live. Group mutations, actual worker monitoring, owner-app adoption
 and Linux parity remain open. No production RAM or latency saving is claimed.

@@ -50,11 +50,11 @@ processes ended, the gateway port closed, and config bytes/modes plus the origin
 was absent on resume; its recorded identities, closed port and unchanged config
 were checked independently before restoring the bundle. No normal baseline
 controller-exit claim is made. Screenshots and private receipts remain outside
-the public kit. Owner data, other hosts, ai, ESTOP, pauses and timers were untouched.
+the public kit. Owner data, other hosts, emergency stop, pauses and timers were untouched.
 
 ## Limits
 
-Only Local native acceptance is established. The owner's daily app, ai/Linux,
+Only Local native acceptance is established. The owner's daily app, remote Linux,
 full Settings coverage and production savings remain unverified. Partial imports
 can temporarily display omitted fields as empty until Settings reopens; native
 disk keys are preserved. That adjacent draft-display issue remains open. Existing

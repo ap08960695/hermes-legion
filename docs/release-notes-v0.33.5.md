@@ -52,7 +52,7 @@ maxima are four Hermes processes each, with observer-inclusive RSS 958,857,216
 and 1,006,927,872 bytes. These are bounded samples, not continuous peaks or a
 memory-saving result. Every owned process and port ends before original config
 bytes/modes restore. The original 313-entry trial bundle and strict signature
-restore. No owner app/data, ai, other host, ESTOP, pause or timer changes.
+restore. No owner app/data, other host, emergency stop, pause or timer changes.
 
 Native IME interaction, persistence before the debounce deadline, crash recovery,
-all Settings pages, daily-app adoption and remote/ai/Linux behavior remain open.
+all Settings pages, daily-app adoption and remote Linux behavior remain open.

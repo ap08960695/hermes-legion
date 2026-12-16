@@ -4,12 +4,14 @@ Driver `3a7a4a11`. Counts use the local lane tips below, in reverse log order wi
 
 | Lane | Tip | Candidates | Picked | Skipped | Pending |
 | --- | --- | ---: | ---: | ---: | ---: |
-| v037-features | `d74df4fd` | 229 | 47 | 137 | 45 |
-| codex-release | `c58ea4d2` | 95 | 0 | 17 | 78 |
-| codex-desktop-ui | `b5ecac96` | 466 | 0 | 106 | 360 |
-| codex-flakes | `868e988b` | 133 | 0 | 13 | 120 |
-| codex-perf | `2eaeba5e` | 66 | 0 | 28 | 38 |
-| Total | | 989 | 47 | 301 | 641 |
+| v037-features | `3e97f5af` | 446 | 124 | 262 | 60 |
+| codex-release | `843f9cfa` | 197 | 119 | 78 | 0 |
+| codex-desktop-ui | `dc7fa509` | 596 | 161 | 107 | 328 |
+| codex-flakes | `85761faa` | 230 | 100 | 16 | 114 |
+| codex-perf | `b03e90d8` | 148 | 79 | 31 | 38 |
+| codex-desktop-features | `39ac679b` | 188 | 154 | 2 | 32 |
+| codex-security | `dc154564` | 14 | 13 | 1 | 0 |
+| Total | | 1819 | 750 | 497 | 572 |
 
 B1 applies the selected v037 changes in chronological order to the final Desktop source. The overlay carries the merged files and digests. The driver stable-full patch is unchanged. The driver drawer layout and double-click regression are preserved. Integration fixes `87192bc5` and `50249753` cover Electron error wrapping and the discard deadline. The bundled gateway lacks the bot builder and proposal routes. Desktop tests use synthetic replies.
 
@@ -26,6 +28,106 @@ B5 suite bisection passed at `222aec24` and first failed at `9626e070`. Its five
 B6 adds keyboard review to Waiting for you and Telegram and LINE subscriptions to writable cards. Integration fix `5975a01d` protects keyboard decisions and Undo. Fix `2e3d7c4e` checks board access again at confirmation and handles invalid replies. The new channel tests use simulated replies. No gateway or stable-full changes.
 
 B6 verification found one unhandled Radix focus timer after the profile rail tests. B5 recorded the same stack in the same unchanged file. The old profile rail suite passed alone. Driver test fix `92cfc303` was ported as `30d42efb` outside the five-lane totals. It lets pending focus events finish before jsdom teardown without excluding tests or suppressing errors.
+
+B7 groups board Markdown copy with its three dependent fixes, in source order. The driver’s History paging can leave hidden rows in the loaded data. Integration fix `a0eb3724` copies only rendered cards in Current and History, ignores stale clipboard responses and restores keyboard focus. Fix `e63250d0` distinguishes no visible cards from an empty board and keeps the clipboard intact. The workload panel and stable-full layer are unchanged.
+
+B8 integrates the Create with AI and Captain review changes through `0ef662d3`. The driver exports the sandbox from a separate module. The first pick uses that import. Integration fix `a3105be8` isolates the options cache, handles malformed gateway errors, blocks approval when requested tools cannot be verified and preserves focus outside the inbox. The Monitor test allows exactly one options GET. The bundled gateway still lacks these routes.
+
+B9 covers the hidden-window performance group and the proposal label through `0f7bc372`. Integration changes `8d034194`, `f7a3360a` and `dff69917` cover clock sharing, log completion and pairing resumption. Fix `0351bf7b` keeps readable proposals on screen when another draft is malformed. Baseline regression tests used simulated time and local fixtures.
+
+B10 integrates 14 v037 changes in source order through `32c01c45`. Fix `f9523163` keys the default board by its resolved name, bounds restored lists and keeps cards available when History is incomplete. Fix `7613f158` preserves comments with invalid dates. Fix `c951ec2f` handles missing flags. Fix `6f044106` replaces the internal unassigned filter value with the menu label. The driver keeps its local filter state, clipboard fallback focus and stable-full patch.
+
+B11 completes the v037 snapshot through `c74e747e` with 12 chronological picks. The board trail first changed the full patch, then moved to the overlay alongside History Retry. Both are integrated in the overlay with the driver’s extra status and accessibility checks. Fixes `0697fe88`, `1854d23b` and `19ae2262` cover malformed drafts, keyboard focus and changing run start times. Optimization `71322fae` avoids repeated copies of the same card’s event history.
+
+B12 covers two later v037 commits through `c811e738`. The driver already filters malformed error reasons. The imported model list fallback prevented a missing list from leaving Create with AI loading. Tests of the import exposed null entries, an unavailable default and a stale choice after a failed reload. Fix `0a55050a` covers those cases in the dialog. The driver stable-full layer is unchanged.
+
+B13 starts codex-release with four picks in source order through `172ef6d8`. The setup commit is partial. Its telemetry and consent changes need a separate owner decision. The native installer check uses the driver channel strategy. A legacy native build without channel metadata must use a verified replacement build. Integration fix `89311fa8` separates the last save from a trailing settings read and keeps full ordering for profile changes. The stable-full layer is unchanged.
+
+B14 reviews codex-release through `06a8f6b5`. Nine picks preserve pending Inbox edits, check board history across pages and verify bot choices and receipts. Captain checks apply to Team room. The separate chat proposal editor, Local bot RPC and packaging pipeline would require substantial changes. The driver gateway and stable-full patch are unchanged. Desktop bot calls use simulated replies in tests.
+
+B15 completes codex-release through `1e56a0a6`. Five chronological picks defer collapsed history rows and guard Create with AI and Team room. The REST dialog uses its actual options request and connection scope. No Local catalog, alternate chat editor, gateway or stable-full changes.
+
+B15 bisection passed at `54b856b1` and failed at `c58ea4d2`. Integration fix `cfbf94ac` drops both hard-coded brand names while retaining the reserved-name guard. The baseline and assertions are unchanged. Integration fix `8a1a1f66` keeps cards reachable below expanded changes. The Local walkthrough also reproduced a clipped Activity region on the prior build at high zoom. Fix `e09ed98f` fits the region under the wrapped header and extends the same test.
+
+B16 ports the first six Settings fixes from codex-desktop-ui. Integration fix `33241fcb` applies the options toggle after focus. Electron reproduced five failures on the previous build, the model overlap after the combobox change, and a second click reopening the list. The shared fixture closes each app and mock server and cleans its own sandbox. The driver stable-full patch is unchanged.
+
+The totals count each source SHA once. The desktop-features tip shares 440 entries with desktop-ui. The security tip shares 131 with v037-features. No codex-review branch was found locally or on Mac. The release check uses the public snapshot inventory.
+
+B17 ports thirteen changes from codex-security into the Desktop overlay. The stable-full layer remains unchanged. The previous source reproduced plugin replacement after an inspection failure and Markdown formatting of literal board text. The full suite used short temporary roots after reproducing two socket path failures on both trees. No test was disabled. Three newer Team results commits are queued for desktop-features.
+
+B18 integrates nine Files changes from desktop-features through `4dde2b59`. Integration fix `7fa3e635` retires pending previews when another dialog opens. A delayed response had opened Edit over an unsaved draft and redirected Save to the wrong page. The isolated readback confirmed the original stayed at revision 1 after the fix. Linux Electron verified lookup and a saved revision in an isolated collection. The driver stable-full layer is unchanged.
+
+B19 integrates nine Workflow fixes from desktop-features through `580a129c`. Integration fix `e839f1c8` keeps confirmed links available when an incomplete summary would crash the inspector. The driver labels and notification settings are retained. Linux Electron checked English and Thai at five widths with simulated replies. At 600 px a focused card previously extended 44 px outside the graph. The new build kept it 13 px inside.
+
+B20 integrates board paging and weekly activity through `78677808`. Bisection passed four plural tests at `fb7b1a11` and failed three at `61c5af21`. The replacement adds all three missing formats and three regression cases. The driver keeps a panel mounted during ordinary filtering. The replacement test supplies an unresolved board snapshot to exercise a real unmount. Integration fix `827003a7` rejects invalid report dates before formatting and caching. A reader can retry without reopening the board.
+
+B21 integrates local chat search through `dda923eb`. Integration change `91a6d49c` limits action checks to result IDs across all four History groups. The original restrictions on same-ID results remain. A comparison of 2,000 synthetic cases preserved result order, loaded row identity and action restrictions. Electron checks used English labels with English and Thai queries.
+
+B22 integrates board filters and bulk actions through `5ec2b805`. Integration fix `73eb33ed` hides the chip count on placeholder and failed reads and prevents a duplicate announcement. The latest v037 draft and proposal guards are already covered. The driver overlay keeps the pinned base unchanged.
+
+B23 addresses one History scrolling problem. The initial pane rendered every loaded chat. The scroll range, pane height and key cache changes depend on each other. Tests of the bounded list exposed the search and enlarged text regressions. Applied the five related changes in source order, leaving unrelated entries pending.
+
+B24 integrates the History crash fix and dependent optimization. A four-row comparison caught a stale fork appearing under the wrong parent. Integration fix `47b23687` resolves duplicates in displayed order while keeping both walks iterative. The final result matched the driver on 8,000 seeded comparisons. The suite also exposed a timing issue in the existing name conflict checks. Test commit `e2432503` waits for the exact field to receive focus after the alert renders. Test commit `bf38d1f4` waits for the Team room resize observer before simulating growth. Both timing issues reproduced on the pre-batch source.
+
+B25 improves History group contrast and avoids rebuilding profile and connection keys when heights change. The driver fixture has no Latest filter. The contrast check shares its existing History journey and preserves all scrolling and focus checks. The per-list key cache is replaced with the row array. The driver stable-full layer is unchanged.
+
+B26 preserves the order of hidden History chats and reduces repeated drag lookups on scroll. The Linux Electron fixture reorders two pairs by keyboard, filtering by Unread for the second move. It checks both pairs when the filter clears. The original preview, focus, search, contrast and scrolling checks remain in place. No change to stable-full.
+
+The suite exposed a missed Confirm click in the unchanged handoff dialog. Outside the lane totals, driver fix `c09964dc` (handoff Confirm accepts a click as soon as it appears) was ported as `ff7486ff`. The immediate-click regression failed before the fix. The double-submit and uncertain outcome checks remain enabled. Integration test fix `aa781a97` runs the virtualizer callbacks while the test window is open. Both scroll tests previously left a timer behind. Two socket fixtures failed on the pre-batch tree too with longer temporary paths. The full suite uses short temporary directories.
+
+B27 reuses the local calendar boundaries while grouping History. The driver still formats dates in the app language. Both builds produced identical rows and dividers across 10,752 comparisons including daylight saving changes, the local 4 a.m. rollover, all week starts and limits on visible groups. The Linux Desktop checks used 5,000 sample chats. Faster grouping alone does not establish faster navigation.
+
+B28 reduces the work of finding pinned conversations in History and the command palette. The driver still checks pending changes against both the live ID and its compression root. A seeded comparison matched the same objects in the same order for 20,000 lists.
+
+B29 keeps Captain proposal actions disabled until the list refresh finishes. A delayed synthetic response reproduced two requests for a repeated click on both actions. The fixed build sent one per decision. Existing connection, draft, receipt and focus safeguards remain in force.
+
+B30 skips grouping independent History chats by connection and profile when all lineage roots differ. Repeated roots still take the owner-aware path. The integrated source matched object identity, order and branch markers in 20,000 comparisons. The profile menu test now waits for the scheduled focus event before releasing the test document.
+
+B39 covered the Activity drawer and Inbox. Remaining v037 checks include invalid times in the post-mortem timeline, team feed, scheduled missions and unblock map.
+
+B31 integrates History drag preparation without changing the driver’s section controls or project layout. The saved order matched the prior code in 20,000 synthetic cases. Linux keyboard and pointer checks covered unread filtering and collapsed date groups.
+
+B32 integrates a single-day cache for History grouping. Each pass uses fresh local boundaries. The driver retains its app-language date formatters.
+
+B33 restores History and the sessions sidebar when a chat has an invalid activity time. The driver keeps its localized date labels and title rules. Undated chats keep their place in a custom order and follow the preceding divider when it is collapsed.
+
+B34 keeps the current chat in History after compression when timestamps are invalid. Only repeated roots need owner comparisons. The driver retains its branch ordering, profile handling and localization. The session menu tests now wait for the queued focus event before cleanup finishes.
+
+B35 integrates five History changes in source order. The gateway supplies the Desktop catalog when a Thai overlay or language pack registers Thai for the active profile. A clean profile still defaults to English. The source kit keeps the driver’s locale registry, character controls and stable-full layer. The offline catalog loader returned all 20 added strings with an isolated Thai overlay. Linux Electron replayed that catalog against synthetic chats.
+
+B36 integrates both History performance changes from the latest feature pass. The driver kept its existing session header and project controls. The same row and divider sequences were returned for 10,000 generated lists across two time zones. No change to stable-full or the gateway.
+
+B37 integrates the History measurement fix. The original virtual list placed the next chat at 28 px under a 40 px row. The regression now checks the measured offset. Stable-full and the gateway are unchanged.
+
+B38 integrates the two new desktop-features changes. With one fork among 500 unrelated chats, the previous History walk read those profiles 2,000 times. The budget now allows one read per unrelated chat. A comparison of 5,000 generated cases found identical chat objects, order and branch markers. The profile dialog tests wait for the queued focus restoration before teardown.
+
+B39 integrates three Work and Inbox fixes from v037-features. Four regressions cover null Activity payloads, invalid mission step times, pending questions and receipts, and mixed valid and invalid waiting panel times. The integration keeps the driver’s approval and history logic unchanged. Desktop feature change `93c5b01a` is queued for a separate batch.
+
+B40 integrates both History ordering changes. The driver used to sort dated roots whenever a branch or missing date appeared, copy all rows even when none were hidden and sort already ordered fork families. The integration preserves its iterative walk and checks for newer descendants before skipping the sort. Synthetic comparisons matched the driver on 10,000 branch arrangements and 3,000 date and visibility cases.
+
+B41 removes the remaining full-page sidebar sort when History opens with chats already in newest-first order. The same check runs inside each messaging platform after removing pinned conversations. A late reply still moves its chat ahead of older activity without changing the source page. Tied chats keep their incoming order.
+
+B42 uses visible ids for unambiguous History branches. Duplicate roots and compression aliases still use the full connection and profile index. The driver keeps conflicting branches under the first parent in display order. The four new v037 error messages remain queued separately.
+
+B43 defers the pin index until a local lookup or reorder needs it. Server pins remain visible before local sync. The three new v037 error fixes stay in the separate gateway message queue.
+
+B44 restores manual History order in one pass over each input list. New chats stay above the saved block and older pages stay below. Three new v037 fixes for gateway messages remain queued separately.
+
+B45 fixes a stack overflow in manual History ordering for large groups of branches. Already ordered date groups skip sorting. Verified against the previous ordering on 10,000 generated lists and checked all 150,000 distinct child rows in a single move.
+
+B46 avoids indexing unrelated profiles when a compressed chat has a unique root and visible ID. The driver still resolves conflicting parents in display order. Row identities, order and branch stems matched the previous version for 10,000 generated lists in both order modes.
+
+B47 addresses a release blocker from the Thai startup checks on both sides of B46. The saved language now takes priority if the language pack arrives during system detection. The existing resolver keeps the system fallback for an unavailable language.
+
+B48 shares a single list of IDs per compressed conversation when checking status. The first lookup read each of 128 IDs once, down from 16,512 reads. Checks against the previous build matched 130,000 lookups, including overlaps and changes to returned lists.
+
+B49 adds six Thai History labels. The installed language pack now supplies both the unread tooltip and its accessible name.
+
+B50 integrates both Thai chat origin tooltips with the Sessions heading and action label required by the feature test.
+
+B51 integrates the Sessions settings series and the two prepared bot patches on top of 779fcece. Keep the existing mutation API for other callers. The two new Electron specs import createSandbox directly from the integration fixture module.
+
+Next desktop-features entry is `3a7aa997` for same-title cards in board visits. Next desktop-ui entry is `332e40ba`. Linked-card highlighting still requires links alongside compact step previews.
 
 ## v037-features
 
@@ -106,44 +208,44 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `f25c4100` | Skipped | docs: auto-continue 4 after r83, nothing left | Report only |
 | `30ef808a` | Picked | fix(desktop): try-set root card's own blocked event no longer toasts needs-input | B2 `088ef0e2` · Try-set notification fix and tests. B6 `418f8d3e` ports the channel reply handling and tests from this same commit, counted once. Filters remain separate. |
 | `bc44224f` | Picked | feat(desktop): Work-per-bot cells open the board filtered to that bot | B5 `251a85c9` · Use nonzero counts as keyboard-accessible links to a bot’s cards. |
-| `8ee564c5` | Pending | feat(desktop): copy the visible board as Markdown, with selected-text fallback | Source review |
+| `8ee564c5` | Picked | feat(desktop): copy the visible board as Markdown, with selected-text fallback | B7 `b9264f6f` · The driver lacks board copy. Add Work actions, selected-text fallback and five locales. Keep the workload panel unchanged. |
 | `a0efff1e` | Skipped | docs: round 84 report | Report only |
 | `c0362ed5` | Picked | feat(desktop): board status filter (Ready/Running/Blocked); Workload cell sets bot and status | B5 `af3dd005` · Add the status filter and apply both bot and status from a count. Keep the driver’s local filter state. |
 | `85c8c06c` | Picked | fix(desktop): try-set park toast filter decided from the card's own events, no gateway probe | B2 `bdc4fab4` · Identify planned roots from events without a gateway request. |
-| `a0e018cb` | Pending | feat(desktop): focusing a card marks its linked parents and children, with a spoken count | Source review |
+| `a0e018cb` | Skipped | feat(desktop): focusing a card marks its linked parents and children, with a spoken count | Requires a gateway change or an extra board read. Current requests omit links. Requesting them turns off compact step previews. The proposed fixture supplies links regardless of the request. |
 | `c96f0f2b` | Skipped | docs: round 85 report | Report only |
 | `59d3c1c3` | Skipped | docs: round 85 report typo fix | Report only |
 | `5ec08af5` | Skipped | docs: round 86 report (nothing left under auto-continue rules) | Report only |
-| `cd04867c` | Pending | feat(desktop): recently opened cards list and copy card as Markdown | Source review |
+| `cd04867c` | Picked | feat(desktop): recently opened cards list and copy card as Markdown | B10 `f21cc945` · Open recent cards from Work and copy one card with its latest comments. This differs from copying the visible board summary. |
 | `d4ea752a` | Skipped | docs: round 90 report | Report only |
 | `0e0e0d9b` | Skipped | docs: round 91 report | Report only |
 | `32a0a0e2` | Skipped | docs: round 92 report | Report only |
 | `b117854a` | Skipped | docs: round 93 report | Report only |
-| `8b2a42ff` | Pending | feat(desktop): step to previous/next card in the column from the card drawer | Source review |
+| `8b2a42ff` | Picked | feat(desktop): step to previous/next card in the column from the card drawer | B10 `787a3356` · Step within the current column using drawer buttons or Alt and the up or down arrow. Keep editing shortcuts inside fields. |
 | `2fc4fe07` | Skipped | docs: round 94 report | Report only |
-| `58ba8674` | Pending | fix(desktop): recent cards take the title from the full board, not the filtered view | Source review |
+| `58ba8674` | Picked | fix(desktop): recent cards take the title from the full board, not the filtered view | B10 `4c68de8d` · Use unfiltered board titles when a filter hides an opened card. |
 | `23cce5a1` | Skipped | docs: round 95 report | Report only |
 | `72ffa27f` | Skipped | docs: round 96 report | Report only |
 | `b9007a50` | Skipped | docs: round 97 report | Report only |
-| `dae3f7e9` | Pending | feat(desktop): recent cards keep across restarts, copy id/title, mark cards gone from the board | Source review |
-| `f0550f19` | Pending | fix(desktop): recent cards follow profile delete/rename; a card gone from the board is not opened | Source review |
-| `d726650a` | Pending | feat(desktop): active-filter chips with Clear all and a 'showing n of total' count under the board header | Source review |
+| `dae3f7e9` | Picked | feat(desktop): recent cards keep across restarts, copy id/title, mark cards gone from the board | B10 `38ca1269` · Restore local card history with copy actions for title and ID. Separate lists by connection, profile and board. |
+| `f0550f19` | Picked | fix(desktop): recent cards follow profile delete/rename; a card gone from the board is not opened | B10 `b9650d2f` · Carry history through profile changes and disable cards known to be gone. Partial History responses remain inconclusive under f9523163. |
+| `d726650a` | Picked | feat(desktop): active-filter chips with Clear all and a 'showing n of total' count under the board header | B10 `c2feaedc` · Expose active filters and the Current count. Preserve local filter state and focus restoration after copying in the driver. |
 | `0af72a4e` | Skipped | docs: round 98 report | Report only |
 | `e6687083` | Skipped | docs: round 99 report | Report only |
-| `09850c84` | Pending | fix(desktop): profile delete/rename only touches recent cards of its own connection | Source review |
+| `09850c84` | Picked | fix(desktop): profile delete/rename only touches recent cards of its own connection | B10 `3ae6b9cf` · Pass the affected connection through profile deletion and local rename. |
 | `e15b54d3` | Skipped | docs: round 100 report | Report only |
-| `9a12b37f` | Pending | fix(desktop): recent-cards storage keeps at most 50 lists | Source review |
+| `9a12b37f` | Picked | fix(desktop): recent-cards storage keeps at most 50 lists | B10 `82ef90ae` · Evict the oldest list after fifty. Also enforce the limit when reading existing storage in f9523163. |
 | `16822e3f` | Skipped | docs: round 101 report | Report only |
 | `94e3a6b1` | Skipped | docs: round 101 report correction | Report only |
-| `f27302a8` | Pending | fix(desktop): renaming a profile onto an existing name merges recent cards instead of overwriting | Source review |
+| `f27302a8` | Picked | fix(desktop): renaming a profile onto an existing name merges recent cards instead of overwriting | B10 `b76e5842` · Merge destination history on rename and keep the most recent eight distinct cards. |
 | `58ec5e18` | Skipped | docs: round 102 report | Report only |
-| `80306014` | Pending | fix(desktop): recent cards drop duplicate ids found in saved storage | Source review |
+| `80306014` | Picked | fix(desktop): recent cards drop duplicate ids found in saved storage | B10 `992f280a` · Discard duplicate card IDs on restore so each button has a unique key. |
 | `cc427deb` | Skipped | docs: round 103 report | Report only |
-| `21051e61` | Pending | fix(desktop): recent cards ignore empty or foreign saved entries so they cannot evict real lists | Source review |
+| `21051e61` | Picked | fix(desktop): recent cards ignore empty or foreign saved entries so they cannot evict real lists | B10 `d11fc56f` · Ignore unusable rows before evicting a valid list. |
 | `5a9f4f45` | Skipped | docs: round 104 report | Report only |
-| `b5403c78` | Pending | fix(desktop): recent cards ignore saved keys that are not a JSON array so rename cannot rewrite them | Source review |
+| `b5403c78` | Picked | fix(desktop): recent cards ignore saved keys that are not a JSON array so rename cannot rewrite them | B10 `8f2f6bfa` · Reject non-array storage keys. Integration checks the three key fields and blank IDs too. |
 | `cb24b96a` | Skipped | docs: round 105 report | Report only |
-| `6c75b77c` | Pending | fix(desktop): reopening a recent card with an unknown title keeps its saved title | Source review |
+| `6c75b77c` | Picked | fix(desktop): reopening a recent card with an unknown title keeps its saved title | B10 `d5698ddb` · Keep the stored title if the next board snapshot lacks it. |
 | `ec96bc06` | Skipped | docs: round 106 report | Report only |
 | `e681530d` | Skipped | docs: round 107 report | Report only |
 | `f385b7d6` | Skipped | docs: round 108 report | Report only |
@@ -153,7 +255,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `37b10dc1` | Skipped | docs: round 112 report | Report only |
 | `f2158244` | Skipped | docs: round 113 report | Report only |
 | `a7d39e0d` | Skipped | docs: round 114 report | Report only |
-| `23294e19` | Pending | feat(desktop): ? on the board lists its keyboard shortcuts (en/th/ja/zh), same guards as the / jump | Source review |
+| `23294e19` | Picked | feat(desktop): ? on the board lists its keyboard shortcuts (en/th/ja/zh), same guards as the / jump | B11 `4b150313` · Open Work keyboard help with the question mark outside text fields and menus. Retain driver filters and restore focus in 1854d23b. |
 | `b5c89ba5` | Skipped | docs: round 115 report | Report only |
 | `38023245` | Skipped | docs: round 116 report | Report only |
 | `5b4b99fe` | Skipped | docs: round 117 report | Report only |
@@ -164,20 +266,20 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `b9b63752` | Skipped | docs: round 122 report | Report only |
 | `a900adc8` | Picked | fix(desktop): unblock map refresh action; late page replies after close or refresh are dropped | B2 `728a23c2` · Refresh the unblock map and discard superseded page reads. |
 | `6d07a939` | Skipped | docs: round 123 report | Report only |
-| `81f439f6` | Pending | feat(desktop): ? list adds Home/End and Shift+F10 rows (en/th/ja/zh) | Source review |
+| `81f439f6` | Picked | feat(desktop): ? list adds Home/End and Shift+F10 rows (en/th/ja/zh) | B11 `8525a2ae` · Document the existing Home, End and Shift+F10 actions in each shortcut list. |
 | `8fe1259f` | Skipped | docs: round 124 report | Report only |
 | `38b1189d` | Picked | fix(desktop): unblock map: a more-page started from the cached view is dropped on close | B2 `4bf5d73b` · Also invalidate outstanding reads from a cached view. |
 | `8deb40a9` | Skipped | docs: round 125 report | Report only |
-| `402868cd` | Pending | fix(desktop): board Markdown copy escapes a leading #, -, + or 1. in a card title | Source review |
+| `402868cd` | Picked | fix(desktop): board Markdown copy escapes a leading #, -, + or 1. in a card title | B7 `c6fcd2be` · Escape heading and list markers at the start of titles. |
 | `8d4d749a` | Skipped | docs: round 126 report | Report only |
-| `5db0f4de` | Pending | feat(desktop): remove one card from the Recently opened list | Source review |
+| `5db0f4de` | Picked | feat(desktop): remove one card from the Recently opened list | B11 `83fbb4fb` · Remove one local history entry without changing the board. Return focus to the adjacent row or summary. |
 | `85bf0130` | Skipped | docs: round 127 report | Report only |
-| `e27187d4` | Pending | fix(desktop): ja/zh/zh-hant strings for the Recently opened remove button (tsc error) | Source review |
-| `bb17d477` | Pending | fix(desktop): board Markdown escapes 1. as 1\. (a backslash before a digit shows literally) | Source review |
+| `e27187d4` | Picked | fix(desktop): ja/zh/zh-hant strings for the Recently opened remove button (tsc error) | B11 `57cae0ea` · Complete the removal label for Japanese and both Chinese variants. |
+| `bb17d477` | Picked | fix(desktop): board Markdown escapes 1. as 1\. (a backslash before a digit shows literally) | B7 `c95e8ae7` · Escape numbered list punctuation so the number displays normally. |
 | `eeb06550` | Skipped | docs: round 128 report | Report only |
 | `d7d4db30` | Picked | fix(desktop): Work per bot does not cache a reply that lands after the panel was closed | B5 `1efe55d4` · Discard replies after closing the workload disclosure so the next opening reads fresh counts. |
 | `09e39ed2` | Skipped | docs: round 129 report | Report only |
-| `2423de32` | Pending | fix(desktop): Recently opened: a card gone from the board names the reason to a screen reader | Source review |
+| `2423de32` | Picked | fix(desktop): Recently opened: a card gone from the board names the reason to a screen reader | B11 `c0f8ca8d` · Associate the unavailable card explanation with its button. Preserve the incomplete History guard. |
 | `9e538320` | Skipped | docs: round 130 report | Report only |
 | `ba3ac4fe` | Picked | fix(desktop): Deliverables shelf and Week panel do not cache a reply that lands after the panel was closed | B2 `611f3b28` · Prevent closed Week and Deliverables panels from caching late results. |
 | `cd7eeec7` | Skipped | docs: round 131 report | Report only |
@@ -185,7 +287,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `a6a50e09` | Skipped | docs: round 132 report | Report only |
 | `96fc0675` | Picked | fix(desktop): a board rename or settings save that lands late does not close the next dialog | B1 `16256432` · Keep the next dialog and its draft when the previous save finishes. |
 | `8e258cdc` | Skipped | docs: round 133 report | Report only |
-| `58522cdf` | Pending | fix(desktop): Escape in the Markdown copy fallback no longer also clears the card selection | Source review |
+| `58522cdf` | Picked | fix(desktop): Escape in the Markdown copy fallback no longer also clears the card selection | B7 `fe32d294` · Escape closes the selected summary without clearing the board selection. |
 | `fd3101bd` | Skipped | docs: round 134 report | Report only |
 | `1d711ac2` | Picked | fix(desktop): home-channel switch stays locked until the re-read after a write lands | B6 `b8b34f7b` · Prevent another confirmation until the channel state has been read again. |
 | `0e582a76` | Skipped | docs: round 135 report | Report only |
@@ -206,60 +308,277 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `61ddaf21` | Skipped | docs: round 143 report | Report only |
 | `3abc36c0` | Picked | perf(desktop): Running now stops polling while the window is hidden and reads again when shown (10 requests per 5 min hidden -> 0) | B5 `8b2fdb37` · Suspend worker polling while hidden and read on return without overlapping requests. |
 | `662a4cea` | Skipped | docs: round 144 report | Report only |
-| `df15d08b` | Pending | perf(desktop): Team room talk poll stops while the window is hidden and reads again when shown (20 requests per 5 min hidden -> 0) | Source review |
-| `eb988e8e` | Pending | perf(desktop): file tree root retry stops while the window is hidden and retries when shown (101 reads per 5 min hidden -> 0) | Source review |
-| `8fabda03` | Pending | perf(desktop): card drawer stops re-reading the log of a done, archived or skipped card (20 reads per 5 min -> 0) | Source review |
+| `df15d08b` | Picked | perf(desktop): Team room talk poll stops while the window is hidden and reads again when shown (20 requests per 5 min hidden -> 0) | B9 `474e76d1` · Stop Team room interval reads when hidden and pull new items on return. |
+| `eb988e8e` | Picked | perf(desktop): file tree root retry stops while the window is hidden and retries when shown (101 reads per 5 min hidden -> 0) | B9 `bd2b813b` · Defer retries of an unreadable or fallback project root until the file tree is visible. |
+| `8fabda03` | Picked | perf(desktop): card drawer stops re-reading the log of a done, archived or skipped card (20 reads per 5 min -> 0) | B9 `15e0cbbc` · Stop repeated log reads for closed cards. Preserve the final lines and resume on reopening in f7a3360a. |
 | `c4204b4b` | Skipped | docs: round 145 report | Report only |
-| `0d872137` | Pending | perf(desktop): gateway menu log tail stops while the window is hidden (100 reads per 5 min -> 0) | Source review |
+| `0d872137` | Picked | perf(desktop): gateway menu log tail stops while the window is hidden (100 reads per 5 min -> 0) | B9 `ba83bfa8` · Suspend the gateway menu log reader while hidden. Share the single-flight poller in f7a3360a. |
 | `83216999` | Skipped | docs: round 146 report | Report only |
 | `892f0107` | Skipped | docs: round 146 report fix | Report only |
-| `c32d6cc8` | Pending | perf(desktop): account usage clock stops ticking while the window is hidden (10 renders per 5 min -> 0) | Source review |
+| `c32d6cc8` | Picked | perf(desktop): account usage clock stops ticking while the window is hidden (10 renders per 5 min -> 0) | B9 `0046a013` · Age status bar readings only when visible. Move the clock into a shared hook in 8d034194. |
 | `2d460aa6` | Skipped | docs: round 147 report | Report only |
-| `757b4854` | Pending | perf(desktop): kanban card elapsed ticker stops rendering while the window is hidden (60 renders per 5 min per card -> 0) | Source review |
+| `757b4854` | Picked | perf(desktop): kanban card elapsed ticker stops rendering while the window is hidden (60 renders per 5 min per card -> 0) | B9 `67f8e87c` · Skip hidden elapsed label updates on board cards. |
 | `c9b694e3` | Skipped | docs: round 148 report | Report only |
-| `05da9f99` | Pending | perf(desktop): settings account usage clock stops ticking while the window is hidden (10 renders per 5 min -> 0) | Source review |
+| `05da9f99` | Picked | perf(desktop): settings account usage clock stops ticking while the window is hidden (10 renders per 5 min -> 0) | B9 `5170089c` · Use the same clock for Settings and the status bar. Remove the circular import in 8d034194. |
 | `b1ed02ea` | Skipped | docs: round 149 report | Report only |
-| `0fb88183` | Pending | perf(desktop): sidebar cron countdown clock stops ticking while the window is hidden (60 renders per min -> 0) | Source review |
+| `0fb88183` | Picked | perf(desktop): sidebar cron countdown clock stops ticking while the window is hidden (60 renders per min -> 0) | B9 `4a291b34` · Pause the sidebar countdown without changing scheduled jobs. |
 | `a69e2928` | Skipped | docs: round 150 report | Report only |
-| `a318b0b9` | Pending | perf(desktop): agents panel age clock stops ticking while the window is hidden (120 renders per min -> 0) | Source review |
+| `a318b0b9` | Picked | perf(desktop): agents panel age clock stops ticking while the window is hidden (120 renders per min -> 0) | B9 `880b6754` · Skip agent age updates until the window is shown. |
 | `da5c6a5e` | Skipped | docs: round 151 report | Report only |
-| `0ef74437` | Pending | perf(desktop): Telegram QR pairing sends no status request and no countdown tick while the window is hidden (30 requests per min -> 0) | Source review |
+| `0ef74437` | Picked | perf(desktop): Telegram QR pairing sends no status request and no countdown tick while the window is hidden (30 requests per min -> 0) | B9 `938a1567` · Pause pairing reads and countdowns. Resume one waiting read and remove the listener on unmount in dff69917. |
 | `37d39f58` | Skipped | docs: round 152 report | Report only |
-| `4f81e0fe` | Pending | perf(desktop): kanban board minute tick stops while the window is hidden (1 render of every timed card per min -> 0) | Source review |
-| `ad146e67` | Pending | perf(desktop): install overlay elapsed clock stops ticking while the window is hidden (60 renders per min -> 0) | Source review |
+| `4f81e0fe` | Picked | perf(desktop): kanban board minute tick stops while the window is hidden (1 render of every timed card per min -> 0) | B9 `26773581` · Suppress the shared board minute notification while hidden and catch up on return. |
+| `ad146e67` | Picked | perf(desktop): install overlay elapsed clock stops ticking while the window is hidden (60 renders per min -> 0) | B9 `9b93a35d` · Suspend updates of elapsed time while the installation window is hidden. |
 | `a0a72a2d` | Skipped | docs: round 153 report | Report only |
-| `c57da4b1` | Pending | perf(desktop): MCP log poll parks while the window is hidden (31 getLogs requests per min of hiding -> 0) | Source review |
+| `c57da4b1` | Picked | perf(desktop): MCP log poll parks while the window is hidden (31 getLogs requests per min of hiding -> 0) | B9 `eeea9441` · Pause repeated MCP log requests. Also defer the first hidden read in f7a3360a. |
 | `66b800d6` | Skipped | docs: round 154 report | Report only |
-| `cc1c74f2` | Pending | perf(desktop): boot overlay decode scramble stops re-rendering while the window is hidden (22 renders per s hidden -> 0) | Source review |
+| `cc1c74f2` | Picked | perf(desktop): boot overlay decode scramble stops re-rendering while the window is hidden (22 renders per s hidden -> 0) | B11 `c159e714` · Suppress decorative boot text updates while hidden and resume on return. |
 | `2ed6723b` | Skipped | docs: round 155 report | Report only |
 | `63258326` | Skipped | perf(desktop): hatch preview state cycle stops re-rendering while the window is hidden (0.7 renders per s hidden -> 0) | Hatch preview timing belongs to the driver character work. |
 | `861ed1aa` | Skipped | docs: round 156 report | Report only |
 | `80cf66ed` | Skipped | perf(desktop): pet bubble line rotation stops re-rendering while the window is hidden (1 render per 2.6 s hidden -> 0) | Pet bubble timing belongs to the driver character work. |
 | `28c0c0d3` | Skipped | docs: round 157 report | Report only |
-| `4e1f24c3` | Pending | perf(desktop): onboarding glyph decode and exit scramble stop re-rendering while the window is hidden (22 renders per s hidden -> 0) | Source review |
+| `4e1f24c3` | Picked | perf(desktop): onboarding glyph decode and exit scramble stop re-rendering while the window is hidden (22 renders per s hidden -> 0) | B11 `55945e37` · Pause both onboarding text effects while hidden. Exercise the live label component in 19ae2262. |
 | `e24d8b3b` | Skipped | docs: round 158 report | Report only |
-| `e3366152` | Pending | perf(desktop): tip anchor poll stops resolving while the window is hidden (60 lookups per min -> 0) | Source review |
+| `e3366152` | Picked | perf(desktop): tip anchor poll stops resolving while the window is hidden (60 lookups per min -> 0) | B11 `fd097402` · Skip periodic tip target lookups in hidden windows. Preserve dismissal timing. |
 | `aa06abf7` | Skipped | docs: round 159 report | Report only |
-| `0b135d5a` | Pending | perf(desktop): elapsed ticker renders only when its label changes (120 renders per 10 min on an hour-old card -> 1) | Source review |
+| `0b135d5a` | Picked | perf(desktop): elapsed ticker renders only when its label changes (120 renders per 10 min on an hour-old card -> 1) | B11 `9c58cc27` · Avoid redundant clock renders. Verify the visible label through a replacement run and resume in 19ae2262. |
 | `e871666e` | Skipped | docs: round 160 report | Report only |
 | `f25f4eb7` | Picked | fix(desktop): file size label no longer prints 10.0 KB for 9.96 KB | B3 `3fb85d75` · Use whole numbers for previews that round to ten. Also test the kilobyte rollover. |
 | `46779cfb` | Skipped | docs: round 161 report | Report only |
 | `bc55fcc4` | Picked | fix(desktop): download speed label no longer prints 10.0 MB/s for 9.96 MB/s | B3 `ce088926` · Use whole numbers when a rate rounds to ten megabytes per second. |
 | `686720e7` | Skipped | docs: round 162 report | Report only |
-| `d037deec` | Pending | feat(desktop): Changes since last visit shows one row per card with its latest event and an expandable trail | Source review |
+| `d037deec` | Picked | feat(desktop): Changes since last visit shows one row per card with its latest event and an expandable trail | B11 `0e52aba3` · Fold earlier events into a trail by card ID. Keep driver status descriptions, gaps and cursor checks. Recover matching overlay tests from 9f92d120. |
 | `3c0fb2e2` | Skipped | docs: round 163 report | Report only |
-| `9f92d120` | Pending | feat(desktop): History preview Retry button reloads in place and returns focus to the heading | Source review |
+| `9f92d120` | Picked | feat(desktop): History preview Retry button reloads in place and returns focus to the heading | B11 `47c08168` · Retry a failed chat preview in place and focus its heading. Translate Retry across all ten bundled locales. Separate the board layer move. |
 | `2f52c943` | Skipped | docs: round 164 report | Report only |
-| `ae8af11f` | Pending | test(desktop): e2e measurement of click-to-newest-visible on a 1100-message session | Source review |
+| `ae8af11f` | Skipped | test(desktop): e2e measurement of click-to-newest-visible on a 1100-message session | Measurement script only. No transcript change in this batch. Review saved chat timing together with codex-perf. |
 | `73969372` | Skipped | docs: round 165 report | Report only |
-| `3efb9d8e` | Pending | test(desktop): large-session-resume e2e uses the History rail, New chat and the visible thread tab | Source review |
+| `3efb9d8e` | Skipped | test(desktop): large-session-resume e2e uses the History rail, New chat and the visible thread tab | Test selectors only for the separate large session benchmark. The driver calls the rail control Chat history and already tests it at multiple widths. |
 | `bcb918a1` | Skipped | docs: round 166 report | Report only |
-| `3767fcee` | Pending | perf(desktop): scheduled-retry countdown stops re-rendering while the window is hidden (60 renders per min -> 0) | Source review |
+| `3767fcee` | Picked | perf(desktop): scheduled-retry countdown stops re-rendering while the window is hidden (60 renders per min -> 0) | B9 `a315c8eb` · Use the driver viewed interval for the countdown and retain the scheduled retry timeout. |
 | `da63ab79` | Skipped | docs: round 167 report | Report only |
 | `c4558331` | Picked | feat(desktop): Create with AI dialog and Captain bot proposals inbox in the Team room | B1 `550a0658` · Add the missing builder and proposal review surfaces. |
 | `5560823e` | Skipped | docs: round 168 report | Report only |
 | `e0af1a15` | Skipped | docs: list Desktop features shipped this week | Documentation or evidence only |
 | `d74df4fd` | Picked | fix(desktop): hide Create with AI menu entry when the gateway has no builder route | B1 `c425e675` · Hide the entry on a gateway without the route. |
+| `0210f94b` | Picked | fix(desktop): Create with AI reachable from the Bots workspace menu, plus e2e | B8 `354cf085` · Expose the existing builder in Bot actions and use the driver sandbox module in the Electron fixture. |
+| `c6b2d14a` | Skipped | docs: round 169 report | Report only |
+| `0dc10a16` | Picked | test(desktop): e2e for Captain proposals inbox in the Team room | B8 `f314ad82` · Exercise the Team room decision route using a synthetic Captain proposal. |
+| `1600fa0f` | Skipped | docs: round 170 report | Report only |
+| `51c5e4cc` | Picked | test(desktop): e2e Reject path for Captain proposals | B8 `d72b2413` · Verify the separate Reject path in the same Electron fixture. |
+| `d5f676f8` | Picked | fix(desktop): expired Create-with-AI draft returns to the goal form instead of a dead Confirm | B8 `94c00c9b` · Return expired drafts to the goal form without losing the request. |
+| `15d67faf` | Picked | fix(desktop): Create-with-AI and proposals text meets AA contrast; axe-core e2e and 409/422/503 message tests | B8 `edf8f97c` · Improve text contrast and cover gateway errors. Keep only the axe-core dependency changes from the lockfile. |
+| `766e05f0` | Skipped | docs: round 171 report | Report only |
+| `3b904846` | Picked | test(desktop): e2e dark-theme axe and 200% zoom reachability for Create with AI | B8 `17a6d854` · Check keyboard containment, dark theme and confirmation at double zoom. |
+| `09a1a157` | Picked | fix(desktop): Create-with-AI and proposals parse Electron-wrapped gateway errors; 422 name collision focuses Name, 429 reads as hourly limit | B8 `cb4a95b5` · Preserve the narrower B1 Electron parser. Handle nested name conflicts and rate limits. |
+| `5aad5139` | Picked | feat(desktop): proposals inbox shows requested toolsets, model, effort and instructions in an expandable EN/TH review before Approve | B8 `1e56c74a` · Review requested tools, model, reasoning effort and instructions in English and Thai before approval. |
+| `3bf42b22` | Skipped | docs: round 172 report | Report only |
+| `6ced18ca` | Picked | perf(desktop): Create-with-AI menu probe and dialog share one builder-options GET (2 -> 1 per open) | B8 `fbce43d4` · Share the menu and dialog options read. Scope it to the current connection and profile in a3105be8. |
+| `dc6c60e2` | Skipped | docs: round 173 report | Report only |
+| `ccdbd721` | Picked | test(desktop): e2e for proposals expandable review (keyboard, axe, zero mutations) | B8 `e0b9d177` · Check expanded proposal accessibility and verify expansion sends no writes. |
+| `2d08d36b` | Skipped | docs: round 174 report | Report only |
+| `3859665f` | Picked | fix(desktop): proposals inbox keeps keyboard focus after Approve/Reject; Refresh clears the old notice | B8 `5348daed` · Recover keyboard focus after decisions and clear notices on refresh. Respect deliberate focus changes in a3105be8. |
+| `5770ef11` | Skipped | docs: round 175 report | Report only |
+| `fecce204` | Picked | feat(desktop): Create-with-AI Retry when builder options fail to load | B8 `25b62e58` · Let the owner retry loading the model list without closing the dialog. |
+| `e048539a` | Skipped | docs: round 176 report | Report only |
+| `1b49e3f3` | Picked | test(desktop): e2e for Create-with-AI Retry after builder options fail | B8 `6a202d9c` · Exercise Retry after a failed lookup. Verify the recovered choice and check for uncaught renderer errors. Serve a valid synthetic terminal inventory during startup. |
+| `0ef662d3` | Skipped | docs: round 177 report | Report only |
+| `2446a7c1` | Picked | fix(desktop): proposals review effort label matches Create-with-AI wording (EN/TH) | B9 `a02ca5b4` · Match the English and Thai reasoning effort labels in proposals and Create with AI. |
+| `015a3379` | Skipped | docs: round 178 report | Report only |
+| `a970b089` | Skipped | fix(desktop): proposals inbox survives a proposal draft without toolsets | B8 a3105be8 already handles absent toolsets and blocks approval. Treating missing tools as an empty list would hide uncertainty. |
+| `0f7bc372` | Skipped | docs: round 179 report | Report only |
+| `8804638d` | Skipped | fix(desktop): proposals inbox survives a proposal with no draft or name | B9 0351bf7b already isolates missing drafts and names. A nameless placeholder would bring back an ambiguous decision target. |
+| `3e654e19` | Skipped | docs: round 180 report | Report only |
+| `1f48363c` | Picked | fix(desktop): Create-with-AI preview survives a draft reply without reasons | B10 `40ad6ea8` · Keep the Create with AI draft preview usable when its explanation is missing. |
+| `30cec961` | Skipped | docs: round 181 report | Report only |
+| `5ebe61bd` | Skipped | fix(desktop): Create-with-AI preview survives a draft reply without flags | Same optional flags check as the independently reproduced integration fix c951ec2f. Its test also verifies that no creation was sent. |
+| `32c01c45` | Skipped | docs: round 182 report | Report only |
+| `9186d70c` | Picked | fix(desktop): normalize draft reply once in requestDraft (missing draft fields crashed preview) | B11 `a9050a35` · Keep a partial draft editable when its name is missing. Refuse unusable replies before confirmation in 0697fe88. |
+| `de34ecb1` | Skipped | docs: round 183 report | Report only |
+| `500b52d4` | Skipped | fix(desktop): proposals inbox survives non-array toolsets and a null proposal | The integrated inbox already ignores null rows and checks tool arrays before approval. Defaulting unreadable tools to an empty list would enable an unverified approval. |
+| `c74e747e` | Skipped | docs: round 184 report | Report only |
+| `f9836655` | Picked | fix(desktop): Create-with-AI tolerates options without builders and non-array error reasons | B12 `9496a4df` · Treat missing builder lists as empty. Keep existing object checks for error reasons and the scoped cache. Validate individual choices in 0a55050a. |
+| `c811e738` | Skipped | docs: round 185 report | Report only |
+| `34db251c` | Skipped | fix(desktop): type draft reply as partial and normalize toolsets after spread (TS2783) | B22 · requestDraft already supplies toolsets after spreading the draft and rejects malformed tool lists and missing IDs. |
+| `709e864b` | Skipped | fix(desktop): proposals refresh no longer steals focus from the Team-room composer | B22 · The proposal refresh already leaves focus alone outside the body and targets only enabled approval controls. |
+| `a0d0a7b9` | Skipped | docs: round 186 report | B22 · Report only. |
+| `417b9923` | Skipped | fix(desktop): coerce non-string Create-with-AI draft text fields so the dialog does not crash | B22 · requestDraft already rejects non-string draft fields before the dialog can use them. Keep the stricter check. |
+| `f9cc2028` | Skipped | docs: round 187 report | B22 · Report only. |
+| `24ac69e8` | Skipped | fix(desktop): proposals inbox coerces non-string draft/why/cost fields so the Team room does not crash | B29 · The driver checks draft text, rationale and cost in readableProposal and warns on malformed rows without hiding valid ones. Coercion would weaken that check. |
+| `d6b19e27` | Skipped | docs: round 188 report | B23 · Internal report or its inventory entry only. |
+| `dce38a88` | Skipped | fix(desktop): proposals inbox skips proposals without a usable id so Approve never POSTs /undefined | B29 · readableProposal already requires a nonblank string ID. listProposals also excludes duplicate or conflicting identities. |
+| `e86145eb` | Skipped | docs: round 189 report | B23 · Internal report or its inventory entry only. |
+| `0493f196` | Picked | fix(desktop): proposals inbox keeps Approve/Reject disabled until the refresh lands so a double click cannot POST twice | B29 `4d586aed` · Keep both decisions disabled through refresh. Preserve the driver focus guard and verify both actions against a delayed read without fixed sleeps. |
+| `4e0da0b2` | Skipped | docs: round 190 report | B23 · Internal report or its inventory entry only. |
+| `af384501` | Skipped | fix(desktop): drafts keep only string toolsets so the review and create edits never carry null | B29 · usableDraftChoices rejects invalid tool entries before review. Dropping individual entries could misrepresent the request. |
+| `2474a3bb` | Skipped | docs: round 191 report | B23 · Internal report or its inventory entry only. |
+| `aa01aced` | Skipped | fix(desktop): proposals inbox reads a non-REST decision error as unknown, not failed, so a lost acknowledgement is not shown as a failure | B29 · decideProposal already treats an empty success reply as an unknown outcome. call maps transport failures to the same status. |
+| `425f9f2e` | Skipped | docs: round 192 report | B23 · Internal report or its inventory entry only. |
+| `c627a1b1` | Skipped | fix(desktop): builder options cache is keyed by the active connection so a gateway switch does not reuse another gateway's builder list | B29 · builderScope already keys pending and cached options by both connection and profile. |
+| `45296790` | Skipped | docs: round 193 report | B23 · Internal report or its inventory entry only. |
+| `d9bc66c2` | Skipped | fix(desktop): Create with AI reads an empty draft or create reply as unknown, so the dialog no longer freezes in creating | B29 · requestDraft checks for an identity before returning. confirmCreate treats missing replies as unknown and the dialog restores editing. |
+| `bc0d72fb` | Skipped | docs: round 194 report | B23 · Internal report or its inventory entry only. |
+| `edec90f6` | Picked | fix(desktop): Activity lists an event whose payload text is null instead of crashing the card drawer | B39 `e2be49b3` · Keep Activity available when event details decode to null. The driver read status from null. |
+| `9204f9b8` | Skipped | docs: round 195 report | B23 · Internal report or its inventory entry only. |
+| `d7f0b517` | Pending | fix(desktop): error toasts read a FastAPI 422 detail list as text instead of an array | Awaiting source comparison |
+| `4edac752` | Skipped | docs: round 196 report | B23 · Internal report or its inventory entry only. |
+| `ac98e798` | Pending | fix(desktop): direct dictation reads a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `abf284db` | Skipped | docs: round 197 report | B23 · Internal report or its inventory entry only. |
+| `77e5ce94` | Pending | fix(desktop): error toasts read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `66775fff` | Skipped | docs: round 198 report | B23 · Internal report or its inventory entry only. |
+| `8cc2c20b` | Pending | fix(desktop): tool error cards read a FastAPI 422 detail list as text instead of an empty message | Awaiting source comparison |
+| `3c21442a` | Skipped | docs: round 199 report | B23 · Internal report or its inventory entry only. |
+| `ce534265` | Skipped | chore: refresh RELEASE-MANIFEST hash for LANE-REPORT.md | B23 · Internal report or its inventory entry only. |
+| `733dbdc7` | Skipped | docs: round 199 verify note | B23 · Internal report or its inventory entry only. |
+| `8d377d1c` | Pending | fix(desktop): cron blueprint field errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `d50d6afb` | Skipped | docs: round 200 report | B24 · Internal report or its inventory entry only. |
+| `06235b27` | Pending | fix(desktop): profile create and rename errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `803046fc` | Skipped | docs: round 201 report | B24 · Internal report or its inventory entry only. |
+| `688789ed` | Pending | fix(desktop): SOUL.md load and save errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `8e240608` | Skipped | docs: round 202 report | B24 · Internal report or its inventory entry only. |
+| `355b8237` | Pending | fix(desktop): maintenance launch and debug-share errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `9f17f345` | Skipped | docs: round 203 report | B24 · Internal report or its inventory entry only. |
+| `d9feef0b` | Pending | fix(desktop): Command Center system and usage read errors show a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `da0c1c32` | Skipped | docs: round 204 report | B24 · Internal report or its inventory entry only. |
+| `dd9fd1cd` | Pending | fix(desktop): Starmap node edit load and save errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `fc17635f` | Skipped | docs: round 205 report | B25 · Internal report or its inventory entry only. |
+| `7a8782a3` | Pending | fix(desktop): profile remote override load and save errors read a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `25284893` | Skipped | docs: round 206 report | B25 · Internal report or its inventory entry only. |
+| `68cf4b82` | Pending | fix(desktop): model catalog load error reads a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `e078c68a` | Skipped | docs: round 207 report | B25 · Internal report or its inventory entry only. |
+| `9ec4fc02` | Pending | fix(desktop): cron job save error reads a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `50e5581f` | Skipped | docs: round 208 report | B25 · Internal report or its inventory entry only. |
+| `95ff70cc` | Pending | fix(desktop): plugin tools panel probe error reads a FastAPI 422 detail list as text instead of raw JSON | Awaiting source comparison |
+| `e183f5af` | Skipped | docs: round 209 report | B26 · Internal report or its inventory entry only. |
+| `fadcf92e` | Pending | test(desktop): ACTION review reconnect test waits for the mount-time board read before counting requests | Awaiting source comparison |
+| `d0c0932e` | Skipped | docs: round 210 report | B26 · Internal report or its inventory entry only. |
+| `a585cb5a` | Pending | fix(desktop): bot avatar eye contrast reads a 3-digit hex color instead of treating white as dark | Awaiting source comparison |
+| `72c90749` | Skipped | docs: round 211 report | B29 · Internal report or its inventory entry only. |
+| `204734e6` | Pending | fix(desktop): post-mortem timeline hides the time of an event with no usable timestamp instead of showing 1970 | Awaiting source comparison |
+| `e85f3ded` | Skipped | docs: round 212 report | B30 · Internal report or its inventory entry only. |
+| `5a831f00` | Pending | fix(desktop): team talk line shows an unknown label raw instead of an empty tag | Awaiting source comparison |
+| `5c1f0e06` | Skipped | docs: round 213 report | B30 · Internal report or its inventory entry only. |
+| `ea08bfe2` | Pending | fix(desktop): team talk line with no usable time draws no time tag instead of 1970 or a render error | Awaiting source comparison |
+| `b619f0c6` | Skipped | docs: round 214 report | B30 · Internal report or its inventory entry only. |
+| `437e4f90` | Picked | fix(desktop): owner inbox and waiting panel draw no time tag for a missing or bad timestamp instead of throwing or showing 1970 | B39 `5170b962` · Keep pending requests and receipts visible without invalid dates. Share the display guard with Waiting for you and reject boolean timestamps. |
+| `e814e36f` | Skipped | docs: round 215 report | B30 · Internal report or its inventory entry only. |
+| `7fe89ffc` | Skipped | fix(desktop): session row draws no age tag for a missing or bad timestamp instead of throwing or showing 1970 | B33 · Superseded by `9b8a6a0b`. The row guard alone leaves date dividers and large finite timestamps unprotected. |
+| `a56508d1` | Skipped | docs: round 216 report | B30 · Internal report or its inventory entry only. |
+| `1c51d676` | Pending | fix(desktop): copy error details skips an out-of-range time instead of throwing | Awaiting source comparison |
+| `8ce73a8f` | Skipped | docs: round 217 report | B31 · Internal report or its inventory entry only. |
+| `2daeca88` | Pending | fix(desktop): scheduled-mission rows leave out an out-of-range time instead of crashing the panel | Awaiting source comparison |
+| `9786eb5f` | Skipped | docs: round 218 report | B31 · Internal report or its inventory entry only. |
+| `d7f0a7b8` | Pending | fix(desktop): team talk line leaves out an out-of-range time instead of throwing | Awaiting source comparison |
+| `79a4b204` | Skipped | docs: round 219 report | B31 · Internal report or its inventory entry only. |
+| `4c43a822` | Pending | fix(desktop): unblock map leaves out an out-of-range time instead of throwing | Awaiting source comparison |
+| `cb7cec8d` | Skipped | docs: round 220 report | B31 · Internal report or its inventory entry only. |
+| `48bbfbd9` | Pending | fix(desktop): artifact time beyond the Date range falls back instead of throwing | Awaiting source comparison |
+| `8f391b8a` | Skipped | docs: round 221 report | B32 · Internal report or its inventory entry only. |
+| `d1d3a97f` | Picked | fix(desktop): mission step time beyond the Date range is left out instead of throwing | B39 `56d5dc88` · Omit mission step times outside the Date range. The driver printed Invalid Date for a large completion time. |
+| `bac59b00` | Skipped | docs: round 222 report | B32 · Internal report or its inventory entry only. |
+| `53405418` | Pending | fix(desktop): card Markdown and handoff times beyond the Date range are left out instead of throwing | Awaiting source comparison |
+| `2996964c` | Skipped | docs: round 223 report | B32 · Internal report or its inventory entry only. |
+| `77e2c432` | Pending | fix(desktop): update dates beyond the Date range are left out instead of throwing | Awaiting source comparison |
+| `69f1d615` | Skipped | docs: round 224 report | B32 · Internal report or its inventory entry only. |
+| `69ec2070` | Pending | fix(desktop): handoff accepted time and comment times beyond the Date range are left out instead of throwing | Awaiting source comparison |
+| `dd6a19e7` | Skipped | docs: round 225 report | B33 · Internal report or its inventory entry only. |
+| `b7a6a714` | Pending | fix(desktop): message hover time falls back to the row time when the completion time is beyond the Date range | Awaiting source comparison |
+| `044d6f40` | Skipped | docs: round 226 report | B33 · Internal report or its inventory entry only. |
+| `ea2ab2b1` | Skipped | fix(desktop): sidebar session age tag is left out when the session time is beyond the Date range | B33 · The shared timestamp check in `9b8a6a0b` already rejects dates beyond the supported range and checks for a usable start time. |
+| `f4db6b34` | Skipped | docs: round 227 report | B33 · Internal report or its inventory entry only. |
+| `3cdd90a9` | Pending | fix(desktop): a failed gateway group start says what to do next instead of a raw Error string | Awaiting source comparison |
+| `35b9b878` | Skipped | docs: round 228 report | B35 · Internal report or its inventory entry only. |
+| `921c9831` | Pending | fix(desktop): Files page load/open/remove failures say what to do next instead of a raw Error string | Awaiting source comparison |
+| `44860b86` | Skipped | docs: round 229 report | B36 · Internal report or its inventory entry only. |
+| `32609a33` | Pending | fix(desktop): Telegram QR setup start/apply failures say what to do next instead of a raw Error string | Awaiting source comparison |
+| `7b5375dd` | Skipped | docs: round 230 report | B36 · Internal report or its inventory entry only. |
+| `13e79d66` | Pending | fix(desktop): Logs pane failure says what to do next instead of a raw Error string | Awaiting source comparison |
+| `ff1f2edc` | Skipped | docs: round 231 report | B36 · Internal report or its inventory entry only. |
+| `76011ed5` | Pending | fix(desktop): group room lookup/probe failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `6afe0c66` | Skipped | docs: round 232 report | B36 · Internal report or its inventory entry only. |
+| `ac4bee60` | Pending | fix(desktop): Team room load/action/read failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `986d5318` | Skipped | docs: round 233 report | B37 · Internal report or its inventory entry only. |
+| `6b830828` | Pending | fix(desktop): Screen pane start/stop/status failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `d1f55ad8` | Skipped | docs: round 234 report | B37 · Internal report or its inventory entry only. |
+| `62b4d7a7` | Pending | fix(desktop): Create cron failure shows the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `fa3e6849` | Skipped | docs: round 235 report | B37 · Internal report or its inventory entry only. |
+| `dda3cb93` | Pending | fix(desktop): group attachments and room list failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `7e5079a4` | Skipped | docs: round 236 report | B37 · Internal report or its inventory entry only. |
+| `7a7018d7` | Pending | fix(desktop): theme marketplace install failure drops the IPC channel prefix from the message | Awaiting source comparison |
+| `cc68c517` | Skipped | docs: round 237 report | B38 · Internal report or its inventory entry only. |
+| `c743f2c5` | Pending | fix(desktop): goal editor, goal/loop controls and session import show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `5a475f46` | Skipped | docs: round 238 report | B38 · Internal report or its inventory entry only. |
+| `31c56b12` | Pending | fix(desktop): local models HF search and file listing failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `ddfb6e0b` | Skipped | docs: round 239 report | B38 · Internal report or its inventory entry only. |
+| `e8365b28` | Pending | fix(desktop): heartbeat control failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `188d11c5` | Skipped | docs: round 240 report | B38 · Internal report or its inventory entry only. |
+| `203f43e8` | Pending | fix(desktop): roster unavailable line and Team room open failure show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `8c86e304` | Skipped | docs: round 241 report | B38 · Internal report or its inventory entry only. |
+| `46dd6c9c` | Pending | fix(desktop): Manage members save failure shows the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `bba1e916` | Skipped | docs: round 242 report | B39 · Internal report or its inventory entry only. |
+| `34043326` | Pending | fix(desktop): create bot, group membership and create group failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `26a0b0c7` | Skipped | docs: round 243 report | B40 · Internal report or its inventory entry only. |
+| `7e4cadbc` | Pending | fix(desktop): screen install and MCP sign-in failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `a6129da0` | Skipped | docs: round 244 report | B40 · Internal report or its inventory entry only. |
+| `39d4072b` | Pending | fix(desktop): kanban error toast drops the Electron IPC wrapper when the gateway body is not JSON | Awaiting source comparison |
+| `0b44998a` | Skipped | docs: round 245 report | B40 · Internal report or its inventory entry only. |
+| `772de410` | Pending | fix(desktop): remote folder picker errors show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `f18fcf3a` | Skipped | docs: round 246 report | B41 · Internal report or its inventory entry only. |
+| `2c255cd3` | Pending | fix(desktop): cron blueprint and file preview save failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `c05bbbcd` | Skipped | docs: round 247 report | B41 · Internal report or its inventory entry only. |
+| `acb45a07` | Pending | fix(desktop): file preview load failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `238908cc` | Skipped | docs: round 248 report | B41 · Internal report or its inventory entry only. |
+| `7243abee` | Pending | fix(desktop): memory provider settings load failures show the gateway detail instead of the raw IPC error string | Awaiting source comparison |
+| `f34120dd` | Skipped | docs: round 249 report | B41 · Internal report or its inventory entry only. |
+| `f532f271` | Pending | fix(desktop): library preview read failures show the gateway detail instead of the raw IPC error string | B42 · Library preview still reads the raw error message. Queue with the other gateway errors. |
+| `c8ec5997` | Skipped | docs: round 250 report | B42 · Internal report or its inventory entry only. |
+| `03246241` | Pending | fix(desktop): skills load failures show the gateway detail instead of the raw IPC error string | B42 · The Skills page still passes the raw error message to its description. Queue with the other gateway errors. |
+| `633efd9c` | Skipped | docs: round 251 report | B42 · Internal report or its inventory entry only. |
+| `a04fa071` | Pending | fix(desktop): open-folder project creation failures show the gateway detail instead of the raw IPC error string | B42 · Project creation still sends the raw error to the warning. Queue with the other gateway errors. |
+| `32fd645b` | Skipped | docs: round 252 report | B42 · Internal report or its inventory entry only. |
+| `301ba7e2` | Pending | fix(desktop): session tile resume failures show the gateway detail instead of the raw IPC error string | B42 · Session tiles return the original message for resume failures other than a missing chat. Queue with the other gateway errors. |
+| `29ab1646` | Skipped | docs: round 253 report | B42 · Internal report or its inventory entry only. |
+| `1f1a8a66` | Pending | fix(desktop): confirm dialog failures show the gateway detail instead of the raw IPC error string | B43 · Both confirm handlers still display the raw error message. Queue with the other gateway errors. |
+| `2bbd0dd9` | Skipped | docs: round 254 report | B43 · Internal report or its inventory entry only. |
+| `410772a9` | Pending | fix(desktop): uninstall failure message was never shown and carried the raw IPC wrapper; first-run apply failure shows the gateway detail | B43 · Uninstall clears the pending option that renders the error. First-run setup still displays the raw message. Port both through the overlay in a separate batch. |
+| `e34f86bb` | Skipped | docs: round 255 report | B43 · Internal report or its inventory entry only. |
+| `c16a7e7e` | Pending | fix(desktop): Settings marketplace theme install failure showed the raw IPC wrapper; now shows the gateway detail | B43 · Marketplace theme installation still displays the raw error message. Port through the overlay with the other gateway errors. |
+| `448f9529` | Skipped | docs: round 256 report | B43 · Internal report or its inventory entry only. |
+| `dcdb7441` | Pending | fix(desktop): Spaces upload refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B44 · Spaces still copies the raw upload failure into the receipt. Queue with the other gateway messages. |
+| `413c5688` | Skipped | docs: round 257 report | B44 · Internal report or its inventory entry only. |
+| `0194cddf` | Pending | fix(desktop): Team-room approval/clarify answer refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B44 · The team room still passes the raw message to the answer failure notification. Port through the overlay with its missing gateway error helper. |
+| `f2d5bbd9` | Skipped | docs: round 258 report | B44 · Internal report or its inventory entry only. |
+| `f170029a` | Pending | fix(desktop): Quick Entry submit refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B44 · All three submit paths still report the raw error. Port through the overlay with the missing gateway error helper. |
+| `7aef3422` | Skipped | docs: round 259 report | B44 · Internal report or its inventory entry only. |
+| `f13be346` | Picked | fix(desktop): MCP probe/auth failure showed the raw IPC wrapper; now shows the gateway detail | B97 · Use the shared gateway detail helper and its tests from the lane snapshot for MCP probe and auth failures. |
+| `93faa6d6` | Skipped | docs: round 260 report | B97 · Lane report only. |
+| `40c71e90` | Picked | fix(desktop): Starmap load refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B99 · Show the gateway detail for refused Starmap loads. |
+| `2930f627` | Skipped | docs: round 261 report | B99 · Lane report only. |
+| `df7195a7` | Picked | fix(desktop): slash command refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B104 · Show gateway detail for refused session commands. |
+| `6e7fa79d` | Skipped | docs: round 262 report | B104 · Lane report only. |
+| `84d70028` | Picked | fix(desktop): /stop and desktop slash commands refused by the gateway showed the raw IPC wrapper; now show the gateway detail | B104 · Use the same error helper for stop and Desktop commands. |
+| `4c46c4aa` | Skipped | docs: round 263 report | B104 · Lane report only. |
+| `9a7be63c` | Picked | fix(desktop): Nous sign-in failure showed the raw IPC wrapper in the toast details; now shows the gateway detail | B107 · Use the shared gateway detail formatter for sign-in. |
+| `c7e9df94` | Skipped | docs: round 264 report | B107 · Lane report only. |
+| `a723fadc` | Picked | fix(desktop): vault unlock/add refused by the gateway showed the raw IPC wrapper; now shows the gateway detail | B108 · Use the gateway detail formatter for Vault errors. |
+| `57bb7a19` | Skipped | docs: round 265 report | B108 · Lane report only. |
+| `4c1621fa` | Picked | fix(desktop): model picker load failure showed the raw IPC wrapper; now shows the gateway detail | B111 · Display gateway detail on model load failure. |
+| `4630ae1d` | Skipped | docs: round 266 report | B111 · Lane report only. |
+| `e4bc8b21` | Picked | fix(desktop): preview file-watch and server-restart failures showed the raw IPC wrapper in the console; now show the detail | B115 · Show preview error detail. |
+| `ef022352` | Skipped | docs: round 267 report | B115 · Lane report only. |
+| `207f79e3` | Picked | fix(desktop): file tree read failure showed the raw IPC wrapper in the Unable to read row; now shows the detail | B118 · Show the child directory read error. |
+| `f956a773` | Skipped | docs: round 268 report | B118 · Lane report only. |
+| `47152c7f` | Picked | fix(desktop): terminal start failure printed the raw IPC wrapper in the pane; now prints the detail | B120 · Strip the IPC prefix from terminal startup failures. |
+| `9e9c19e9` | Skipped | docs: round 269 report | B120 · Lane report only. |
+| `e90027cc` | Picked | fix(desktop): preview navigation failure showed the raw IPC wrapper in the load-error card; now shows the detail | B123 · Strip the IPC wrapper from preview navigation failures. |
+| `ee26e7e6` | Skipped | docs: round 270 report | B123 · Lane report only. |
+| `969b184b` | Picked | fix(desktop): skills catalog load-failure alert showed the raw IPC wrapper; now shows the detail | B127 · Show the gateway detail in the skills catalog. |
+| `82c7b05f` | Skipped | docs: round 271 report | B127 · Lane report only. |
+| `1a4eafe0` | Picked | fix(desktop): MCP setup failures showed the raw IPC wrapper in the bot tools panel; now shows the detail | B130 · Show gateway detail in MCP setup. Include the required formatter import. |
+| `36c8a4dc` | Skipped | docs: round 272 report | B130 · Lane report only. |
+| `736fd238` | Picked | fix(desktop): catalog load errors and credential save errors showed the raw IPC wrapper; now show the detail | B132 · Show gateway details for catalog and credential errors. Test cached entries and direct saves. |
+| `3e97f5af` | Skipped | docs: round 273 report | B132 · Lane report only. |
 
 ## codex-release
 
@@ -268,26 +587,26 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `5e3748df` | Skipped | docs(release): add public distribution checklist | Documentation or evidence only |
 | `a1ea1b72` | Skipped | docs(licenses): include Prompt font OFL notice | Documentation or evidence only |
 | `6e9e44b4` | Skipped | docs(release): record lane handoff and blockers | Report only |
-| `df674657` | Pending | feat(desktop): add opt-in signed update checks | Earlier lane first |
-| `7c7963c0` | Pending | feat(desktop): preserve setup and disable telemetry | Earlier lane first |
-| `ef6ad415` | Pending | feat(desktop): prepare unsigned Commroom installers | Earlier lane first |
-| `8e99ace8` | Pending | fix(desktop): show privacy notice before setup choice | Earlier lane first |
-| `e3243c3a` | Pending | fix(desktop): keep signed update checks retryable | Earlier lane first |
-| `ecf8a5e8` | Pending | feat(release): add audited desktop notice generator | Earlier lane first |
-| `3bfdb8b9` | Pending | fix(desktop): disclose first-run network dependencies | Earlier lane first |
-| `3694d144` | Pending | fix(release): account for bundled font licenses | Earlier lane first |
-| `37f7fd16` | Pending | fix(release): declare Debian runtime dependencies | Earlier lane first |
-| `d93b71fd` | Pending | fix(release): isolate notice generator inputs | Earlier lane first |
-| `573c5f60` | Pending | fix(desktop): let first-run quit past blocked reads | Earlier lane first |
+| `df674657` | Skipped | feat(desktop): add opt-in signed update checks | The driver verifies official signed assets. This adds a separate disabled check-only format, key and feed requiring owner selection. |
+| `7c7963c0` | Picked | feat(desktop): preserve setup and disable telemetry | B13 `b484c361` · Port setup recovery only. Keep driver consent controls and metrics. A setup restart still creates a new chat. |
+| `ef6ad415` | Skipped | feat(desktop): prepare unsigned Commroom installers | Separate unsigned package pipeline changes driver identity and build configuration. Public package inputs are undecided. |
+| `8e99ace8` | Skipped | fix(desktop): show privacy notice before setup choice | The notice assumes telemetry was removed. The driver retains consent and metrics. |
+| `e3243c3a` | Skipped | fix(desktop): keep signed update checks retryable | Only the skipped check-only update branch needs this retry and manual install UI. |
+| `ecf8a5e8` | Skipped | feat(release): add audited desktop notice generator | Build-time notice generator for the separate packaging workflow. No installed-app behavior. |
+| `3bfdb8b9` | Skipped | fix(desktop): disclose first-run network dependencies | Extends the absent first-run privacy notice and its translations. The combined notice would misstate driver behavior. |
+| `3694d144` | Skipped | fix(release): account for bundled font licenses | Notice generator and license text changes. The only Desktop source change is a CSS comment. |
+| `37f7fd16` | Skipped | fix(release): declare Debian runtime dependencies | Debian dependencies for the separate unsigned installer configuration. |
+| `d93b71fd` | Skipped | fix(release): isolate notice generator inputs | Input isolation for the skipped packaging notice generator. |
+| `573c5f60` | Picked | fix(desktop): let first-run quit past blocked reads | B13 `f85c2b7d` · Distinguish blocked reads from unsaved edits. Follow-up 89311fa8 waits through the last edit and any retry without waiting on a later read. |
 | `45398415` | Skipped | docs(release): record AppImage sandbox gate | Documentation or evidence only |
-| `9f355287` | Pending | fix(release): align macOS bundle and data identity | Earlier lane first |
-| `ddc8d228` | Pending | docs(release): preserve license research candidates | Earlier lane first |
-| `188d278d` | Pending | feat(release): bind workspace notice supplements to source | Earlier lane first |
-| `f68a36f7` | Pending | fix(release): include project license in desktop packages | Earlier lane first |
-| `135db201` | Pending | feat(release): add offline signed-manifest tool | Earlier lane first |
+| `9f355287` | Skipped | fix(release): align macOS bundle and data identity | Changes bundle and data names for the skipped public build. Preserve driver identity. |
+| `ddc8d228` | Skipped | docs(release): preserve license research candidates | License research documents and candidate supplements only. |
+| `188d278d` | Skipped | feat(release): bind workspace notice supplements to source | Workspace hashing for the skipped generator and research supplements. |
+| `f68a36f7` | Skipped | fix(release): include project license in desktop packages | Copies a license in the absent public installer workflow. |
+| `135db201` | Skipped | feat(release): add offline signed-manifest tool | Publisher CLI for the unselected check-only update format. |
 | `c98fae60` | Skipped | docs(release): record platform and recovery evidence | Documentation or evidence only |
-| `881c87ab` | Pending | fix(release): exclude local build receipt from packages | Earlier lane first |
-| `81440db8` | Pending | fix(release): verify public source provenance | Earlier lane first |
+| `881c87ab` | Skipped | fix(release): exclude local build receipt from packages | Excludes a build receipt only from the absent public package configuration. |
+| `81440db8` | Skipped | fix(release): verify public source provenance | Stricter provenance checks are gated on the public build flag from the skipped installer workflow. |
 | `e018bbd4` | Skipped | docs(release): record packaged privacy verification | Report only |
 | `d84b47c5` | Skipped | docs(release): detail remaining license research | Documentation or evidence only |
 | `d9888da7` | Skipped | docs(release): record diagnostic deb ABI evidence | Report only |
@@ -295,83 +614,185 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `a73b6b90` | Skipped | docs(release): record Linux packaging verification | Documentation or evidence only |
 | `603de334` | Skipped | docs(release): clarify history scan finding | Report only |
 | `ba33af02` | Skipped | docs(release): add bilingual user guides | Documentation or evidence only |
-| `02d3b572` | Pending | feat(release): verify signed manifests offline | Earlier lane first |
-| `2116af91` | Pending | fix(desktop): require native update channel verification | Earlier lane first |
+| `02d3b572` | Skipped | feat(release): verify signed manifests offline | Offline verification for the skipped manifest format and CLI. |
+| `2116af91` | Picked | fix(desktop): require native update channel verification | B13 `9d97a6be` · Require channel metadata for the two native installer strategies. Use the existing driver verifier and provide recovery guidance. |
 | `6e77738f` | Skipped | docs(release): record update tooling handoff | Report only |
 | `ebf158ce` | Skipped | docs(release): explain isolated suite failure | Report only |
-| `b54c5334` | Pending | fix(desktop): retain verified update version | Earlier lane first |
-| `172ef6d8` | Pending | fix(release): isolate asset patch discovery | Earlier lane first |
+| `b54c5334` | Skipped | fix(desktop): retain verified update version | Persists versions only for the absent signed-check branch. |
+| `172ef6d8` | Picked | fix(release): isolate asset patch discovery | B13 `96d7eb3e` · Keep a containing Git checkout from filtering image paths when preparing a nested source kit. |
 | `957ad105` | Skipped | docs(release): mark lane ready for lead review | Report only |
-| `fc3ce87c` | Pending | test(release): exercise signed manifest CLI failures | Earlier lane first |
+| `fc3ce87c` | Skipped | test(release): exercise signed manifest CLI failures | Tests only the skipped offline manifest verifier. |
 | `87dfe7dc` | Skipped | docs(release): plan offline test cache | Documentation or evidence only |
-| `d6157e7c` | Pending | fix(release): reject unknown license declarations | Earlier lane first |
+| `d6157e7c` | Skipped | fix(release): reject unknown license declarations | Unknown license handling for the absent notice generator. |
 | `fc954a7f` | Skipped | docs(release): update lead review handoff | Report only |
-| `9fbeb67e` | Pending | fix(desktop): retain Inbox edits during Pocket Work handoff | Earlier lane first |
-| `2382b475` | Pending | feat(desktop): add bot builder form and draft validation | Earlier lane first |
-| `9e205f84` | Pending | feat(desktop): generate bot drafts on the selected model | Earlier lane first |
-| `623c00f8` | Pending | feat(desktop): preview and confirm AI bot creation | Earlier lane first |
-| `2e0f8b27` | Pending | feat(desktop): review Captain bot proposals in chat | Earlier lane first |
-| `5217c342` | Pending | feat(kanban): group board visit changes by card | Earlier lane first |
-| `ece9c313` | Pending | fix(kanban): ignore late board visit pages after leaving | Earlier lane first |
-| `f77560f3` | Pending | fix(desktop): refresh bot roster after Captain approval | Earlier lane first |
-| `462fbfcd` | Pending | fix(desktop): read back unconfirmed Captain approvals | Earlier lane first |
-| `0ee60fb7` | Pending | fix(desktop): refresh roster when reopening approved proposals | Earlier lane first |
-| `c354d42b` | Pending | fix(desktop): refresh roster after delayed AI bot creation | Earlier lane first |
-| `195e31c4` | Pending | fix(desktop): recover redraft when the builder becomes unavailable | Earlier lane first |
-| `d00287d8` | Pending | fix(desktop): preserve uncertain Captain rejections on refresh | Earlier lane first |
-| `2207facb` | Pending | fix(desktop): retain uncertain proposal decisions on reopen | Earlier lane first |
-| `edd9bd5b` | Pending | fix(desktop): recover Captain decisions after leaving chat | Earlier lane first |
-| `d7c66028` | Pending | fix(desktop): allow retry after Captain rejection refusal | Earlier lane first |
-| `cf1c3dc7` | Pending | fix(desktop): preserve edits after a proposal rejection refusal | Earlier lane first |
-| `bb85c479` | Pending | fix(desktop): verify Captain decision receipt identity | Earlier lane first |
-| `54788cfc` | Pending | fix(kanban): discard paged visits after a board history rollback | Earlier lane first |
-| `daf4e5bf` | Pending | fix(kanban): revalidate paged board visits after an advance | Earlier lane first |
-| `7cf6a372` | Pending | feat(release): audit desktop npm licenses against packaged files | Earlier lane first |
-| `f2b2cdfa` | Pending | fix(release): verify packaged emoji data against npm | Earlier lane first |
-| `bce6742e` | Pending | fix(release): require notices for packaged fonts | Earlier lane first |
-| `96a4a57d` | Pending | fix(release): discover all packaged npm trees | Earlier lane first |
-| `3dd88a1a` | Pending | fix(release): verify packaged Electron notices | Earlier lane first |
-| `3b0060b0` | Pending | fix(release): audit packaged renderer npm entries | Earlier lane first |
-| `35eb9eed` | Pending | fix(release): verify all packaged renderer outputs | Earlier lane first |
-| `4274f33c` | Pending | fix(release): audit npm dependencies in renderer chunks | Earlier lane first |
-| `0fb17695` | Pending | fix(release): audit npm dependencies in Electron bundles | Earlier lane first |
-| `80662756` | Pending | fix(release): verify packaged stylesheet checksums | Earlier lane first |
-| `53fc56f6` | Pending | fix(release): verify packaged renderer entry pages | Earlier lane first |
-| `2d8b5187` | Pending | fix(release): verify packaged renderer assets | Earlier lane first |
-| `039a69b5` | Pending | fix(release): reject unlisted packaged renderer files | Earlier lane first |
-| `a1db437c` | Pending | fix(release): verify packaged public assets | Earlier lane first |
-| `ab2b63ec` | Pending | fix(release): verify staged npm files in desktop packages | Earlier lane first |
-| `03a7fa8a` | Pending | fix(release): verify native helpers in Desktop packages | Earlier lane first |
-| `c897d1e5` | Pending | fix(desktop): keep the chosen builder when drafting again | Earlier lane first |
-| `39aad3c6` | Pending | fix(desktop): revalidate bot previews when gateway options change | Earlier lane first |
-| `8778f264` | Pending | fix(desktop): reject failed and ambiguous Captain proposal reads | Earlier lane first |
-| `d31c4032` | Pending | fix(desktop): keep conflicting bot creation receipts unconfirmed | Earlier lane first |
-| `5e9ffe81` | Pending | fix(desktop): block unavailable and conflicting bot model choices | Earlier lane first |
-| `7ce1f164` | Pending | fix(desktop): honor bot draft flags and confirmed effort reductions | Earlier lane first |
-| `4aa19e56` | Pending | fix(desktop): skip AI drafts without a usable bot model | Earlier lane first |
-| `06a8f6b5` | Pending | fix(kanban): preserve visit resets and focus across delayed pages | Earlier lane first |
-| `6621ddfb` | Pending | fix(desktop): block unavailable roles and toolsets in bot drafts | Earlier lane first |
-| `61ad3a91` | Pending | fix(desktop): keep unavailable Local builders out of AI drafts | Earlier lane first |
-| `24b7d81b` | Pending | fix(desktop): recheck Local bot models before confirming AI drafts | Earlier lane first |
-| `84bd371e` | Pending | fix(desktop): block stale AI bot choices during paused refreshes | Earlier lane first |
-| `cea170f3` | Pending | perf(kanban): render earlier board changes only when expanded | Earlier lane first |
-| `180c932f` | Pending | fix(desktop): verify the submitted bot name on Captain approval readback | Earlier lane first |
-| `a000d962` | Pending | fix(desktop): block stale AI bot clicks before options refresh renders | Earlier lane first |
-| `54b856b1` | Pending | fix(desktop): reject AI bot titles with hidden line breaks | Earlier lane first |
-| `cdce5d93` | Pending | fix(desktop): keep reduced effort visible while editing bot drafts | Earlier lane first |
-| `c58ea4d2` | Pending | fix(desktop): block reserved profile names in AI bot drafts | Earlier lane first |
+| `9fbeb67e` | Picked | fix(desktop): retain Inbox edits during Pocket Work handoff | B14 `3b5a91ee` · Capture edited or cleared replies at Work handoff. Preserve guarded callbacks across Local activation. |
+| `2382b475` | Skipped | feat(desktop): add bot builder form and draft validation | The existing Create with AI dialog edits a REST draft. The alternative form needs a separate catalog and validation model. |
+| `9e205f84` | Skipped | feat(desktop): generate bot drafts on the selected model | The existing dialog already sends the chosen provider and model. Adding the other Local RPC requires gateway and schema changes. |
+| `623c00f8` | Skipped | feat(desktop): preview and confirm AI bot creation | The REST dialog already previews editable fields and waits for explicit confirmation. The alternate Local create protocol is absent. |
+| `2e0f8b27` | Skipped | feat(desktop): review Captain bot proposals in chat | Team room already reviews proposals. A separate chat card requires new tool rendering, gateway hooks and a second decision path. |
+| `5217c342` | Skipped | feat(kanban): group board visit changes by card | BoardChanges already groups events by card in English and Thai. Keep its status labels, existing tests and disclosure. |
+| `ece9c313` | Picked | fix(kanban): ignore late board visit pages after leaving | B14 `8b8e76ea` · Retire a pending page on unmount. Keep the driver board key guard. |
+| `f77560f3` | Skipped | fix(desktop): refresh bot roster after Captain approval | The cross-connection refresh is tied to the absent chat proposal card and its roster queries. |
+| `462fbfcd` | Skipped | fix(desktop): read back unconfirmed Captain approvals | Chat readback expects a settled row API. The existing Team room reloads open proposals and cannot infer success from disappearance. |
+| `0ee60fb7` | Skipped | fix(desktop): refresh roster when reopening approved proposals | Needs a reopened chat proposal with a confirmed approval. No such component in the driver. |
+| `c354d42b` | Skipped | fix(desktop): refresh roster after delayed AI bot creation | Depends on the alternative form and roster query ownership. The driver blocks dismissal during creation and uses an onCreated callback. |
+| `195e31c4` | Skipped | fix(desktop): recover redraft when the builder becomes unavailable | The driver already returns to the builder selector via Back. No separate Draft again action to strand. |
+| `d00287d8` | Skipped | fix(desktop): preserve uncertain Captain rejections on refresh | Depends on a chat proposal decision cache and a readback route. Team room retains its uncertainty message after reload. |
+| `2207facb` | Skipped | fix(desktop): retain uncertain proposal decisions on reopen | The chat preview and its reopen cache are absent. Persisting a new decision cache requires a separate scope design. |
+| `edd9bd5b` | Skipped | fix(desktop): recover Captain decisions after leaving chat | Needs the absent chat proposal cache, identity and decision readback contract. |
+| `d7c66028` | Skipped | fix(desktop): allow retry after Captain rejection refusal | Team room already clears pending on refusal and reloads open proposals. No persistent chat rejection lock. |
+| `cf1c3dc7` | Skipped | fix(desktop): preserve edits after a proposal rejection refusal | Team room proposals have no editable rejection preview. The other chat draft editor was skipped. |
+| `bb85c479` | Picked | fix(desktop): verify Captain decision receipt identity | B14 `b2387089` · Port decision ID, outcome and approval name checks to the Team room REST receipt. |
+| `54788cfc` | Picked | fix(kanban): discard paged visits after a board history rollback | B14 `b6bb8fbd` · Drop mixed history after a rollback or replacement at the same event number. |
+| `daf4e5bf` | Picked | fix(kanban): revalidate paged board visits after an advance | B14 `ea913f7e` · Confirm the original event anchor when the board advances. Keep new events for the next visit. |
+| `7cf6a372` | Skipped | feat(release): audit desktop npm licenses against packaged files | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `f2b2cdfa` | Skipped | fix(release): verify packaged emoji data against npm | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `bce6742e` | Skipped | fix(release): require notices for packaged fonts | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `96a4a57d` | Skipped | fix(release): discover all packaged npm trees | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `3dd88a1a` | Skipped | fix(release): verify packaged Electron notices | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `3b0060b0` | Skipped | fix(release): audit packaged renderer npm entries | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `35eb9eed` | Skipped | fix(release): verify all packaged renderer outputs | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `4274f33c` | Skipped | fix(release): audit npm dependencies in renderer chunks | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `0fb17695` | Skipped | fix(release): audit npm dependencies in Electron bundles | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `80662756` | Skipped | fix(release): verify packaged stylesheet checksums | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `53fc56f6` | Skipped | fix(release): verify packaged renderer entry pages | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `2d8b5187` | Skipped | fix(release): verify packaged renderer assets | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `039a69b5` | Skipped | fix(release): reject unlisted packaged renderer files | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `a1db437c` | Skipped | fix(release): verify packaged public assets | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `ab2b63ec` | Skipped | fix(release): verify staged npm files in desktop packages | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `03a7fa8a` | Skipped | fix(release): verify native helpers in Desktop packages | Extends the skipped package notice generator or its build inventory. No runtime change for the driver. |
+| `c897d1e5` | Skipped | fix(desktop): keep the chosen builder when drafting again | The driver keeps a still-available builder across Back and options reload. No separate Local model preference on redraft. |
+| `39aad3c6` | Skipped | fix(desktop): revalidate bot previews when gateway options change | Targets a live provider catalog and editable effort ceiling. The REST dialog only receives builder choices and a draft. |
+| `8778f264` | Picked | fix(desktop): reject failed and ambiguous Captain proposal reads | B14 `5cc27edc` · Withhold failed and ambiguous proposals in the Team room. Count conflicting IDs across open and settled rows. |
+| `d31c4032` | Picked | fix(desktop): keep conflicting bot creation receipts unconfirmed | B14 `8d2f0c72` · Check failed options and drafts, creation identity and explicit failure responses on the existing REST path. Preserve retries. |
+| `5e9ffe81` | Picked | fix(desktop): block unavailable and conflicting bot model choices | B14 `daa1c628` · Exclude failed or conflicting builder choices from the existing picker. The separate target model editor is absent. |
+| `7ce1f164` | Skipped | fix(desktop): honor bot draft flags and confirmed effort reductions | The driver displays preview reductions but lacks the alternate final effort receipt contract and chat readback. Do not infer final effort. |
+| `4aa19e56` | Skipped | fix(desktop): skip AI drafts without a usable bot model | The target catalog and effort options are absent in the REST options contract. Requiring them would disable compatible builders. |
+| `06a8f6b5` | Picked | fix(kanban): preserve visit resets and focus across delayed pages | B14 `4c175d97` · Preserve a successful or failed reset and leave keyboard focus outside a delayed page alone. |
+| `6621ddfb` | Skipped | fix(desktop): block unavailable roles and toolsets in bot drafts | The REST options route lists builders only. No role or toolset availability catalog to reconcile. Keep the existing toolset review guard. |
+| `61ad3a91` | Skipped | fix(desktop): keep unavailable Local builders out of AI drafts | Local inventory, plan and cooldown selection require the alternate provider picker. The driver already excludes unavailable REST builders. |
+| `24b7d81b` | Skipped | fix(desktop): recheck Local bot models before confirming AI drafts | Only the alternate Local editor shares target and builder inventories. A REST target may legitimately differ from every builder. |
+| `84bd371e` | Skipped | fix(desktop): block stale AI bot choices during paused refreshes | The REST picker has no paused query cache. It already clears the list while loading and on failure. The click guard is handled separately. |
+| `cea170f3` | Picked | perf(kanban): render earlier board changes only when expanded | B15 `b27a8b7b` · Render and format only expanded history rows. Keep native focus, driver status copy and the original grouping. |
+| `180c932f` | Skipped | fix(desktop): verify the submitted bot name on Captain approval readback | Team room already checks explicit names on changed approvals. The editable chat card and settled decision readback are absent. |
+| `a000d962` | Picked | fix(desktop): block stale AI bot clicks before options refresh renders | B15 `5b7a4d65` · Check the active options request and scope on clicks. Permit a lost-reply retry with the original edits in the same scope. |
+| `54b856b1` | Picked | fix(desktop): reject AI bot titles with hidden line breaks | B15 `41b23f88` · Block hidden line breaks in names and titles before creation or approval. Keep rejection available. |
+| `cdce5d93` | Skipped | fix(desktop): keep reduced effort visible while editing bot drafts | The driver shows the returned effort and reduction notice throughout editing. No editable effort ceiling or picker to recalculate. |
+| `c58ea4d2` | Picked | fix(desktop): block reserved profile names in AI bot drafts | B15 `5ff28539` · Guard all six reserved names during editing and proposal review. Localize the explanation in English and Thai. |
+| `1e56a0a6` | Picked | fix(desktop): filter unusable AI bot choices before drafting | B15 `a9393bb0` · Check length, single-line content and credential patterns for builder and draft choices. Preserve older replies with omitted fields. |
+| `6bb42759` | Picked | test(release): check public announcements and remove internal references | B51 · Merge matching historical entries and the announcement test. Preserve current release content. |
+| `4dd6100a` | Picked | test(release): catch punctuated addresses and mixed-case internal labels | B52 · Preserve the driver announcements and update historical copy checks. |
+| `84355f16` | Picked | fix(release): remove compact run labels from published evidence tables | B53 · Preserve the driver announcements and update historical copy checks. |
+| `3aaa6217` | Picked | test(release): reject stale announcement and source ZIP versions | B54 · Verify announcement and source ZIP versions. |
+| `4a30d04b` | Picked | test(release): flag short host URLs and bare filesystem roots in public copy | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `c949ddf0` | Picked | fix(release): keep internal reports out of versioned kits | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `40912427` | Picked | fix(release): reject shallow and nested history checks | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `4d954ce0` | Picked | fix(release): compare committed paths with the verified inventory | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `323e1956` | Picked | fix(release): verify committed bytes even when Git status hides changes | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `9a0af620` | Picked | fix(release): reject undeclared patch manifests and mismatched upstream references | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `9a7a814f` | Picked | fix(release): reject unreferenced patches and non-patch upgrade files | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `aadcd5e8` | Picked | fix(release): fail on unreadable directories and skip Git metadata before descent | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `758686ac` | Picked | fix(release): refuse checkout pipes and isolate the retention test child | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `3d4fa2ef` | Picked | fix(release): reject ambiguous manifests in publication checks | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `e9913dfc` | Picked | fix(release): enforce Local updater path and size limits before publication | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `26d173c0` | Picked | perf(release): bound UTF-8 validation memory for large patches | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `2558f1f0` | Picked | fix(release): refuse malformed kit manifests without staging tracebacks | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `466dfaa4` | Picked | perf(release): stream patch checksums and bound asset reads | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `f95db2c8` | Picked | fix(release): verify Desktop asset gzip integrity and expansion limits | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `3bbaf052` | Picked | perf(release): stream verification of kit documents and source files | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `d3811506` | Picked | fix(release): verify Desktop overlay dependencies against the pinned base | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `478cfc5e` | Picked | fix(release): check Desktop file hashes across patch layers | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `803007b9` | Picked | fix(release): reject aliased Desktop patch targets before comparing hashes | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `a296ceeb` | Picked | fix(release): reject Desktop targets absent on both sides of a patch | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `2a836068` | Picked | fix(release): detect Desktop file and directory conflicts across patch layers | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `1fdb0153` | Picked | fix(release): reject blank patch payloads even with regenerated checksums | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `580a32fb` | Picked | fix(release): reject case collisions in installed Desktop targets | B55 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `7b7711a5` | Picked | fix(release): reject Windows device names in kits and Desktop targets | B56 · Integrated verifier, staging and regression changes for the unreleased kit. |
+| `56e7d9ea` | Picked | fix(release): reject canonically equivalent Desktop target names | B57 · Integrated verifier and regression changes for the unreleased kit. |
+| `329e7688` | Picked | fix(release): check Desktop checkout names by UTF-8 byte length | B58 · Integrated verifier and regression changes for the unreleased kit. |
+| `6669425f` | Picked | fix(release): preserve exact checkout paths and check both sides of renames | B59 · Integrated verifier and regression changes for the unreleased kit. |
+| `1d119a6a` | Picked | fix(release): detect staged edits hidden by restored checkout files | B60 · Integrated verifier and regression changes for the unreleased kit. |
+| `e328ae29` | Picked | fix(release): reject unresolved Desktop targets with matching working bytes | B61 · Integrated verifier and regression changes for the unreleased kit. |
+| `187c3206` | Picked | fix(release): detect files blocking new Desktop target directories | B62 · Integrated verifier and regression changes for the unreleased kit. |
+| `9ac0c006` | Picked | fix(release): verify planned Desktop file and directory replacements | B63 · Integrated verifier and regression changes for the unreleased kit. |
+| `53c94461` | Picked | fix(release): bound memory when hashing Desktop checkout targets | B64 · Hash in chunks and check the final byte. |
+| `f6fea06b` | Picked | fix(release): reject checkout path aliases before matching Desktop layers | B65 · Reject target aliases before combining checkout layers. |
+| `d8e6a929` | Picked | fix(release): reject file and directory conflicts across Desktop patch layers | B66 · Check all layer boundaries including first inputs from later layers. |
+| `4f6b9e8b` | Picked | fix(release): validate both Desktop patch hashes before matching layers | B67 · Validate both digests and reject stacks with no targets. |
+| `570655c4` | Picked | fix(release): verify temporary Desktop file and directory replacements across layers | B68 · Check both endpoints of temporary file and directory swaps. |
+| `eb70e303` | Picked | fix(release): check the selected checkout index despite inherited Git settings | B69 · Use the selected checkout index for both verifiers. |
+| `04ab463f` | Picked | fix(release): ignore inherited repository paths when verifying a checkout | B70 · Isolate both verifiers from inherited Git checkout paths. |
+| `7930a002` | Picked | fix(release): check untracked files even when Git status hides them | B71 · Check untracked files despite a hidden status setting. |
+| `b214567b` | Picked | fix(release): check original Git history despite local replacement refs | B72 · Read original history with replacement refs present. |
+| `5f292149` | Picked | fix(release): verify original commit ancestry despite local Git grafts | B73 · Check original ancestry with a local graft present. |
+| `b3b733b6` | Picked | perf(release): reject incomplete checkouts before hashing kit files | B74 · Reject incomplete checkouts before walking the inventory. |
+| `5336c013` | Picked | perf(release): reject non-neutral history before hashing kit payloads | B75 · Check Git identities before walking the inventory. |
+| `463580f1` | Picked | test(release): catch short SSH hosts in public shell examples | B76 · Check shell examples for short host aliases. |
+| `40f0dc92` | Picked | test(release): reject version suffix mismatches in public announcements | B77 · Reject suffix mismatches in public version labels. |
+| `82767a66` | Picked | fix(release): exclude the integration ledger from versioned kits | B78 · Reject integration ledgers in versioned inventories, including mixed-case nested paths. |
+| `dc381c45` | Picked | test(release): detect IPv6 addresses adjoining public copy labels | B79 · Check public copy for IPv6 following a label. |
+| `7ad769f5` | Picked | test(release): catch broken README announcements before repeated links | B80 · Check the first announcement even when later links repeat its version. |
+| `d79a04ea` | Picked | test(release): reject missing README announcements before the download step | B81 · Require the README announcement above download instructions. |
+| `dec4dfbd` | Picked | perf(release): reject unlisted checkout files before reading their contents | B82 · Reject unlisted files before reading their contents. |
+| `9f3bb67d` | Picked | fix(release): check cache contents and reject nested Git metadata | B83 · Check non-bytecode cache files and reject nested Git metadata. |
+| `a039c420` | Picked | fix(release): validate root Git metadata before history checks | B84 · Validate root Git metadata before history checks. |
+| `944d9b5a` | Picked | perf(release): bound memory when verifying Git identities | B86 · Stream Git identities in bounded batches. |
+| `e01f12ee` | Picked | fix(release): reject incomplete Git tree records during inventory checks | B88 · Reject incomplete Git inventory streams and check command completion. |
+| `337ffcd1` | Picked | perf(release): bound memory when checking dirty Git status | B89 · Stream dirty status and reject failed commands. |
+| `0e237ffa` | Picked | perf(release): verify patch manifests one at a time | B90 · Validate each patch declaration after its checksum. |
+| `23c6b85c` | Picked | perf(release): size checkout image reads to the opened file | B91 · Read checkout images using the opened file size. |
+| `e6bc00b1` | Picked | perf(release): reduce peak UTF-8 decoding memory for Desktop patches | B92 · Reduce text decoding memory while preserving binary asset read sizes. |
+| `94b18bb3` | Picked | perf(release): reduce gzip buffer memory for Desktop asset verification | B93 · Bound gzip buffer memory in all verification modes. |
+| `f7736f87` | Picked | perf(release): free inventory metadata before verifying patch layers | B94 · Release inventory metadata before decoding patch layers. |
+| `3f2bf1ed` | Picked | perf(release): reuse checked relative paths during staged verification | B95 · Reuse checked relative paths during verification. |
+| `c79e4169` | Picked | perf(release): carry relative directories through inventory walks | B96 · Carry parent paths across both inventory walks. |
+| `84a514b4` | Picked | fix(release): reject text patches containing only Unicode whitespace | B97 · Check streamed Unicode whitespace across chunk boundaries. |
+| `0976c946` | Picked | fix(release): validate expanded Desktop patch text across gzip members | B98 · Decode the bounded stream across member boundaries. |
+| `bc5f7db2` | Picked | fix(release): reject missing and truncated WebP image chunks | B99 · Validate frame boundaries and padding in the release verifier. |
+| `3881e073` | Picked | fix(release): reject damaged PNG contact sheets even with matching hashes | B101 · Check PNG chunk boundaries, order and checksums. |
+| `603b3f2d` | Picked | fix(release): reject incomplete GIF frames despite matching inventory hashes | B102 · Validate GIF frame boundaries and sub-blocks. |
+| `f52cb52c` | Picked | fix(release): reject malformed WebP frame headers with matching hashes | B103 · Check lossy and lossless WebP headers. |
+| `c99d6371` | Picked | fix(release): reject invalid PNG headers despite valid checksums | B104 · Validate PNG dimensions and encoding fields. |
+| `98b10f5a` | Picked | fix(release): validate PNG contact sheet palettes before staging | B105 · Validate indexed and optional truecolor palettes. |
+| `c1deaa06` | Picked | fix(release): reject empty GIF frames and canvas overruns | B105 · Reject zero-size GIF frames and out-of-bounds rectangles. |
+| `bc9bc7c0` | Picked | fix(release): validate animated WebP frame bounds and encoded dimensions | B106 · Check WebP animation rectangles and frame dimensions. |
+| `aff41b22` | Picked | fix(release): reject unsupported critical PNG chunks in contact sheets | B107 · Reject malformed or unknown critical PNG chunks. |
+| `c84a4564` | Picked | fix(release): reject malformed GIF graphic control blocks | B108 · Check GIF graphic control size and terminator. |
+| `409a7f56` | Picked | fix(release): reject still WebP canvas and bitstream size mismatches | B109 · Check extended still canvas dimensions and reject late VP8X headers. |
+| `43f0a350` | Picked | fix(release): require WebP animation control before frames | B110 · Require animation control before WebP frames. |
+| `046694dd` | Picked | fix(release): detect short hosts in SSH and file transfer examples | B112 · Check SSH and file transfer examples for short host names. |
+| `4ea81a9e` | Picked | fix(release): check SSH jump hosts and hostname overrides in public copy | B113 · Check jump hosts and host overrides in public copy. |
+| `86f572c0` | Picked | fix(release): detect encoded machine references in public copy | B114 · Check encoded references with source line numbers. |
+| `27ca208c` | Picked | fix(release): flag Windows profile paths and network shares in public copy | B115 · Detect Windows profile and share references. |
+| `14e7da18` | Picked | fix(release): reject stale working-kit announcements and unnumbered lead review labels | B116 · Check latest announcements and internal labels. |
+| `27a2f92d` | Picked | fix(release): check historical note titles and cross-links in public copy | B117 · Check historical note titles and relative links. |
+| `d106b2a6` | Picked | fix(release): catch unfinished note links and bound Markdown label matching | B118 · Check incomplete release links and nested labels. |
+| `56d22ffa` | Picked | fix(release): detect machine references and internal labels in underscore emphasis | B119 · Check underscore emphasis in release copy. |
+| `7fd1e5c4` | Picked | fix(release): match changelog evidence links to their release headings | B120 · Check evidence links against changelog headings. |
+| `ab473e3a` | Picked | fix(release): reject multiple WebP bitstreams in a still or single frame | B121 · Check bitstream count per still or animation frame. |
+| `520d8306` | Picked | fix(release): catch short hosts in transfer links and punctuated URLs | B123 · Cover transfer links and punctuation in public copy checks. |
+| `7de9c421` | Picked | fix(release): detect short hosts in quoted and formatted links | B124 · Check short hostnames at quotation and markup boundaries. |
+| `4e607d01` | Picked | fix(release): catch duplicate and newer releases below the changelog announcement | B125 · Reject duplicate, pending or newer releases below the announcement. |
+| `a0af576b` | Picked | fix(release): recognize spaced changelog headings in ordering and evidence checks | B126 · Align changelog order and evidence checks for spaced headings. |
+| `08c1a985` | Picked | fix(release): ignore fenced examples when checking changelog releases and evidence | B127 · Exclude fenced examples from changelog headings and evidence. |
+| `572d9c2e` | Picked | fix(release): exclude fenced examples from README and release note link checks | B128 · Ignore fenced examples in README and release note link checks. |
+| `2419efce` | Picked | fix(release): exclude HTML comment blocks from visible release checks | B129 · Ignore HTML comment blocks for visible structure while scanning raw copy. |
+| `40049224` | Picked | fix(release): ignore inline HTML comments in release links and note titles | B130 · Ignore inline comments when checking visible release references. |
+| `5994f693` | Picked | fix(release): exclude multiline inline comments from release copy checks | B131 · Exclude multiline inline comments from visible release references. |
+| `a7b46b58` | Picked | fix(release): reject unclosed blocks that hide release copy | B132 · Check release copy for unfinished comments and code fences. |
+| `843f9cfa` | Picked | fix(release): require clickable announcement links outside inline examples | B133 · Require clickable announcement links outside inline examples. |
 
 ## codex-desktop-ui
 
 | Source | Decision | Subject | Reason or destination |
 | --- | --- | --- | --- |
-| `c52655a5` | Pending | fix(desktop): keep settings navigation labels readable | Earlier lane first |
+| `c52655a5` | Picked | fix(desktop): keep settings navigation labels readable | B16 `532dbb8a` · Wrap long Settings labels without changing the other overlays. |
 | `82a725cf` | Skipped | docs(desktop): record partial UI audit | Documentation or evidence only |
-| `a6d3535d` | Pending | fix(desktop): separate settings navigation controls | Earlier lane first |
-| `bdac2f5b` | Pending | fix(desktop): separate settings combobox controls | Earlier lane first |
-| `474efde8` | Pending | fix(desktop): improve settings description contrast | Earlier lane first |
-| `d920a287` | Pending | fix(desktop): show keyboard focus in settings | Earlier lane first |
-| `c78eb449` | Pending | fix(desktop): fit endpoint model field in its column | Earlier lane first |
+| `a6d3535d` | Picked | fix(desktop): separate settings navigation controls | B16 `966f0c23` · Separate the category and disclosure targets while preserving Enter behavior. |
+| `bdac2f5b` | Picked | fix(desktop): separate settings combobox controls | B16 `c4976303` · Keep the field and options button separate and reachable by Tab. |
+| `474efde8` | Picked | fix(desktop): improve settings description contrast | B16 `5b33ce62` · Raise help text contrast in both light and dark Settings. |
+| `d920a287` | Picked | fix(desktop): show keyboard focus in settings | B16 `4e865840` · Show keyboard focus in the sidebar, narrow menu and input. |
+| `c78eb449` | Picked | fix(desktop): fit endpoint model field in its column | B16 `56cb84b6` · The options button overlapped Context at 800 px after the combobox change. Constrain the model column. |
 | `332e40ba` | Pending | fix(desktop): show chat names in catch up | Earlier lane first |
 | `60ec3712` | Skipped | docs(desktop): update UI audit evidence | Documentation or evidence only |
 | `8154a0b5` | Pending | fix(desktop): separate message edit and restore targets | Earlier lane first |
@@ -420,7 +841,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `ba20811b` | Pending | fix(desktop): improve empty files guidance contrast | Earlier lane first |
 | `62b21628` | Skipped | docs(desktop): record search contrast fixes | Documentation or evidence only |
 | `92c89cf6` | Pending | fix(desktop): improve composer model contrast | Earlier lane first |
-| `336e99ee` | Pending | fix(desktop): improve chat consent contrast | Earlier lane first |
+| `336e99ee` | Picked | fix(desktop): improve chat consent contrast | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
 | `5b5f62c6` | Pending | fix(desktop): improve backend status contrast | Earlier lane first |
 | `1433f5a3` | Pending | fix(desktop): improve settings shortcut contrast | Earlier lane first |
 | `737f4553` | Pending | fix(desktop): improve running status contrast | Earlier lane first |
@@ -548,9 +969,9 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `b3f202d2` | Skipped | docs(desktop): record compact reconnect fixture limits | Documentation or evidence only |
 | `33f06b4f` | Pending | fix(desktop): reveal feature search on focus wrap | Earlier lane first |
 | `7f0c6d97` | Skipped | docs(desktop): record feature search focus wrap | Documentation or evidence only |
-| `401b48b1` | Pending | fix(desktop): restore focus after catch up closes | Earlier lane first |
+| `401b48b1` | Picked | fix(desktop): restore focus after catch up closes | B91 · Restore Catch up focus for ef225784. |
 | `e17ea46b` | Skipped | docs(desktop): record catch up focus return | Documentation or evidence only |
-| `c28cc3b0` | Pending | fix(desktop): reject body as catch up opener | Earlier lane first |
+| `c28cc3b0` | Picked | fix(desktop): reject body as catch up opener | B91 · Restore Catch up focus for ef225784. |
 | `8d389be4` | Skipped | docs(desktop): record catch up opener fallback | Documentation or evidence only |
 | `9b15fa52` | Skipped | docs(desktop): record search focus return behavior | Documentation or evidence only |
 | `a0b6f2af` | Skipped | docs(desktop): record expanded owner options board | Documentation or evidence only |
@@ -578,14 +999,14 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `3af7fe65` | Skipped | docs(desktop): record Thai guidance checks | Documentation or evidence only |
 | `58d22eca` | Skipped | docs(desktop): record search reopen repeat | Documentation or evidence only |
 | `0f5ca4eb` | Skipped | docs(desktop): record repeated search probe | Documentation or evidence only |
-| `7e1dc739` | Pending | fix(desktop): retain saved locale during machine probe | Earlier lane first |
+| `7e1dc739` | Picked | fix(desktop): retain saved locale during machine probe | B47 `6c056651` · Recheck the saved language after system detection so a newly registered Thai pack stays active. Keep the driver date handling. |
 | `e80e3fb3` | Skipped | docs(desktop): record locale race investigation | Documentation or evidence only |
 | `7db8c8f6` | Skipped | docs(desktop): record locale switch repeats | Documentation or evidence only |
 | `00d535d5` | Skipped | docs(desktop): clarify contrast sample | Report only |
 | `4609533d` | Skipped | docs(desktop): clarify overlay verification scope | Report only |
 | `65fba6a6` | Pending | fix(desktop): distinguish model search placeholder | Earlier lane first |
-| `d392745e` | Pending | fix(desktop): balance consent action emphasis | Earlier lane first |
-| `bb310743` | Pending | fix(desktop): show consent keyboard focus | Earlier lane first |
+| `d392745e` | Picked | fix(desktop): balance consent action emphasis | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
+| `bb310743` | Picked | fix(desktop): show consent keyboard focus | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
 | `6e274f68` | Pending | fix(desktop): show Hub keyboard focus | Earlier lane first |
 | `3de7758f` | Pending | fix(desktop): show composer control focus | Earlier lane first |
 | `a06518fa` | Skipped | docs(desktop): record focus audit follow-up | Documentation or evidence only |
@@ -593,7 +1014,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `11da46c0` | Skipped | docs(desktop): refresh accessibility audit findings | Documentation or evidence only |
 | `90eedcb8` | Skipped | docs(desktop): measure Hub focus contrast | Documentation or evidence only |
 | `6600e83a` | Skipped | docs(desktop): measure composer focus contrast | Documentation or evidence only |
-| `93820e85` | Pending | fix(desktop): keep consent focus outline visible | Earlier lane first |
+| `93820e85` | Picked | fix(desktop): keep consent focus outline visible | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
 | `3802f051` | Pending | fix(desktop): show history delete focus | Earlier lane first |
 | `cf8c2ee4` | Skipped | docs(desktop): audit reverse dialog focus | Documentation or evidence only |
 | `e76e368d` | Skipped | docs(desktop): record delete dialog focus loss | Documentation or evidence only |
@@ -679,9 +1100,9 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `93bf2e6d` | Pending | fix(desktop): expose project color selection | Earlier lane first |
 | `266badfb` | Pending | fix(desktop): show Focus destination labels on keyboard focus | Earlier lane first |
 | `cfca2813` | Pending | fix(desktop): show Focus utility labels on keyboard focus | Earlier lane first |
-| `f6e38279` | Pending | fix(desktop): keep usage consent actions in view | Earlier lane first |
-| `3458c211` | Pending | fix(desktop): move keyboard focus into consent details | Earlier lane first |
-| `b6e94d45` | Pending | fix(desktop): improve consent details description contrast | Earlier lane first |
+| `f6e38279` | Picked | fix(desktop): keep usage consent actions in view | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
+| `3458c211` | Picked | fix(desktop): move keyboard focus into consent details | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
+| `b6e94d45` | Picked | fix(desktop): improve consent details description contrast | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
 | `23335c95` | Pending | fix(desktop): keep starter prompts above the chat composer | Earlier lane first |
 | `5bb39815` | Pending | fix(desktop): improve starter prompt instructions contrast | Earlier lane first |
 | `a0937d18` | Pending | fix(desktop): improve prompt snippets dialog text contrast | Earlier lane first |
@@ -755,8 +1176,8 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `18ce7871` | Pending | fix(desktop): hide stale Marketplace choices when theme search changes | Earlier lane first |
 | `f4bcbe8b` | Pending | fix(desktop): keep theme install failures beside the affected result | Earlier lane first |
 | `6abada5f` | Pending | fix(desktop): keep Marketplace theme actions readable at high zoom | Earlier lane first |
-| `d6c1bd3b` | Pending | fix(desktop): translate usage consent and test the shipped Thai pack | Earlier lane first |
-| `769eb283` | Pending | fix(desktop): wrap consent explanations and reveal the entire focus outline | Earlier lane first |
+| `d6c1bd3b` | Picked | fix(desktop): translate usage consent and test the shipped Thai pack | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
+| `769eb283` | Picked | fix(desktop): wrap consent explanations and reveal the entire focus outline | B105 · Integrated with the consent drawer fix and its keyboard, contrast and zoom tests. |
 | `76ac33d5` | Pending | fix(desktop): localize starter drafts and the Add context menu in Thai | Earlier lane first |
 | `dbd0ef07` | Pending | fix(desktop): keep Add context in view when the composer moves | Earlier lane first |
 | `646cb1c8` | Pending | fix(desktop): translate History project actions with the shipped Thai pack | Earlier lane first |
@@ -817,20 +1238,150 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `62b2db8f` | Pending | fix(desktop): keep dialogs open when Escape belongs to the input method | Earlier lane first |
 | `a7c100af` | Pending | fix(desktop): focus Cancel when a confirmation is refused immediately | Earlier lane first |
 | `38e4436c` | Pending | fix(desktop): improve confirmation error text contrast | Earlier lane first |
-| `4859fc7d` | Pending | test(desktop): drain deferred History menu focus events before teardown | Earlier lane first |
-| `fe4cc06f` | Pending | fix(desktop): require confirmed archive replies before removing chats | Earlier lane first |
-| `f9cad701` | Pending | fix(desktop): keep each archive action busy until its own reply | Earlier lane first |
-| `734e659e` | Pending | fix(desktop): translate archive actions and recovery guidance into Thai | Earlier lane first |
-| `4811c9e3` | Pending | fix(desktop): keep archive counts and delete confirmations legible | Earlier lane first |
-| `d38dc546` | Pending | fix(desktop): route Settings archive writes to the saved chat owner | Earlier lane first |
-| `a33734c2` | Pending | fix(desktop): isolate same-ID archive rows and guard shared deletion | Earlier lane first |
-| `d446cc8c` | Pending | fix(desktop): invalidate archive confirmations and replies on scope changes | Earlier lane first |
-| `619e5424` | Pending | fix(desktop): keep archive retry focused without reloading retention settings | Earlier lane first |
-| `cf974299` | Pending | fix(desktop): show one localized archive title through delete confirmation | Earlier lane first |
-| `b193ddd8` | Pending | fix(desktop): wrap long archive titles and previews inside narrow panes | Earlier lane first |
-| `7d2d0414` | Pending | fix(desktop): restore unconfirmed auto-archive settings and explain recovery | Earlier lane first |
-| `3b5569f1` | Pending | fix(desktop): serialize rapid auto-archive edits per field | Earlier lane first |
-| `b5ecac96` | Pending | fix(desktop): keep keyboard focus visible on the auto-archive switch | Earlier lane first |
+| `4859fc7d` | Skipped | test(desktop): drain deferred History menu focus events before teardown | B34 · Same timer turn after menu cleanup and before clearing mocks as `481971ac`. |
+| `fe4cc06f` | Picked | fix(desktop): require confirmed archive replies before removing chats | B51 · Sessions settings and dependencies through dafd224f. |
+| `f9cad701` | Picked | fix(desktop): keep each archive action busy until its own reply | B51 · Sessions settings and dependencies through dafd224f. |
+| `734e659e` | Picked | fix(desktop): translate archive actions and recovery guidance into Thai | B51 · Sessions settings and dependencies through dafd224f. |
+| `4811c9e3` | Picked | fix(desktop): keep archive counts and delete confirmations legible | B51 · Sessions settings and dependencies through dafd224f. |
+| `d38dc546` | Picked | fix(desktop): route Settings archive writes to the saved chat owner | B51 · Sessions settings and dependencies through dafd224f. |
+| `a33734c2` | Picked | fix(desktop): isolate same-ID archive rows and guard shared deletion | B51 · Sessions settings and dependencies through dafd224f. |
+| `d446cc8c` | Picked | fix(desktop): invalidate archive confirmations and replies on scope changes | B51 · Sessions settings and dependencies through dafd224f. |
+| `619e5424` | Picked | fix(desktop): keep archive retry focused without reloading retention settings | B51 · Sessions settings and dependencies through dafd224f. |
+| `cf974299` | Picked | fix(desktop): show one localized archive title through delete confirmation | B51 · Sessions settings and dependencies through dafd224f. |
+| `b193ddd8` | Picked | fix(desktop): wrap long archive titles and previews inside narrow panes | B51 · Sessions settings and dependencies through dafd224f. |
+| `7d2d0414` | Picked | fix(desktop): restore unconfirmed auto-archive settings and explain recovery | B51 · Sessions settings and dependencies through dafd224f. |
+| `3b5569f1` | Picked | fix(desktop): serialize rapid auto-archive edits per field | B51 · Sessions settings and dependencies through dafd224f. |
+| `b5ecac96` | Picked | fix(desktop): keep keyboard focus visible on the auto-archive switch | B51 · Sessions settings and dependencies through dafd224f. |
+| `0518c786` | Picked | fix(desktop): wrap the default folder once and localize the Thai settings row | B51 · Sessions settings and dependencies through dafd224f. |
+| `70fcc611` | Picked | fix(desktop): retry unreadable default folder settings without losing focus | B51 · Sessions settings and dependencies through dafd224f. |
+| `6e2371e6` | Picked | fix(desktop): reject failed default folder saves and retain keyboard focus | B51 · Sessions settings and dependencies through dafd224f. |
+| `16eba02b` | Picked | fix(desktop): retry unreadable auto-archive settings without reloading chats | B51 · Sessions settings and dependencies through dafd224f. |
+| `d695e616` | Picked | fix(desktop): preserve keyboard focus and contrast when restoring archived chats | B51 · Sessions settings and dependencies through dafd224f. |
+| `dafd224f` | Picked | fix(desktop): preserve keyboard focus when deleting archived chats | B51 · Keep Delete focused during the request and recover focus on success. |
+| `d38b313f` | Picked | fix(desktop): recover focus and discard unsaved days after auto-archive refusal | B52 · Merged into the current source and tests. |
+| `888db9b8` | Picked | fix(desktop): keep interval save feedback accessible when auto-archive is off | B52 · Merged into the current source and tests. |
+| `5476bbf9` | Picked | fix(desktop): commit valid archive intervals from the keyboard without coercing invalid days | B53 · Merged into the current source and tests. |
+| `746a2d83` | Picked | fix(desktop): explain rejected auto-archive intervals to keyboard and screen reader users | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `1e25f294` | Picked | fix(desktop): preserve zero and fractional auto-archive cutoffs on read and rollback | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5d7698f9` | Picked | fix(desktop): step from fractional archive cutoffs to whole days with arrow keys | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b0870498` | Picked | fix(desktop): offer retry for malformed auto-archive switch settings | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `0f244d4c` | Picked | fix(desktop): offer retry instead of guessing unreadable archive intervals | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `8723260e` | Picked | fix(desktop): reject archive day fractions lost to numeric rounding | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b66253bd` | Picked | fix(desktop): restore saved days when rejected digits round to the same interval | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `40b99f32` | Picked | fix(desktop): identify archived chats on restore and delete controls | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5b04303a` | Picked | fix(desktop): keep fractional archive intervals readable in narrow settings panes | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `d63c253b` | Picked | fix(desktop): distinguish same-title archive actions by folder and message count | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `9c54dd44` | Picked | fix(desktop): retain duplicate chat details in archive delete confirmation | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `6d7fda4d` | Picked | fix(desktop): distinguish archive titles that render with identical spacing | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `48c3ad8b` | Picked | fix(desktop): distinguish matching archive actions and delete prompts by preview | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `2ff3dd89` | Picked | fix(desktop): distinguish otherwise identical archive actions by activity time | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `e9844f7a` | Picked | fix(desktop): distinguish same-second archive actions and delete prompts | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `6f91356b` | Picked | fix(desktop): distinguish archive targets with equivalent Unicode labels | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `06eea3d0` | Picked | fix(desktop): distinguish archived chats during repeated local hours | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `037f14a1` | Picked | fix(desktop): identify the only dated chat among matching archive targets | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b6134881` | Picked | fix(desktop): keep archive targets distinct across invisible word breaks | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `80d4f110` | Picked | fix(desktop): retain chat details on disabled archive delete buttons | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `de4a311e` | Picked | fix(desktop): use readable archive labels for formatting-only chat titles | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `24fe1124` | Picked | fix(desktop): distinguish archive actions across invisible direction and wrapping marks | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `4ccd0b40` | Picked | fix(desktop): keep archive settings usable with malformed chat metadata | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `2e710a49` | Picked | fix(desktop): keep the active language on the crash recovery screen | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `8b989685` | Picked | fix(desktop): keep recovery controls in view with long error details | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `7e023d84` | Picked | fix(desktop): restore keyboard outlines and contrast on crash recovery actions | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `6718381a` | Picked | fix(desktop): keep crash recovery usable for non-Error throws | B56 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `54800b30` | Picked | fix(desktop): report failed log opens and prevent duplicate requests during crash recovery | B57 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `2ffd9b6e` | Picked | fix(desktop): open diagnostics consent during root crash recovery before retry | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `0a21cf3a` | Picked | fix(desktop): restore readable diagnostic notices and keyboard focus outlines | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `d2b86213` | Picked | fix(desktop): retain the Thai close label in the recovery consent dialog | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `67aa5d37` | Picked | fix(desktop): wrap long diagnostic failures above the recovery hint | B59 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `7e603538` | Picked | fix(desktop): show and copy diagnostic upload IDs when no link is returned | B59 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `8ec5af64` | Picked | fix(desktop): wrap diagnostic report links for keyboard inspection at high zoom | B60 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `996c2c02` | Picked | fix(desktop): announce diagnostics progress and label the result region | B61 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b4d28776` | Picked | fix(desktop): keep keyboard outlines inside the diagnostics dialog and scroll region | B61 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `a0c42c96` | Picked | fix(desktop): use the diagnostic upload ID when the report link is unusable | B62 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `639ef7bd` | Picked | fix(desktop): distinguish unconfirmed diagnostic uploads and localize offline recovery | B63 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f9e8e788` | Picked | fix(desktop): guard diagnostic uploads across disconnects and lost acknowledgements | B64 · Check the gateway after log collection and distinguish lost acknowledgements. |
+| `d4d29a2e` | Picked | fix(desktop): retain keyboard focus during diagnostic uploads | B65 · Keep Upload focused while preventing duplicate requests. |
+| `32f9c2ef` | Picked | fix(desktop): explain confirmed diagnostics uploads without a link or ID | B66 · Explain missing upload references in every supported diagnostics locale. |
+| `1bf46c19` | Picked | fix(desktop): keep diagnostics copy feedback localized after a root error | B67 · Merge Thai copy feedback into the existing common keys. |
+| `2c25ce38` | Picked | fix(desktop): prevent duplicate inline clipboard writes during retries | B68 · Keep inline clipboard retries single while writing. |
+| `2766d57b` | Picked | fix(desktop): label failed diagnostics copies with a localized retry action | B69 · Show localized retry labels for failed diagnostics copies. |
+| `2e085eca` | Picked | fix(desktop): keep diagnostics copy targets steady through retry feedback | B70 · Reserve label width across localized copy states. |
+| `28f9984f` | Picked | fix(desktop): announce diagnostics copy results after focus moves | B71 · Check English and Thai feedback after focus leaves Copy. |
+| `19b90281` | Picked | fix(desktop): prevent held Enter from repeating inline clipboard writes | B73 · Cancel repeated Enter keydowns on inline copy controls. |
+| `be7218ba` | Picked | fix(desktop): guard crash log requests against held Enter and expose pending state | B74 · Prevent repeated Open logs requests and expose pending state. |
+| `7c9d1b77` | Picked | fix(desktop): prevent repeated log reveals in settings and startup recovery | B76 · Share log reveal keyboard and pending behavior across recovery and settings. |
+| `c9ac6dca` | Picked | fix(desktop): translate the Gateway log action and settings search result in Thai | B76 · Include the Thai diagnostics copy and preserve existing locale tests. |
+| `841e35ad` | Picked | fix(desktop): keep search open when archived session metadata is not text | B76 · Guard archived session title, preview and branch metadata. |
+| `b5b89f7c` | Picked | fix(desktop): localize unnamed History rows and skip malformed search text | B77 · Guard History labels and retain the cached matcher. Include the Thai placeholder from 65c7335d and display matching and owner tests from 6534adcc. |
+| `a6087f94` | Picked | fix(desktop): prevent held Enter from retrying or reopening History previews | B78 · Guard the existing preview and retry buttons against held Enter. Adapt tests to the current focus behavior. |
+| `2d0a37fb` | Picked | fix(desktop): preserve Thai marks and emoji at the History preview cutoff | B79 · Preserve complete graphemes at the History preview limit. |
+| `3f0cbc3c` | Picked | fix(desktop): reject History previews stamped with another profile | B80 · Validate returned History profiles against the selected owner. |
+| `f19027d5` | Picked | fix(desktop): bound History previews when gateways return full transcripts | B81 · Limit History to the last requested page before conversion. |
+| `10a6ae0a` | Picked | fix(desktop): keep readable History turns when a preview row is missing | B82 · Keep readable History turns and retry incomplete previews. |
+| `f58bab94` | Picked | fix(desktop): keep grouped History replies readable without parsing tool payloads | B83 · Separate grouped replies while omitting tool payloads. |
+| `842e600b` | Picked | fix(desktop): preserve History reply boundaries across missing and system rows | B84 · Preserve separate turns across missing and system rows. |
+| `d225e924` | Picked | fix(desktop): keep final answers visible after long History tool progress | B85 · Reserve preview space for the final answer after tool progress. |
+| `d6aa1ca7` | Picked | fix(desktop): keep attachment-only messages visible in History previews | B86 · Keep attachment-only turns visible with localized labels. |
+| `d674b4b0` | Picked | fix(desktop): use upload captions for untitled History chats | B89 · Use upload captions for untitled History chats. |
+| `ad6e1dd1` | Picked | fix(desktop): keep session identifiers out of generated History titles | B90 · Strip leading composer references from generated History titles. |
+| `d158a555` | Picked | fix(desktop): label leading chat references in History preview turns | B91 · Label complete leading chat references in user turns. |
+| `ef225784` | Picked | test(desktop): await Catch up keyboard focus restoration before teardown | B91 · Wait for Escape to restore Search after the catalog closes. |
+| `b586c454` | Picked | fix(desktop): label chat references after other History preview directives | B92 · Label chat references after other leading composer directives. |
+| `05fadc9e` | Picked | fix(desktop): label mixed file and folder references in History previews | B93 · Label mixed file and folder references alongside chat references. |
+| `f290cfb2` | Picked | fix(desktop): label History references before clipping preview text | B94 · Label complete History references before clipping the visible preview. |
+| `8baafaf8` | Picked | fix(desktop): label indented references in History preview blocks | B95 · Handle shallow indentation while retaining examples. |
+| `eb8609b8` | Picked | fix(desktop): label saved image hints in History and retain captions | B96 · Keep captions when labeling saved image hints. |
+| `d6829b2c` | Picked | fix(desktop): handle bracketed image paths and URLs in History | B97 · Recognize brackets inside saved image paths and URLs. |
+| `94c67cab` | Picked | fix(desktop): keep History attachment labels alongside captions | B98 · Preserve one label per lifted upload alongside the caption. |
+| `c8f8d961` | Picked | fix(desktop): reserve space for upload labels in long History previews | B99 · Reserve space for localized attachment labels before clipping the caption. |
+| `8ba7b163` | Picked | fix(desktop): exclude saved image separators from History caption limits | B100 · Exclude trailing separators from the saved image caption budget. |
+| `8fde384d` | Picked | fix(desktop): hide saved image paths when History clips the next marker | B101 · Hide saved image paths before clipped markers in History. |
+| `3c9cd939` | Picked | fix(desktop): recognize screenshot detail markers in History titles and previews | B102 · Handle screenshot detail markers in History. |
+| `fa09af67` | Picked | fix(desktop): keep History captions readable when images precede text | B103 · Strip leading screenshot markers with saved attachments. |
+| `1e0e1800` | Picked | fix(desktop): restore detailed screenshots as attachments in saved chats | B104 · Handle detail markers and both line endings. |
+| `aa31a48a` | Picked | fix(desktop): show the filename when a saved image read returns no data | B104 · Replace the loading indicator on empty reads. |
+| `b0c8d1e1` | Picked | fix(desktop): keep the status drawer handle clear of consent buttons | B105 · Reserve grip clearance. Use the driver sandbox import and include both Thai Close labels. |
+| `a612221f` | Picked | fix(desktop): retire broken actions on expired chat image previews | B106 · Replace expired image actions with the filename. |
+| `ef9e1161` | Picked | fix(desktop): fade only chat prompts that overflow their bubble | B106 · Test overflow and outer resize in the existing thread harness. |
+| `a01f5036` | Picked | fix(desktop): remove redundant blank lines above chat attachments | B106 · Keep caption paragraphs and remove trailing attachment separators. |
+| `95bdac06` | Picked | fix(desktop): consume timeline arrow focus before returning to the composer | B108 · Consume arrow navigation before focus returns to the composer. |
+| `948e682b` | Picked | fix(desktop): preserve Thai marks and emoji in timeline previews | B108 · Preserve grapheme boundaries in timeline previews. |
+| `e9bc9f45` | Picked | fix(desktop): refresh the active timeline prompt when bottom following changes | B108 · Observe follow state changes after scrolling stops. |
+| `c81683c1` | Picked | fix(desktop): reconcile live timeline prompts when saved row IDs arrive | B109 · Reconcile live prompts when saved row IDs arrive or change. |
+| `559f5bd7` | Picked | fix(desktop): localize the chat timeline landmark and Thai history action | B109 · Keep integrated language packs and add the timeline landmark. |
+| `0789a25e` | Picked | fix(desktop): translate Thai chat jump counts and approval labels | B109 · Keep the existing Thai message count and add jump and approval copy. |
+| `15b0ef84` | Picked | fix(desktop): return focus after dismissing checkpoint restore | B111 · Return focus after checkpoint dismissal. |
+| `910aa1f1` | Picked | fix(desktop): translate Thai reply actions and read-aloud feedback | B111 · Merge Thai reply and audio strings into the integrated pack. |
+| `670b2b45` | Picked | fix(desktop): localize Thai edits and checkpoint warnings | B111 · Add Thai editing and checkpoint messages. |
+| `2fe69102` | Picked | fix(desktop): keep focused checkpoint actions visible when the transcript follows the tail | B111 · Release bottom follow on keyboard focus above the transcript tail. |
+| `a2780fe9` | Picked | fix(desktop): localize Thai message input and prompt suggestion guidance | B112 · Localize the message field and prompt suggestion guidance. |
+| `0a0d54cc` | Picked | fix(desktop): translate Thai dictation states and composer voice controls | B112 · Add Thai voice and dictation labels. |
+| `c417a78b` | Picked | fix(desktop): localize Thai composer model picker and pinned model guidance | B113 · Translate the model picker and pinned model guidance in Thai. |
+| `b1689d79` | Picked | fix(desktop): translate Thai composer status drawer actions | B113 · Translate the composer status drawer toggle in Thai. |
+| `a60f3053` | Picked | fix(desktop): reveal keyboard-focused reply actions beneath sticky prompts | B115 · Reveal reply actions during keyboard navigation. |
+| `663418b6` | Picked | fix(desktop): keep keyboard focus and readable counts on the transcript jump button | B116 · Port jump button focus and contrast independently of pending action selectors. |
+| `4c07afb0` | Picked | fix(desktop): keep keyboard-focused Edit clear of the transcript jump button | B116 · Reveal focused Edit above Jump. |
+| `e2520762` | Picked | fix(desktop): translate Thai reasoning menu and route feedback | B117 · Translate reasoning controls with the nine model option values from pending 59230d5f. |
+| `fda5f529` | Picked | fix(desktop): announce localized reasoning levels and composer loading states | B117 · Announce full reasoning levels and loading states. |
+| `d90beea2` | Picked | fix(desktop): restore keyboard focus after choosing a quick reaction | B119 · Return keyboard focus after quick reactions. |
+| `959e5590` | Picked | fix(desktop): localize emoji picker controls and improve result text contrast | B119 · Use localized emoji controls and clearer result text. |
+| `f12f24d6` | Picked | fix(desktop): keep focused reaction controls visible below sticky prompts | B119 · Reveal focused reactions below sticky prompts. |
+| `1c4aaf3c` | Picked | fix(desktop): increase keyboard focus contrast in chat emoji search | B120 · Increase emoji search focus contrast. |
+| `3ade5256` | Picked | fix(desktop): outline the active emoji result during keyboard navigation | B120 · Outline the active emoji. |
+| `0a62a818` | Picked | fix(desktop): expose emoji search loading and no matches as a persistent status | B121 · Keep emoji loading and empty messages in a persistent status. |
+| `381cfd33` | Picked | fix(desktop): show keyboard focus above the quick reaction picker arrow | B123 · Keep quick reaction focus visible above the arrow and include the pointer focus fixture. |
+| `71ae0faa` | Picked | fix(desktop): restore focus to sent messages after keyboard reactions | B125 · Return keyboard reaction focus to the sent message. |
+| `75778f56` | Picked | fix(desktop): keep sent reaction removal reachable from the keyboard | B125 · Keep sent reaction removal focused across pointer movement. |
+| `a8388101` | Picked | fix(desktop): clear saved reactions on the first repeat selection | B127 · Remove a saved reaction on the first repeated selection. |
+| `8d2e1185` | Picked | fix(desktop): name quick and expanded reaction dialogs in the active language | B127 · Name both reaction dialogs in the active language. |
+| `ee95ba89` | Picked | fix(desktop): keep saved chat reactions read-only when disabled | B128 · Keep saved reactions read-only while disabled and preserve the agent brand. |
+| `c1d8971e` | Picked | fix(desktop): forget open chat pickers when reactions turn off | B128 · Close stale reaction pickers when reactions turn off. |
+| `4ecf8dc9` | Picked | fix(desktop): reveal keyboard-focused reply links below pinned prompts | B129 · Reveal links obscured by sticky prompts. |
+| `bd05b784` | Picked | fix(desktop): keep keyboard focus on reply links during pointer movement | B129 · Keep keyboard focus on assistant links while retaining pointer behavior. |
+| `428fa15b` | Picked | fix(desktop): show an inset keyboard outline on chat reply links | B129 · Draw the outline inside a focused reply link. |
+| `f66c2e34` | Picked | fix(desktop): reveal the start of oversized reply links on keyboard focus | B130 · Keep the first line of oversized links visible. |
+| `10e1d275` | Picked | fix(desktop): keep focused reply links clear of Jump and newly pinned prompts | B132 · Keep focused links visible around Jump and sticky prompts. |
+| `dc7fa509` | Picked | fix(desktop): reveal keyboard-focused reply actions behind Jump | B133 · Reveal focused reply buttons covered by Jump. |
 
 ## codex-flakes
 
@@ -845,14 +1396,14 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `12d4bf27` | Pending | test(gateway): confine project fixture git probe | Earlier lane first |
 | `250fc2ee` | Pending | test(gateway): preserve cwd baseline in catalog test | Earlier lane first |
 | `6dabbfdf` | Pending | test(desktop): reset side toggle orientation | Earlier lane first |
-| `5070bf0d` | Pending | test(desktop): reset project dialog fixture | Earlier lane first |
+| `5070bf0d` | Skipped | test(desktop): reset project dialog fixture | B122 · Identical fixture reset included in bfe815bd. |
 | `f2b7b614` | Pending | test(desktop): capture initial input modality | Earlier lane first |
 | `95eeae23` | Pending | test(desktop): drain queued paste in its test | Earlier lane first |
 | `b2244d23` | Pending | test(desktop): isolate unread watermark fixtures | Earlier lane first |
 | `dcf1e413` | Pending | test(desktop): isolate onboarding launch lifecycle | Earlier lane first |
-| `420dc3fd` | Pending | test(desktop): restore window after update cases | Earlier lane first |
-| `bbe3ee40` | Pending | test(desktop): restore connection after update polling | Earlier lane first |
-| `4d8edf9a` | Pending | test(desktop): reset update notification state | Earlier lane first |
+| `420dc3fd` | Picked | test(desktop): restore window after update cases | B52 · Restore test state for shuffled runs. |
+| `bbe3ee40` | Picked | test(desktop): restore connection after update polling | B52 · Restore test state for shuffled runs. |
+| `4d8edf9a` | Picked | test(desktop): reset update notification state | B52 · Restore test state for shuffled runs. |
 | `64ad8d6e` | Pending | test(desktop): settle challenge fixture requests | Earlier lane first |
 | `c61f60bf` | Pending | test(desktop): await reconnect import before clock | Earlier lane first |
 | `dc5eefc2` | Pending | test(desktop): isolate stream refresh assertion | Earlier lane first |
@@ -863,7 +1414,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `697b4532` | Pending | test(desktop): reset context invalidation state | Earlier lane first |
 | `13084e11` | Pending | test(desktop): reset connection registry mock | Earlier lane first |
 | `1d718a42` | Pending | test(source): isolate fixture from parent git root | Earlier lane first |
-| `d7913283` | Pending | test(desktop): restore prompt bridge descriptor | Earlier lane first |
+| `d7913283` | Picked | test(desktop): restore prompt bridge descriptor | B52 · Restore test state for shuffled runs. |
 | `80470a46` | Pending | test(desktop): reset bot activity watermarks | Earlier lane first |
 | `0428818b` | Pending | test(desktop): isolate profile routing mock | Earlier lane first |
 | `7439fbfc` | Pending | test(desktop): drain onboarding listener queue | Earlier lane first |
@@ -899,7 +1450,7 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `a7ca7b96` | Pending | test(desktop): reset sign-in gateway mock per case | Earlier lane first |
 | `37940f74` | Pending | test(desktop): bound Git fixture repository discovery | Earlier lane first |
 | `7318589b` | Pending | test(desktop): simulate completion deadline clock | Earlier lane first |
-| `cfd51b0d` | Pending | test(desktop): shorten gateway socket fixture path | Earlier lane first |
+| `cfd51b0d` | Skipped | test(desktop): shorten gateway socket fixture path | B27 · Already present in `813e752d` with the same short runtime prefix. Deep temporary paths can still exceed the local socket limit. |
 | `d3800cd3` | Pending | test(desktop): clear composer fixture runtime state | Earlier lane first |
 | `177bef4d` | Pending | test(desktop): shorten download control socket path | Earlier lane first |
 | `b818c517` | Pending | test(desktop): shorten SSH control socket fixture | Earlier lane first |
@@ -969,6 +1520,103 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `661427a0` | Pending | fix(desktop): keep Inbox replies scoped to the exact live question | Earlier lane first |
 | `d215110a` | Pending | fix(desktop): keep Inbox reply errors on the original question | Earlier lane first |
 | `868e988b` | Pending | fix(desktop): keep replacement Inbox questions after late answers | Earlier lane first |
+| `9e47c6ff` | Picked | test(desktop): initialize the unscoped plugin socket case explicitly | B52 · Merged into the current source and tests. |
+| `048831d5` | Picked | test(desktop): restore the avatar renderer after legacy SDK coverage | B52 · Merged into the current source and tests. |
+| `d9c57135` | Picked | test(desktop): provide the profile response for collection creation from Trash | B52 · Merged into the current source and tests. |
+| `997cb418` | Picked | test(desktop): reset board reads before counting mission progress requests | B52 · Merged into the current source and tests. |
+| `7df0ccea` | Picked | test(desktop): complete the notification bridge in the journal retirement case | B52 · Merged into the current source and tests. |
+| `410ba9c7` | Picked | test(desktop): isolate the active tool panel layout between shortcut cases | B52 · Merged into the current source and tests. |
+| `bb5c33ea` | Picked | test(desktop): isolate backend recovery probes from remote status refreshes | B52 · Merged into the current source and tests. |
+| `ab24477f` | Picked | test(desktop): cover reserved profile guidance in English and Thai | B52 · Merged into the current source and tests. |
+| `f7fbf476` | Picked | test(desktop): exercise recent card removal in Japanese and Chinese | B52 · Merged into the current source and tests. |
+| `c9af309c` | Picked | test(desktop): release discontinued status after retirement cases | B52 · Merged into the current source and tests. |
+| `2f391e4d` | Picked | test(desktop): set review scope before opening the synthetic file tree | B52 · Merged into the current source and tests. |
+| `5ed83efa` | Skipped | docs(test): record shuffled suite evidence and driver merge prerequisites | B52 · Evidence only. |
+| `7978f954` | Picked | test(desktop): budget canonical Linux socket paths in deep checkouts | B53 · Merged into the current source and tests. |
+| `9ec38bf5` | Picked | test(desktop): answer profile reads during gateway reconnect | B53 · Merged into the current source and tests. |
+| `e5424a4c` | Picked | test(desktop): clear the saved startup route after gateway boot cases | B53 · Merged into the current source and tests. |
+| `31f598eb` | Picked | perf(desktop): reuse session list measurements while scrolling | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `e227ba03` | Picked | perf(desktop): preserve timeline measurements while scrolling | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5d618c78` | Picked | perf(desktop): reuse review file measurements while scrolling | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `ae44dc5c` | Picked | test(desktop): unmount agent terminal fixtures before clearing mocks | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `1c525297` | Picked | perf(desktop): reuse the expanded connector tool index while scrolling | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `8c1af82d` | Picked | perf(desktop): score session groups once before sorting sidebar roots | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `8029b847` | Picked | fix(desktop): avoid stack overflow when listing deeply forked sessions | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `fd449614` | Picked | perf(desktop): skip stale session aliases when all rows remain visible | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b7662384` | Picked | perf(desktop): bypass branch indexing for flat sidebar sessions | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `ec0348dd` | Picked | perf(desktop): reuse visible session keys when walking sidebar forks | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `d36d57b8` | Picked | perf(desktop): reuse compression winners for stale sidebar fork targets | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `af205805` | Picked | perf(desktop): compare resolved sidebar fork parents without rekeying lineages | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `54a2706b` | Picked | perf(desktop): reuse the sidebar lineage index for unaliased forks | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f1a35903` | Picked | perf(desktop): reconcile manual sidebar order in one pass over each input | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `bc8f2ef3` | Picked | perf(desktop): defer sidebar owner keys until server pins qualify | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5f6eb83e` | Picked | perf(desktop): resolve sidebar gateway labels once per owner group | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `df4b0b7f` | Picked | perf(desktop): index saved gateway section ranks before sorting | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5d3bbc18` | Picked | perf(desktop): batch Home session replacements before sorting | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `243469c3` | Picked | perf(desktop): index the saved session order across project previews | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f7747205` | Picked | perf(desktop): batch session replacements in single-lane repositories | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b0732a50` | Picked | perf(desktop): batch sidebar session updates across worktrees | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `47c77f43` | Picked | perf(desktop): reuse worktree path segments during sidebar refresh | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `7e4e5b15` | Picked | perf(desktop): reuse explicit folder paths across project previews | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f3d8b58a` | Picked | perf(desktop): defer sidebar lineage scans until direct ownership misses | B56 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `c26eb246` | Picked | perf(desktop): build sidebar owner maps without flattening session trees | B57 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `ae268749` | Picked | perf(desktop): index conversation IDs directly on sidebar project entry | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f17b4481` | Picked | perf(desktop): stop sidebar conversation checks at the first matching ID | B59 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `cae94258` | Picked | perf(desktop): defer project preview lookups until live rows need placement | B60 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `b2a9de3b` | Picked | perf(desktop): skip saved order scans for single-row project previews | B61 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `e8825e91` | Picked | perf(desktop): avoid redundant conversation history scans in project previews | B62 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `0ae26e7a` | Picked | perf(desktop): skip unchanged project trees after session ownership filtering | B63 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `ba6bc209` | Picked | perf(desktop): defer sidebar session copies until cross-lane eviction | B64 · Defer session copies until eviction and preserve the original snapshot. |
+| `4120c03e` | Picked | perf(desktop): scan worktree activity once per lane on tier ties | B66 · Cache activity for tied lanes within one sort. |
+| `6dbff9dc` | Picked | perf(desktop): skip sidebar discovery indexes when no worktrees can be added | B67 · Keep sorting and path deduplication when discovery cannot add lanes. |
+| `8eb0b051` | Picked | perf(desktop): fold home checkout sessions without flattening branch histories | B68 · Fold home sessions in encounter order. |
+| `6b98c1d8` | Picked | perf(desktop): reuse locale collation when worktree activity ties | B70 · Reuse one collator per sort on activity ties. |
+| `ba69a029` | Picked | perf(desktop): reuse session path segments during worktree placement | B71 · Keep persisted root matching while reusing parsed paths. |
+| `d27816ce` | Picked | perf(desktop): resolve the sidebar folder fallback once per refresh | B72 · Preserve branch priority while finding the folder fallback once. |
+| `da420082` | Picked | perf(desktop): index sidebar branch labels on the first ID miss | B75 · Index main branch labels on demand while preserving session recency. |
+| `1505826c` | Picked | test(desktop): initialize cached SDK URLs under the Node test adapter | B75 · Initialize SDK URLs under the test adapter. |
+| `c4f50feb` | Picked | test(desktop): clear inherited session action calls before branch and deletion cases | B75 · Include the full session test setup to isolate shuffled cases. |
+| `1b99b6dd` | Picked | perf(desktop): index sidebar fallback paths as worktrees arrive | B77 · Index fallback paths incrementally and keep first matches. |
+| `3c791332` | Picked | perf(desktop): retire stale sidebar aliases after a confirmed miss | B78 · Retire stale aliases only after a full miss and restore them on arrival. |
+| `8e4402e6` | Picked | perf(desktop): skip empty worktrees during sidebar eviction checks | B79 · Skip empty sidebar worktrees while accounting for pending arrivals. |
+| `1b5191ac` | Picked | perf(desktop): reuse sidebar worktree matches for consecutive chats in one directory | B81 · Reuse linked worktree matches for consecutive chats while preserving branch placement. |
+| `662380ba` | Picked | fix(desktop): keep new sibling worktrees out of the Kanban lane | B82 · Keep sibling worktrees separate from task lanes. |
+| `b1701a22` | Picked | perf(desktop): limit sidebar eviction scans to populated worktrees | B84 · Track occupied worktrees for live chat eviction. |
+| `96d6be5f` | Picked | perf(desktop): index exact sidebar branch IDs during live refresh | B85 · Index sidebar branch IDs lazily while preserving first matches. |
+| `10693825` | Picked | perf(desktop): index live chat eviction candidates across populated sidebar lanes | B86 · Index live chat eviction candidates across populated lanes. |
+| `ddbdb94f` | Picked | perf(desktop): reuse interleaved worktree matches within a sidebar refresh | B89 · Reuse interleaved directory matches within one sidebar refresh. |
+| `7b52765f` | Picked | perf(desktop): narrow sidebar worktree comparisons by folder name | B90 · Limit sidebar candidates by folder name before comparing full paths. |
+| `f54d34cd` | Picked | perf(desktop): index same-named sidebar worktrees by full path | B92 · Index worktrees by depth and full comparison path. |
+| `7b1a338d` | Picked | perf(desktop): bound repeated sidebar scans when chats move between lanes | B93 · Bound repeated scans for outgoing chats while preserving alias order. |
+| `eb80202d` | Picked | perf(desktop): index project folder prefixes across sidebar previews | B95 · Index folder segments once per preview snapshot. |
+| `64c10e53` | Picked | fix(desktop): honor compressed chat ownership in project filters and colors | B96 · Resolve compressed chat ownership consistently in filters and colors. |
+| `59020430` | Picked | perf(desktop): share the sidebar folder index across filters and hidden counts | B97 · Retain the integrated session recency import. |
+| `09a2b791` | Picked | perf(desktop): share project color lookups across sidebar chats and older tabs | B99 · Reuse the project color index until projects change. |
+| `60434168` | Picked | perf(desktop): deduplicate sidebar PR lookups before sorting the query | B101 · Deduplicate sidebar lookups before sorting. |
+| `fd2bc120` | Picked | perf(desktop): index fleet roster entries once per profile list build | B102 · Index fleet sources and agents once per roster build. |
+| `3f5388ff` | Picked | perf(desktop): share saved profile ranks across fleet groups | B103 · Reuse profile ranks across fleet groups. |
+| `322dc48d` | Picked | perf(desktop): index gateway labels once per sidebar grouping pass | B105 · Reuse the first matching gateway label across sidebar groups. |
+| `23b1aa02` | Picked | perf(desktop): reuse live row keys when applying saved sidebar order | B106 · Read live keys once and preserve duplicate row ordering. |
+| `71c5437e` | Picked | fix(desktop): preserve hidden gateway slots when drag order contains duplicates | B107 · Keep hidden gateway positions when drag IDs repeat. |
+| `791c5a2a` | Picked | fix(desktop): deduplicate detached worktrees across trailing separators | B109 · Use normalized paths for detached discovery. |
+| `abda7d19` | Picked | fix(desktop): keep detached chats at their checkout when branch names collide | B110 · Preserve detached checkout identity when directory and branch names collide. |
+| `e2dfba34` | Picked | fix(sidebar): keep task checkouts in Kanban across repeated trailing separators | B112 · Recognize task roots with repeated trailing separators. |
+| `d356b39b` | Picked | fix(desktop): distinguish Git worktree branches that differ only by case | B113 · Keep Git branches distinct by case while preserving session recency. |
+| `66af22b0` | Picked | fix(desktop): keep Kanban task checkouts out of sidebar branch matching | B115 · Exclude task checkouts from branch matching. |
+| `bebd4132` | Picked | fix(desktop): retain chats when moved worktree paths converge | B116 · Retain chats across converging paths. |
+| `63905e72` | Picked | fix(desktop): fold former linked chats into Home when a branch returns | B118 · Fold returned branch chats into Home. |
+| `a0a745b4` | Picked | perf(desktop): avoid repeated separator scans in sidebar worktree paths | B120 · Scan only the path suffix for trailing separators. |
+| `a299f12b` | Picked | fix(sidebar): keep task chats in Kanban across repeated worktree separators | B121 · Recognize repeated separators before task folders. |
+| `42c5d308` | Picked | perf(sidebar): share imported chat root comparisons across project repositories | B123 · Share normalized imported roots within one project refresh. |
+| `5a60d0cd` | Picked | perf(sidebar): reuse working directory comparisons across repositories | B126 · Share path segments within a refresh and preserve repository placement. |
+| `5315faca` | Picked | test(desktop): reset transcript reads before shuffled warm-cache cases | B126 · Reset transcript mocks for warm-cache tests. |
+| `47200802` | Picked | test(desktop): separate local and remote warm resume fixture identities | B126 · Separate remote and local warm sessions. |
+| `ffb97974` | Picked | test(desktop): isolate branch navigation from earlier transcript fixtures | B126 · Isolate branch transcript reads. |
+| `f56f3fd3` | Picked | perf(sidebar): stop indexing older chats when the project preview is covered | B128 · Stop indexing when live conversation IDs cover the preview. |
+| `d86f1e0d` | Picked | perf(sidebar): stop scanning saved order once all local keys are ranked | B130 · Stop ranking after every distinct local key is covered. |
+| `ddc04417` | Picked | test(desktop): settle cold reconnect before reusing a missing connection | B130 · Await cold reconnect before checking missing connection cleanup. |
+| `d436fbd0` | Picked | perf(sidebar): stop restoring saved order once every loaded ID is found | B132 · Stop reading saved order after the last loaded session in reconcileFreshFirst. |
+| `85761faa` | Picked | perf(sidebar): sort only date groups with out-of-order chats | B133 · Keep the existing inversion check. Add duplicate-rank and mixed date group tests. |
 
 ## codex-perf
 
@@ -1040,3 +1688,297 @@ B6 verification found one unhandled Radix focus timer after the profile rail tes
 | `cc0bd37a` | Pending | test(perf): run paired saved-chat clicks from the lane checkout | Earlier lane first |
 | `00e2efb3` | Pending | test(perf): verify the latest saved reply after both backfills | Earlier lane first |
 | `2eaeba5e` | Pending | perf(desktop): account for fenced code on the first chat frame | Earlier lane first |
+| `cf6a6fa4` | Picked | perf(desktop): defer closed bot review bodies in the v037 integration candidate | B51 · Defer closed reviews while preserving toolset checks and approval guards. |
+| `eaf851fa` | Picked | perf(desktop): defer offscreen layout in the v037 proposals candidate | B51 · Use native toggle and defer offscreen layout. The old normalizeDraft helper is absent from integration. |
+| `5217f867` | Picked | perf(desktop): unmount closed reviews in the v037 inbox candidate | B52 · Merged into the current source and tests. |
+| `45f81823` | Picked | perf(desktop): skip unchanged proposal renders on Team room updates | B53 · Merged into the current source and tests. |
+| `d5908987` | Picked | perf(desktop): reuse identical proposal lists on refresh | B54 · Merged into the current source and tests. |
+| `0f1ad12c` | Picked | perf(desktop): reuse unchanged rows during partial proposal refreshes | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `59ac381e` | Picked | perf(desktop): reuse unchanged bot proposals when rows move | B56 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `a6f1cdde` | Picked | perf(desktop): render each proposal name as one text node | B57 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `192ac95a` | Picked | perf(desktop): reuse proposal content while decision buttons change | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `5d7d3111` | Picked | test(desktop): verify open proposal recovery after a missing draft | B58 · Adapted to Vitest. Clear the unreadable row and recover fresh instructions on refresh. |
+| `e5d0db9c` | Picked | perf(desktop): skip model picker renders during bot goal edits | B59 · Preserved the picker ref, wrapping and disabled state. Added a Vitest check for unused model reads. |
+| `2c1ac095` | Picked | perf(desktop): skip draft copies for unchanged bot proposals | B60 · Draft copies already absent. Adopted direct lookup construction and indexed comparisons with both toolset guards. |
+| `70950dc9` | Skipped | perf(desktop): skip stale model list on Create with AI reopen | B61 · The existing close layout effect clears the catalog and failure flag on external and local dismissal. Selection is revalidated on reload. |
+| `87cdbaa6` | Picked | perf(desktop): reuse builder options when switching models | B62 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `50def02b` | Picked | perf(desktop): skip proposal lookup writes for shifted rows | B63 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `1156853d` | Skipped | fix(desktop): clear stale proposal actions when the list route disappears | B64 · Existing load failure handling already clears stale actions. Added a regression for a lost decision followed by a missing route. |
+| `70c682f5` | Picked | fix(desktop): keep settled proposals closed after refresh failure | B65 · Remove the premature refresh claim in both languages. Keep the existing stale action clearing on failed refresh. |
+| `f4d5053c` | Skipped | fix(desktop): validate proposal acknowledgements before announcing success | B65 · The REST adapter already checks proposal identity, action and boolean change. Retain stricter state checks and test failed refresh. |
+| `05503918` | Picked | fix(desktop): check the approved bot name against the reviewed draft | B65 · Use the reviewed name for a null result and keep rejecting mismatches. |
+| `9cf5b6f6` | Picked | perf(desktop): reuse validated proposal choices within each inbox refresh | B66 · Apply the integrated patch and test field limits and cache lifetime. |
+| `1ac83ef9` | Picked | perf(desktop): reuse unchanged proposals with unavailable tools | B67 · Apply the missing tools patch and check validation calls across refreshes. |
+| `155f1bed` | Picked | fix(desktop): ignore stale inbox refreshes during proposal decisions | B68 · Invalidate older refreshes and test the pending decision through reconciliation. |
+| `a5323c08` | Picked | fix(desktop): prevent repeat decisions on stale proposal lists | B69 · Test both decision actions against a stale follow-up list. |
+| `51317bcd` | Picked | fix(desktop): require a fresh proposal click after profile or connection changes | B70 · Test both decision actions across profile and connection changes. |
+| `70ddce4a` | Picked | fix(desktop): ignore proposal replies after a profile or connection switch | B71 · Test late success and failure with identical proposal IDs in different scopes. |
+| `985489a1` | Picked | fix(desktop): discard proposal lists returned after a profile switch | B72 · Cover delayed lists and missing routes across scope changes and retry. |
+| `749abe80` | Picked | fix(desktop): hide prior profile reviews during proposal refresh | B73 · Hide and disable prior reviews during refresh across profiles or connections. |
+| `853305bc` | Picked | perf(desktop): lock proposal actions without rerendering every row | B74 · Lock proposal actions together and test effective disabled state. |
+| `f46d6927` | Picked | perf(desktop): coalesce double clicks on proposal refresh | B75 · Collapse duplicate pending Refresh clicks within the same scope. |
+| `c186c6d3` | Picked | perf(desktop): reuse proposal list while a decision is pending | B77 · Memoize the proposal list inside the disabled fieldset. |
+| `91a337ba` | Picked | fix(desktop): retain confirmed proposal IDs through conflicting refreshes | B77 · Added regressions for both approval and rejection followed by a stale list. |
+| `4136f3e2` | Picked | fix(desktop): keep confirmed proposals closed after a settled list | B78 · Retain receipts across settled rows and test stale approval and rejection replays. |
+| `1b1f7d6f` | Picked | perf(desktop): reuse hidden proposal rows during profile refresh | B79 · Reuse proposal elements while a profile refresh hides the list. |
+| `65cfc457` | Picked | perf(desktop): reuse proposal rows across null and omitted toolsets | B81 · Reuse unavailable proposal rows across omitted and null toolsets. |
+| `01d03c41` | Picked | perf(desktop): skip identity checks on superseded proposal replies | B82 · Skip superseded proposal replies before scanning identifiers. |
+| `b88429ac` | Picked | perf(desktop): reuse proposal rows across absent text encodings | B83 · Reuse absent proposal text while retaining real edits. |
+| `14126018` | Picked | perf(desktop): avoid per-proposal sets during inbox identity checks | B84 · Count both proposal aliases without per-row sets and test settled collisions. |
+| `f7a02e82` | Picked | fix(desktop): retain proposal receipts when returning to a profile | B85 · Keep proposal receipts per scope and test profile and connection returns. |
+| `7c7938d5` | Picked | fix(desktop): retain late proposal confirmations in the original profile | B86 · Retain late confirmations only in the original scope and test stale lists after return. |
+| `c54c4439` | Picked | perf(desktop): skip identity scans for replies from a previous profile | B88 · Skip identity reads on discarded proposal lists and check refresh after switching. |
+| `04a2dea0` | Picked | fix(desktop): keep Refresh available after the last proposal decision | B89 · Apply the smoke patch and test Refresh focus after the last decision. |
+| `013ed8ff` | Picked | fix(desktop): keep proposal focus near the confirmed decision | B90 · Apply next-focus.patch and test approving a middle row. |
+| `f90bb551` | Picked | fix(desktop): prevent Enter from approving a proposal across profiles | B91 · Apply scope-focus.patch with profile and connection regressions. |
+| `14c1ce27` | Picked | fix(desktop): keep Enter off other proposals after a lost decision reply | B92 · Apply lost-focus.patch and test a missing reply with another approval available. |
+| `ffa5b1ca` | Picked | fix(desktop): keep proposal focus nearby when the next draft disappears | B93 · Apply neighbor-focus.patch and test concurrent removal during refresh. |
+| `cf71397b` | Picked | fix(desktop): preserve proposal position when both neighbors disappear | B94 · Apply range-focus.patch and cover the loss of both adjacent proposals. |
+| `46a46f66` | Picked | fix(desktop): prevent held Enter from approving the next proposal | B95 · Block repeated Enter after focus advances, including concurrent removals. |
+| `13ae9a4d` | Picked | fix(desktop): prevent double-clicks from deciding the next proposal | B96 · Ignore repeated clicks on replacement buttons and test fresh clicks for both decisions. |
+| `f1e46b42` | Picked | perf(desktop): reduce retained heap for proposal reviews | B98 · Share disclosure state with proposal content and reset it when tools disappear. Keep the action buttons mounted. |
+| `d8f81f14` | Picked | perf(desktop): avoid disclosure state for unavailable proposal reviews | B99 · Mount review state only when tools are available. |
+| `05470197` | Picked | perf(desktop): retain less JSX after proposal reviews close | B100 · Move expanded review content into a separate component. |
+| `02d3cbb2` | Picked | fix(desktop): suppress repeated proposal refreshes while Enter is held | B101 · Guard proposal Refresh and test held and fresh Enter. |
+| `cfee4cac` | Picked | perf(desktop): skip duplicate proposal refresh after a fast reply | B102 · Skip duplicate successful refreshes and test immediate retries. |
+| `596fb914` | Picked | perf(desktop): keep proposal reviews open while Enter is held | B103 · Guard review summaries and test fresh and repeated keys. |
+| `2f8c0678` | Picked | perf(desktop): isolate proposal disclosure updates and reuse unchanged list items | B104 · Isolate review state and reuse unchanged proposal elements. Test tool loss and recovery. |
+| `106a6888` | Picked | perf(desktop): skip proposal review updates across profile switches | B105 · Check for transient instruction writes on a profile change with reused IDs. |
+| `da8d4448` | Picked | perf(desktop): skip closed proposal renders on profile changes | B106 · Subscribe only open reviews to profile changes. Test reopening after a switch. |
+| `9347ffc5` | Picked | perf(desktop): reuse the selected builder while editing prompts | B107 · Check for repeated lookups after switching builders. |
+| `f625f32a` | Picked | fix(desktop): prevent double-click retries in Create with AI | B108 · Port the smoke fixture patch and test both actions after a fast failure. |
+| `477f35a1` | Picked | fix(desktop): deduplicate builder option retries and restore focus after fast failures | B109 · Port the option retry guard and test fast failures, duplicate clicks and keyboard retry. |
+| `d474560c` | Picked | perf(desktop): share pending builder lookups until the request timeout | B110 · Share pending lookups until timeout and test expiry after a slow response. |
+| `1bf978fb` | Picked | perf(desktop): reuse validated builder choices on cached reopen | B111 · Reuse validated choices per request and check cache invalidation. |
+| `6e597c7f` | Picked | perf(desktop): reuse provider validation across grouped builder models | B112 · Reuse grouped provider validation and check individual model validation. |
+| `54b92c07` | Picked | perf(desktop): measure the builder caret once per resize delivery | B113 · Share resize delivery and verify one caret measurement on combined shrink. |
+| `8287f8a6` | Picked | fix(desktop): keep the builder caret visible when text wraps on resize | B114 · Track focused editor width and verify width-only and combined shrink. |
+| `5202dbd2` | Picked | fix(desktop): preserve builder scroll when the dialog grows taller | B115 · Preserve manual scroll on dialog growth. |
+| `1214da20` | Picked | fix(desktop): preserve manual prompt scroll when the builder widens | B116 · Keep manual prompt scroll on widening. |
+| `0e18fb48` | Picked | fix(desktop): keep the active selection visible when the builder editor widens | B118 · Keep the selection visible as the editor widens. |
+| `58580870` | Picked | perf(desktop): reuse validated builder keys when switching models | B119 · Reuse validated keys and preserve unavailable model vetoes. |
+| `c47eac01` | Picked | fix(desktop): restore wrapped model focus after reopening a draft preview | B120 · Observe the replacement model summary after reopening. |
+| `225cc322` | Picked | fix(desktop): keep pending builder options valid on Back from a reopened preview | B121 · Retain pending model options on Back. |
+| `c221eada` | Picked | fix(desktop): keep held Enter on Back from editing the builder goal | B123 · Prevent held Enter from entering the goal after Back. |
+| `f2bb57c6` | Picked | fix(desktop): keep held Enter out of the goal after an expired create retry | B124 · Protect goal input after a keyboard retry expires. |
+| `b157ffbb` | Picked | fix(desktop): preserve reading position when only the builder dialog widens | B125 · Preserve manual scrolling when only the dialog widens. |
+| `1a37b0ed` | Picked | fix(desktop): preserve the builder goal when Shift is released before Enter | B126 · Keep repeated activation out of the goal after Shift release. |
+| `4ad5e84f` | Picked | perf(desktop): skip redundant focus renders in AI draft reviews | B127 · Avoid focus state changes when the model explanation keeps the group tabbable. |
+| `9c6e8a36` | Picked | perf(desktop): avoid dialog renders when tabbing past wrapped AI models | B128 · Retain the plain model tab stop through reflow. |
+| `eb56fd9e` | Picked | perf(desktop): skip unchanged fields while editing AI bot drafts | B129 · Memoize unchanged draft controls and retain validation and disabled states. |
+| `782e43c9` | Picked | perf(desktop): isolate Create with AI prompt edits | B130 · Subscribe prompt editors independently and reset on close or scope change. |
+| `a4a158e1` | Picked | perf(desktop): defer Create with AI until first open | B131 · Defer the form until first open and test closed roster updates. |
+| `383e2277` | Picked | perf(desktop): skip roster-driven AI builder renders after dismissal | B132 · Skip dismissed builder renders and test reopening. |
+| `b03e90d8` | Picked | perf(desktop): skip roster-only renders in the open AI builder | B133 · Skip visible builder renders on roster changes. Preserve the callback at submission. |
+
+## codex-desktop-features
+
+| Source | Decision | Subject | Reason or destination |
+| --- | --- | --- | --- |
+| `ef0c4324` | Picked | feat(desktop): find Files pages by exact collection and item pair | B18 `9fd56ce5` · Find loaded pages by the exact collection and page pair while retaining type filters. |
+| `c61f6d90` | Picked | feat(desktop): search Files with a copied bot page reference | B18 `a4bd6cfd` · Accept a complete copied reference and explain the search in English and Thai. Keep driver styling. |
+| `f233c8cf` | Picked | fix(desktop): verify the selected Files item before opening a preview | B18 `7eef5c78` · Verify the selected collection, item, kind and active state before opening a preview. |
+| `b905a73b` | Picked | fix(desktop): keep incomplete or older Files pages out of the editor | B18 `5a6180b8` · Require page text, title and a current revision. Preserve the driver editor label in tests. |
+| `b39a1041` | Picked | fix(desktop): retire Files preview errors when the search changes | B18 `3ee83859` · Clear obsolete preview errors when search or filter changes. Keep catalog and write errors. |
+| `f48a1a2c` | Picked | fix(desktop): check Files upload receipts before counting additions | B18 `e32770e3` · Confirm filename, type, collection, revision and active state before reporting an upload. |
+| `ec20d2a6` | Picked | fix(desktop): stop a Files batch on a repeated upload receipt | B18 `b2f02993` · Stop at a repeated receipt while accepting distinct uploads with matching filenames. |
+| `3a46b013` | Picked | fix(desktop): keep Files drafts open on mismatched page saves | B18 `eb693882` · Preserve the draft when a page save returns inconsistent details. |
+| `4dde2b59` | Picked | fix(desktop): flag newer Files pages on a creation retry | B18 `2727af9a` · Warn about a newer revision on a creation retry and retain edits. Use the driver field label. |
+| `bc98c33c` | Picked | fix(desktop): keep skipped prerequisites in the active Workflow graph | B19 `51d863cd` · Reserve space for active work and its skipped prerequisites before loading completed history. |
+| `cc4683cc` | Picked | fix(desktop): identify skipped parents and explain confirmed Workflow holds | B19 `3af33c6b` · Label skipped prerequisites and expose the hold only when the board confirms it. |
+| `f20c1edb` | Picked | fix(desktop): reveal the focused Workflow dependency after arrow navigation | B19 `06f080b8` · Scroll to the focused dependency on arrow navigation without selecting it. |
+| `ca3b21e2` | Picked | fix(desktop): reject mismatched Workflow inspector details | B19 `274a5637` · Withhold details for another card or board and prompt a refresh. |
+| `9e31a1a6` | Picked | fix(desktop): recover direct Workflow parents when links are truncated | B19 `e6d56642` · Use confirmed direct parents from the inspector when the graph omits edges. |
+| `0125a582` | Picked | fix(desktop): recover downstream cards omitted from Workflow | B19 `761a9a60` · Recover direct dependents without counting indirect paths twice or inventing edges. |
+| `f780cb47` | Picked | fix(desktop): distinguish repeated Workflow titles before opening cards | B19 `c8167f92` · Distinguish repeated titles across the graph, ranking, edge list and inspector. |
+| `96400bf4` | Picked | fix(desktop): keep Workflow keyboard focus visible as the graph shrinks | B19 `29d84d7f` · Keep the focused node visible when opening or resizing the inspector. |
+| `580a129c` | Picked | fix(desktop): keep keyboard focus in Workflow across board refreshes | B19 `c2b34877` · Follow moved nodes and restore focus after removal without selecting a replacement. |
+| `fb7b1a11` | Picked | fix(desktop): keep board visit markers and focus stable during paging | B20 `6ef7edf2` · Keep focused paging actions visible and explain retries in English and Thai. Retain the driver head checks, grouped updates and reset handling. |
+| `61c5af21` | Skipped | fix(desktop): keep exact weekly activity totals in English and Thai | B20 `acbc03eb` · Dropped direct pick after three locale regressions. Replacement preserves exact totals with Japanese, Simplified and Traditional Chinese units as well as English and Thai. |
+| `78677808` | Picked | fix(desktop): keep weekly activity readable and Retry keyboard accessible | B20 `7f7e98c3` · Expose the weekly error to the Retry control and improve focus, wrapping and contrast. Preserve the per-bot report. |
+| `4636ac9c` | Picked | perf(desktop): prepare local chat search once per query | B21 `57b9bb90` · Prepare the query once and reuse source alias matches only for that search. The driver normalized the query per chat. |
+| `dda923eb` | Picked | perf(desktop): limit History owner lookups to search candidates | B21 `5f4a59d0` · Build owner keys only for ranked IDs and local matches. Keep full owner keys and the existing Untitled session fallback in the driver test. |
+| `2b107473` | Picked | fix(desktop): translate Thai History search and owner announcements | B35 `de44c86b` · Revisit B21. Start the Thai Desktop catalog for profiles with Thai enabled. Include History search, empty results and profile labels. |
+| `3352fc7d` | Picked | feat(desktop): announce filtered board counts across current work and history | B22 `b5304129` · Announce complete filtered counts including results beyond the first page. Use driver chips including status. Defer the shared Clear filters translation and pack test until the Thai Desktop pack exists. |
+| `bcb54c6b` | Picked | fix(desktop): keep board filters readable and keyboard focus visible | B22 `941fd6c5` · Wrap long filter choices, show keyboard focus and supply Thai filter labels. Include the long tenant fixture. |
+| `c5f0f4f1` | Picked | perf(desktop): capture bulk card titles in a single board pass | B22 `4d976760` · Capture the first matching title for each selected ID in a single pass. Results still follow submission order. |
+| `5ec2b805` | Picked | fix(desktop): keep bulk card actions reachable at high zoom | B22 `92376d50` · Wrap bulk controls below lanes and name the actions in Thai. Cover the controls at double zoom. |
+| `3a7aa997` | Pending | feat(desktop): distinguish same-title cards in board visit history | Awaiting source comparison |
+| `a7c7ff79` | Pending | fix(desktop): keep board visit labels and keyboard focus readable | Awaiting source comparison |
+| `0089e341` | Pending | fix(desktop): make bulk results readable by keyboard and screen reader | Awaiting source comparison |
+| `f44baff2` | Pending | perf(desktop): reuse board visit rows when toggling history | Awaiting source comparison |
+| `d6e53a0a` | Pending | feat(desktop): announce errors and repeated blocks in Track work | Awaiting source comparison |
+| `525f0f08` | Pending | fix(desktop): localize Thai work statuses and blocked card explanations | Awaiting source comparison |
+| `cecfaef6` | Pending | perf(desktop): reuse Track work title counts when selecting and paging | Awaiting source comparison |
+| `60078d1a` | Pending | feat(desktop): distinguish same-second review comments by event order | Awaiting source comparison |
+| `841a5021` | Pending | fix(desktop): use Thai names for card actions and bot history | Awaiting source comparison |
+| `4632b819` | Pending | fix(desktop): show keyboard focus on Open card in Track work | Awaiting source comparison |
+| `db9c6863` | Pending | test(desktop): wait for Work filter focus after closing Pocket links | Awaiting source comparison |
+| `acfe1498` | Pending | perf(desktop): reuse unchanged Track work rows on selection and paging | Awaiting source comparison |
+| `2ff5763c` | Pending | fix(desktop): distinguish repeated child actions in Team results | Awaiting source comparison |
+| `05e40443` | Pending | fix(desktop): keep keyboard focus in Team results after refresh | Awaiting source comparison |
+| `72b33471` | Pending | fix(desktop): show keyboard focus on Team results and retained details | Awaiting source comparison |
+| `c2a26db6` | Pending | fix(desktop): stop Team previews at the first nonblank line | Awaiting source comparison |
+| `971ae8e7` | Pending | perf(desktop): reuse visible Team results when showing more | Awaiting source comparison |
+| `7cda8855` | Pending | fix(desktop): scale Team result text with the app font | Awaiting source comparison |
+| `569b8845` | Pending | fix(desktop): clear stale Work title searches after navigating away | Awaiting source comparison |
+| `03e150e7` | Pending | fix(desktop): continue a Work title search after cycling by initial | Awaiting source comparison |
+| `14ef28ae` | Pending | perf(desktop): reuse normalized titles for Work keyboard searches | Awaiting source comparison |
+| `e4389cb9` | Pending | fix(desktop): distinguish prerequisites with matching short card IDs | Awaiting source comparison |
+| `388c096e` | Pending | fix(desktop): keep keyboard focus when Work prerequisites refresh | Awaiting source comparison |
+| `ec226dcf` | Pending | fix(desktop): improve contrast for Work prerequisite identifiers | Awaiting source comparison |
+| `26c3618f` | Pending | fix(desktop): translate Workflow path controls and cycle warning into Thai | Awaiting source comparison |
+| `3fbc68ce` | Pending | perf(desktop): trace Workflow dependencies without rescanning links per card | Awaiting source comparison |
+| `97b724fd` | Pending | fix(desktop): keep keyboard focus when Workflow loses the selected card | Awaiting source comparison |
+| `91418fc0` | Pending | fix(desktop): follow a prerequisite back to its Workflow card when ranking changes | Awaiting source comparison |
+| `7e53022b` | Pending | fix(desktop): keep focused Workflow cards readable outside the selected path | Awaiting source comparison |
+| `10fb3202` | Pending | fix(desktop): distinguish Workflow keyboard focus from card selection | Awaiting source comparison |
+| `9d5d5f8d` | Pending | perf(desktop): skip Workflow history indexing on finished boards | Awaiting source comparison |
+| `344c881d` | Pending | perf(desktop): avoid indexing unrelated Workflow links | Awaiting source comparison |
+| `ea3fb5b8` | Picked | fix(desktop): preserve the full scroll range beside a History preview | B23 `60d93b9d` · Preserve the measured scroll range next to a preview. Include the missing preview height rule and import the driver sandbox. |
+| `a4f8cbc9` | Picked | perf(desktop): size long History lists to the available pane | B23 `0ec02a36` · Limit rendering to the visible pane. Verify real row buttons and preserve driver focus fallback to the list. |
+| `04bd8ecb` | Picked | test(desktop): wait for profile menu focus to return before teardown | B122 · Assert Escape restores focus to the profile trigger. |
+| `eda228fd` | Picked | fix(desktop): show the first match when refining History search | B23 `318f1bc3` · Refining a search on the bounded list hid the first match. Reset only for a changed query. |
+| `7d926846` | Skipped | fix(desktop): return to the newest chat when switching History filters | B23 · The driver has no Latest filter or latestOnly state. Revisit when that control is integrated. |
+| `820273c7` | Picked | fix(desktop): reach the oldest chat in one jump with enlarged text | B23 `fd569b57` · A jump to the oldest chat stopped short with doubled text. Account for the text scale when estimating unmeasured rows. |
+| `bfe815bd` | Picked | test(desktop): isolate Project Dialog state and finish focus restoration | B122 · Reset dialog state and allow queued focus restoration before teardown. |
+| `65b4aa18` | Picked | fix(desktop): preserve manual History order while chats are hidden | B26 `822ffdea` · Keep manual positions when a status filter or the archive hides chats, or a read is pending, failed or truncated. Verify cleanup on a complete read. |
+| `66a82c0d` | Picked | fix(desktop): keep hidden chat positions when reordering Latest | B26 `141638f4` · Merge reordered rows into the saved positions. The driver lacks Latest, so test the same keyboard operation with the Unread filter. |
+| `9fe87567` | Picked | fix(desktop): translate History group labels and chat ages in Thai | B35 `eba7cacc` · Revisit B25. Translate date groups, status groups and chat ages using the same catalog. |
+| `35e33275` | Picked | fix(desktop): make History group headings readable against the chat surface | B25 `ee8d509a` · Use primary text for group headings. Measure the composited colors in the existing Electron History test with a date gap between chats. |
+| `dafddb25` | Picked | fix(desktop): keep History usable with deeply nested chat forks | B24 `970cca08` · Avoid a stack overflow during sorting and display of deeply nested forks. Verify both order modes with 5,000 chats. |
+| `ac0c81c3` | Picked | perf(desktop): reuse History row measurements while scrolling | B23 `274e8364` · Reuse measurement keys until the list changes. Add a real scroll event before the selection and reorder checks. |
+| `c7cef2cf` | Picked | perf(desktop): skip fork indexes for independent History chats | B24 `7fd73dac` · Bypass fork indexes for independent chats and only build alias maps for collapsed lineages. Check recency ties, duplicates and profile scope. |
+| `68fa1c95` | Picked | perf(desktop): reuse History row keys when chat heights change | B25 `9b166dad` · Share row keys across measurements and selection. Retain the driver scroll simulation and check card mode and replacement lists. |
+| `f25544ba` | Picked | perf(desktop): skip repeated drag lookups while scrolling History | B26 `dda6e3e9` · Keep the row mounted across scroll frames without repeating drag lookups. Verify fresh selection and callback dispatch. |
+| `610a2688` | Picked | perf(desktop): reuse local calendar boundaries when opening History | B27 `cb285215` · Compute local date boundaries once per History grouping pass. Keep driver formatters and test changing week starts and the local morning rollover. |
+| `bda79b99` | Picked | perf(desktop): skip owner keys for ineligible History pins | B28 `8974943c` · Skip owner keys for unpinned, archived and pending rows before deduplication. Preserve local ordering and per-profile server pins. |
+| `611da6b3` | Picked | test(desktop): finish profile menu focus restoration before jsdom teardown | B30 `9624161c` · Let the fleet menu dispatch its scheduled focus event before teardown. The earlier driver wait covers a different test file. Nine late dispatches reproduced with a temporary check. |
+| `feb156d4` | Picked | perf(desktop): skip owner grouping for distinct History roots | B30 `b7fc30bd` · Skip compression groups for distinct lineage roots. Retain owner matching for collisions and preserve driver branch traversal, manual ordering and duplicate row checks. |
+| `797b7a24` | Picked | perf(desktop): collect History drag IDs only when needed | B31 `f15aedd2` · Skip drag IDs for read-only lists. Gather visible roots once and restore hidden positions on drop. The driver prepared both lists on every open. |
+| `467f70b3` | Picked | perf(desktop): reuse the local date group for adjacent History chats | B32 `082417b6` · Reuse a local calendar group for consecutive chats from one day. The driver recalculated midnight for every chat. |
+| `9b8a6a0b` | Picked | fix(desktop): keep History usable when chat dates are invalid | B33 `292f5fcd` · Invalid dates blanked History. Validate row ages, dividers and sort keys together, and fall back to the chat start time. |
+| `481971ac` | Picked | test(desktop): finish session menu focus restoration before teardown | B34 `e583c219` · Finish pending session menu focus restoration in its original document before test teardown. |
+| `2ef68b59` | Picked | fix(desktop): keep current chats visible when compression dates are invalid | B34 `60841807` · Prefer the current conversation over stale compressed segments with unusable dates. Keep the driver’s ownership and branch traversal rules. |
+| `bf56c6eb` | Picked | perf(desktop): skip hidden chat details while scrolling History | B35 `8f635f08` · Avoid formatting invisible counts and previews while scrolling. Preserve separate card content and density changes. |
+| `930dcaee` | Picked | fix(desktop): localize History chat counts and keyboard reorder labels | B35 `13d56d5f` · Translate counts and the keyboard reorder handle. Include the required reorder string from 646cb1c8. Other project actions remain pending. |
+| `abc59df1` | Picked | fix(desktop): improve contrast for History counts and previews | B35 `717f6cd1` · Raise count and preview contrast in detailed rows. Reuse the driver caption test and retain the existing scroll and reorder coverage. |
+| `7d250d3f` | Picked | perf(desktop): reuse ordered timestamps when opening History | B36 `77501fc7` · Read root timestamps once and skip sorting an already ordered list. Preserve the original row order for branches, undated chats and manual sorting. |
+| `dc8a3d96` | Picked | perf(desktop): retain History date groups across chat activity changes | B36 `45377ecf` · Keep date rows when a chat starts or stops working. Preserve live row indicators and regroup immediately when the user switches to status. |
+| `16be5adf` | Picked | fix(desktop): keep measured History row heights on first open | B37 `94649638` · Keep the first measured row heights and ignore inline spacing changes in card view. Preserve the driver’s timer cleanup and remeasure on text scale or layout changes. |
+| `f353c8d3` | Picked | test(desktop): finish profile dialog focus restoration before teardown | B38 `8008701b` · Let the profile dialog restore focus before disposing of the test document. The driver teardown previously returned in the same turn. |
+| `bfdb8b39` | Picked | perf(desktop): reuse chat identities when opening History with forks | B38 `6fdbb417` · Reuse the connection, profile and chat identity while walking branches. Keep the driver’s root ordering and iterative descendant activity calculation. |
+| `93c5b01a` | Picked | perf(desktop): skip redundant sorting and copying in History date groups | B40 `de4e8d0a` · Skip sorting dated parents already in order across branches and unknown dates. Defer copying until a closed group hides a chat. |
+| `cc2f1fc7` | Picked | perf(desktop): skip redundant sorting of ordered History trees | B40 `a161df09` · Skip single-child and ordered family sorts. Keep the driver traversal so conflicting parents resolve in displayed order. Pinned and search order already skip root activity reads. |
+| `b8319e71` | Picked | perf(desktop): reuse newest-first History and messaging lists | B41 `796e7ea3` · Reuse already ordered History and messaging lists. Keep the driver filters and fall back to a stable copy when newer activity arrives out of sequence. |
+| `5bc75ac8` | Picked | perf(desktop): skip unrelated owner lookups in forked History lists | B42 `5bfc36fd` · Skip unrelated owner lookups for unique chat ids. Check both owner fields for matching parents and keep the driver’s conflict resolution and iterative traversal. |
+| `d2169b52` | Picked | perf(desktop): defer History pin indexing until the first lookup | B43 `11f91bed` · Index History and command palette chats on first lookup. Preserve direct id precedence, compression aliases and the order of server pins. |
+| `13e1a97f` | Picked | perf(desktop): reuse chat IDs when restoring manual History order | B44 `183f5c53` · Read live and saved IDs once each. Clear an obsolete manual chat order while retaining the live workspace order. |
+| `847f3d54` | Picked | perf(desktop): skip ordered History groups and move forks by range | B45 `db198c65` · Only sort groups that need it. Copy each chat and its branches by range to avoid overflowing the call stack. |
+| `21a60439` | Picked | perf(desktop): avoid indexing unrelated owners for compressed History chats | B46 `52742d55` · Check owners at branch links when IDs and compression roots are unique. Keep full owner keys for collisions and reuse ordered flat lists. |
+| `60583923` | Picked | perf(desktop): share compressed chat IDs during status lookup | B48 `28fdffe7` · Share chat IDs while indexing a compressed conversation. Merge overlapping chains on lookup in their original order. |
+| `f7b87d22` | Picked | fix(desktop): localize History status labels and tooltips in Thai | B49 `bd833eb5` · Translate History status tooltips and accessible names with the Thai language pack. |
+| `d8639e8f` | Picked | fix(desktop): localize History handoff and continuation tooltips in Thai | B50 `223f642f` · Translate chat origins, the Sessions heading and the session actions label. |
+| `182edf6c` | Picked | fix(desktop): recover AI builder choices and retain keyboard focus through retries | B51 · Apply the builder recovery patch and its four tests. |
+| `de2cd18a` | Picked | fix(desktop): isolate AI builder replies and restore New menu focus | B52 · Merged into the current source and tests. |
+| `8de9fc5b` | Picked | fix(desktop): guide interrupted bot creation back to the original profile | B53 · Merged into the current source and tests. |
+| `1c5e60cb` | Picked | fix(desktop): preserve the original bot request after a lost reply | B54 · Merged into the current source and tests. |
+| `ec07bdd5` | Picked | fix(desktop): recover AI bot creation after dismissal and reopen | B55 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `cc49006e` | Picked | fix(desktop): recover interrupted AI drafts without carrying goals across profiles | B56 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `1c95a644` | Picked | fix(desktop): keep AI draft inputs stable and wrap long model names | B56 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `fdf1eaa3` | Picked | fix(desktop): wrap AI preview metadata and cover keyboard retry after offline failure | B57 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `ba9522be` | Picked | fix(desktop): link AI bot name errors to the focused preview field | B58 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `f145b297` | Picked | fix(desktop): keep AI bot retry buttons visible and linked to errors | B59 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `4ad95a38` | Picked | fix(desktop): preserve Close focus on delayed AI bot creation errors | B60 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `37c99eed` | Picked | fix(desktop): keep Close focused when an AI draft arrives late | B61 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `04dad526` | Picked | fix(desktop): reveal AI bot retry actions after Tab to Close | B62 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `c22386f2` | Picked | fix(desktop): describe AI model refresh and retry with their status | B63 · Integrated with current behavior, retaining existing equivalents and adding regression coverage. |
+| `c0b32eeb` | Picked | fix(desktop): expose AI model loading status and keyboard focus | B64 · Connect the focused model group to its loading status. |
+| `c12fe6e7` | Picked | fix(desktop): show keyboard focus through AI model reconnect | B65 · Show focus during model recovery. |
+| `460e4206` | Picked | fix(desktop): keep AI preview focus visible after a name conflict | B65 · Show focus on editable preview fields. |
+| `1a427f11` | Picked | fix(desktop): keep AI footer actions visible during keyboard navigation | B65 · Keep footer focus visible and scroll Draft into view if still focused. |
+| `3b48f933` | Picked | fix(desktop): keep AI goal and details visible after Back | B66 · Apply the goal focus patch to the merged dialog. |
+| `3157b561` | Picked | fix(desktop): reveal AI preview instructions on keyboard return | B67 · Apply the multiline focus patch to the merged preview. |
+| `1ea539b0` | Picked | fix(desktop): link AI preview validation to affected fields | B68 · Associate validation messages with the affected preview fields. |
+| `9e528bdf` | Picked | fix(desktop): make clipped AI preview warnings keyboard reachable | B69 · Make preview validation warnings focusable. |
+| `15ccc3ab` | Picked | fix(desktop): make AI model and effort explanations keyboard accessible | B70 · Include model explanations and effort limits in keyboard review. |
+| `836ab3bf` | Picked | fix(desktop): let keyboard users review wrapped AI model names | B71 · Test focus eligibility as the model summary wraps and unwraps. |
+| `4d441adb` | Picked | fix(desktop): retain AI preview focus when the model line shrinks | B72 · Keep the model summary focusable through reflow until blur. |
+| `559184a4` | Picked | fix(desktop): keep focused AI builder actions visible on resize | B73 · Reveal the focused footer action after resizing. |
+| `34b1ecef` | Picked | fix(desktop): keep AI builder fields visible when the dialog shrinks | B74 · Keep the focused AI builder field visible during dialog resize. |
+| `146ea5f5` | Picked | fix(desktop): keep the last line visible in resized AI builder editors | B75 · Keep the end caret visible in resized AI builder editors. |
+| `c553572f` | Picked | fix(desktop): keep the AI builder caret visible when text reflows | B76 · Preserve the middle caret after editor reflow. |
+| `08ed7a45` | Picked | fix(desktop): keep the AI builder caret visible during handle drags | B77 · Observe individual editor handle resizes. |
+| `89c2d5ce` | Picked | fix(desktop): keep the active AI builder selection endpoint visible on resize | B78 · Follow the active selection endpoint when the editor resizes. |
+| `c1e3b443` | Picked | fix(desktop): isolate AI builder inputs across reconnects | B79 · Reset AI builder fields on retry across connection or profile changes. |
+| `1a117df1` | Picked | fix(desktop): clear stale AI draft alerts when model choices change | B80 · Clear obsolete draft alerts when the model catalog changes. |
+| `4e621c4d` | Picked | fix(desktop): offer retry when a superseded AI builder fails mid-draft | B81 · Offer manual retry after the selected builder becomes unavailable during a catalog refresh. |
+| `3c4c59d9` | Picked | fix(desktop): recover superseded AI drafts before preview and on Back | B82 · Recheck builder choices before preview and when returning to the form. |
+| `09064fa3` | Picked | fix(desktop): retire stale builder choices when confirmation expires | B83 · Retire stale options when a confirmation expires. |
+| `52ba4cf9` | Picked | fix(desktop): retire outdated models on Back after a lost create reply | B84 · Refresh outdated choices on Back and preserve the uncertain creation warning. |
+| `94555a05` | Picked | fix(desktop): keep lost creation warnings reachable when Draft is disabled | B85 · Keep the creation warning reachable when Draft is disabled. |
+| `7e6a41b2` | Picked | fix(desktop): preserve creation warning focus when Retry enables Draft | B86 · Retain warning focus when Retry enables Draft. |
+| `6813d3fc` | Picked | fix(desktop): keep the focused creation warning visible on resize | B88 · Reveal the focused warning after a dialog resize. |
+| `f5e61a12` | Picked | fix(desktop): keep AI builder recovery controls in view on resize | B89 · Keep focused builder controls visible across a resize. |
+| `6b1f7403` | Picked | fix(desktop): keep the focused AI builder option visible after font reflow | B90 · Apply the builder option reflow patch and dismissal regression. |
+| `e4ac8d45` | Picked | fix(desktop): settle AI model focus before a rapid Retry | B91 · Apply settle-builder-retry.patch and check focus at the first picker render. |
+| `0d8fc112` | Picked | fix(desktop): keep AI bot prompts visible after a delayed model error | B92 · Keep the active prompt visible after a delayed model error. |
+| `d1b0e562` | Picked | fix(desktop): keep the focused creation warning visible after model retry | B94 · Apply settle-warning-focus.patch after the delayed model error fix. |
+| `f1c0a9b7` | Picked | fix(desktop): keep AI prompts visible when a recovered model label wraps | B95 · Follow the focused editor as the recovered model wraps. |
+| `a3f6d419` | Picked | fix(desktop): keep the AI model picker visible after typeahead | B96 · Follow picker focus when typeahead wraps the label. |
+| `3e4a2f3f` | Picked | fix(desktop): show the provider first on oversized AI model options | B97 · Keep the provider visible on oversized keyboard-focused options. |
+| `84b8f070` | Picked | fix(desktop): focus Retry when the AI model popup closes with stale choices | B98 · Move focus to Retry when stale model choices close. |
+| `97914a99` | Picked | fix(desktop): require a fresh Enter before retrying AI model selection | B99 · Block repeated Enter in the model group without changing prompt editing. |
+| `e5518310` | Picked | fix(desktop): prevent held Enter from retrying AI drafts and confirmations | B100 · Require a fresh Enter after a failed draft or confirmation. |
+| `469a9251` | Picked | fix(desktop): keep held Enter from reopening New after AI creation | B101 · Ignore repeated Enter when focus returns to New. |
+| `75e43f14` | Picked | fix(desktop): localize reasoning effort in AI bot draft review | B102 · Localize reasoning levels in AI draft review. |
+| `4297d379` | Picked | fix(desktop): keep the end of AI bot review visible on reverse Tab | B103 · Reveal the end of the AI explanation when returning from Back. |
+| `2b702870` | Picked | fix(desktop): keep delayed AI bot errors visible on resize with Close focused | B104 · Reveal delayed errors on resize while Close retains focus. |
+| `76c8c01d` | Picked | fix(desktop): keep delayed AI model feedback and retry visible with Close focused | B105 · Reveal late model feedback and retry with Close focused. |
+| `e37fa776` | Picked | fix(desktop): wrap Shift+Tab to Close while AI bot models reload | B105 · Wrap Shift+Tab to Close while model loading is pending. |
+| `08b6f9dd` | Picked | fix(desktop): reveal the recovered AI model picker while Close has focus | B106 · Reveal the recovered model picker while Close retains focus. |
+| `8f8408f2` | Picked | fix(desktop): keep recovered AI model names visible in short dialogs | B107 · Keep the recovered picker visible in short dialogs. |
+| `6d20a355` | Picked | fix(desktop): reveal AI model feedback and focused retry in short dialogs | B109 · Reveal oversized model feedback and the focused retry action. |
+| `44743bec` | Picked | fix(desktop): keep the open AI model list on screen as text grows | B110 · Keep the open model list anchored during text reflow. |
+| `d6bb0fd4` | Picked | fix(desktop): reveal the AI model picker after selection or dismissal | B111 · Reveal the builder picker on selection and dismissal. |
+| `e12b1f91` | Picked | fix(desktop): reveal the selected AI provider after closed typeahead | B112 · Keep the provider visible after closed typeahead. |
+| `1280b23d` | Picked | fix(desktop): reveal the AI provider when tabbing back from Goal | B113 · Reveal the provider on keyboard return from Goal. |
+| `ce2be4b6` | Picked | fix(desktop): keep the reopened AI model list readable in short windows | B114 · Reserve space for a reopened model list in short windows. |
+| `ca8f27ba` | Picked | fix(desktop): expose required model and goal in AI bot drafting | B115 · Expose required draft inputs. |
+| `197431e7` | Picked | fix(desktop): name the open AI builder model list for screen readers | B116 · Name the model list after retry. |
+| `671c18f6` | Picked | fix(desktop): reject stale AI model selections from closed picker typeahead | B117 · Reject closed picker selections after reconnect. |
+| `dfcbbac7` | Picked | fix(desktop): block stale AI model lists on picker open after reconnect | B118 · Reject outdated model lists on open. |
+| `f5bdd729` | Picked | fix(desktop): prevent held Space from selecting an AI model or retrying after reconnect | B119 · Require a fresh Space or Enter for picker actions. |
+| `2c723443` | Picked | fix(desktop): keep held menu keys out of the AI bot goal | B120 · Suppress repeated menu activation until key release. |
+| `b5e1a9b7` | Picked | fix(desktop): preserve AI bot input on Escape during IME composition | B121 · Protect composing input from Escape. |
+| `6915c9b6` | Picked | fix(desktop): keep AI bot edits on IME process-key Escape | B123 · Protect preview edits during process-key Escape. |
+| `06a68248` | Picked | fix(desktop): expose AI bot title errors while the name is invalid | B123 · Preserve independent title and name errors after reconnect. |
+| `c45dd961` | Picked | fix(desktop): keep AI bot preview labels and focus rings visible on keyboard return | B125 · Reveal preview fields and labels on keyboard return. |
+| `5da8501b` | Picked | fix(desktop): keep AI bot preview Back focus and confirmation text visible after resize | B126 · Reveal preview Back and wrap the confirmation label. |
+| `7e58ef8d` | Picked | fix(desktop): reveal the pending bot creation notice on repeated dismissal | B127 · Reveal the pending notice on repeated dismissal without moving focus. |
+| `60a46047` | Picked | fix(desktop): keep delayed AI bot errors readable with Close focused | B128 · Reveal delayed errors with Close focused. |
+| `73474444` | Picked | fix(desktop): keep bot name conflict visible after blocked dismissal | B129 · Stop scrolling to Confirm once the pending notice is gone. |
+| `7f153ebf` | Picked | fix(desktop): keep the AI bot name warning in view on keyboard return | B130 · Keep the warning visible when focus returns to Name. |
+| `b14b3b8a` | Picked | fix(desktop): reveal blank and reserved bot name warnings while editing | B130 · Reveal new warnings on edit without scrolling on identical errors. |
+| `be67f56f` | Picked | fix(desktop): keep the AI bot preview caret visible when fields narrow | B131 · Keep the active selection edge visible when preview inputs narrow. |
+| `fc615743` | Picked | fix(desktop): keep the AI bot Confirm focus ring visible after Tab | B132 · Reveal Confirm on keyboard focus. |
+| `39ac679b` | Picked | fix(desktop): keep the pending bot creation notice visible from Close | B133 · Reveal the pending creation notice on repeated dismissal attempts. |
+
+## codex-security
+
+| Source | Decision | Subject | Reason or destination |
+| --- | --- | --- | --- |
+| `dcdf19f4` | Skipped | fix(desktop): bound recent-card restoration work | B17 · The driver already stops after eight unique valid cards in board-recent.ts and also rejects blank IDs. |
+| `49dc5682` | Picked | fix(desktop): stop plugin reinstall when destination inspection fails | B17 `4549af58` · Only a missing plugin directory permits installation after an inspection error. |
+| `32c4131b` | Picked | fix(desktop): authenticate the notification IPC sender | B17 `e46575b8` · Keep notifications tied to the requesting app window. |
+| `0e7ee287` | Picked | fix(desktop): authorize native save-dialog IPC | B17 `743003e9` · Limit the native path picker and text save dialog to the app document. |
+| `a6134199` | Picked | fix(desktop): bind terminal IPC to the app document | B17 `fb121e22` · Keep user input and terminal ownership checks and recheck the document after connection setup. |
+| `3ae0a7c9` | Picked | fix(desktop): authorize update IPC callers | B17 `433138f6` · Check the app document for update checks, installation and channel changes. |
+| `c321627a` | Picked | fix(desktop): authorize update-hold IPC callers | B17 `e9e856ad` · Keep update hold decisions in the primary app window. |
+| `03736729` | Picked | fix(desktop): authorize bootstrap mutation IPC | B17 `da41d148` · Allow repair in app windows and keep first-run decisions in the primary window. |
+| `dfc64a77` | Picked | fix(desktop): scope bootstrap reads and events to app frames | B17 `7532d1a8` · Deliver progress to the current app frame and check the local probe again on return. |
+| `3799a534` | Picked | fix(desktop): authorize app relaunch IPC | B17 `231da0af` · Use the update handler for app relaunch requests. |
+| `c2a7e8b4` | Picked | fix(desktop): authorize backend recycle IPC | B17 `8517be9c` · Check the requesting frame before recycling the backend. |
+| `81cbce98` | Picked | fix(desktop): authorize filesystem and plugin IPC | B17 `d59e2dd3` · Apply the same document check to filesystem and plugin operations. |
+| `c5451fb4` | Picked | fix(desktop): authorize Git IPC callers | B17 `20c3a555` · Check the app document for Git requests while preserving the existing Git actions. |
+| `dc154564` | Picked | fix(desktop): preserve literal board text in Markdown exports | B17 `930e72c0` · The driver already escapes list markers. Keep visible card selection and add escapes for tildes and ampersands. |

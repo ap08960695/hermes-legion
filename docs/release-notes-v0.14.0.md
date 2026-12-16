@@ -57,7 +57,7 @@ and environment snapshots determine whether adjacent ordinary requests can join.
 Managed PM launchers and the older explicit-interpreter path retain their
 existing resolution, validation, timeout and error behavior. Python still owns
 channel config, cache identity and update decisions. Launcher recovery,
-preservation, dependency selection, actual update/apply and P0 SSH limits stay
+preservation, dependency selection, actual update/apply and SSH limits stay
 unchanged.
 
 A slow active check delays other installations too. The existing six-minute

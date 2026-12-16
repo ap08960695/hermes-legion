@@ -82,6 +82,6 @@ the task's process limit. This is scoped acceptance, not a full native-suite pas
 See [verification](verification.md) for companion, export and release gates.
 
 This source kit does not ship a rebuilt Hermes.app or modify an installed profile.
-P0 Desktop SSH bounds from [v0.9.0](release-notes-v0.9.0.md) remain included.
+Desktop SSH bounds from [v0.9.0](release-notes-v0.9.0.md) remain included.
 Automatic teardown of arbitrary stateful servers, memory-aware helper admission,
 other update helpers and whole-gateway memory reduction remain separate work.

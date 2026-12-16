@@ -47,8 +47,8 @@ bytes. These are bounded samples, not continuous peaks or a memory-saving result
 All owned processes end, gateway ports close, and config bytes/modes plus the
 original 313-entry trial bundle and strict signature are restored. Screenshots,
 raw evidence and rollback copies remain outside the public kit. No owner data,
-other host, ai, ESTOP, pause or timer is changed.
+other host, emergency stop, pause or timer is changed.
 
 Native coverage is this Local Settings journey. Delayed-read races and rejected
 saves have focused offline coverage; no new native failure injection is claimed.
-Full Settings coverage, daily-app adoption and ai/Linux acceptance remain open.
+Full Settings coverage, daily-app adoption and remote Linux acceptance remain open.

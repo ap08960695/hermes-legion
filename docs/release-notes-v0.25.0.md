@@ -92,7 +92,7 @@ from the final figures.
 Five native paths change: three prior targets plus the upstream probe owner and
 a new admission fixture join the 1,050-target kit. All 1,045 unrelated prior rows,
 bytes and patch sections remain exact. Main's only changes are the new import
-and launch-policy call; related P0 SSH code and other fan-out protections remain.
+and launch-policy call; related SSH code and other fan-out protections remain.
 Patch roundtrip, installed hashes, companion tests, tracked-only release checks,
-secret scans, advisor review and preservation/cleanup gate driver handoff. Lead
-owns Linux sync; no direct commit, push or publication is performed here.
+secret scans, review and preservation/cleanup are required for release.
+These checks did not publish the kit.

@@ -98,6 +98,23 @@ class StageLocalUpdateTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE((directory / "docs/guide.md").stat().st_mode), 0o600)
                 self.assertEqual(self.installed.read_text(), "Current installation")
 
+    def test_malformed_manifests_refuse_and_clean_up_both_formats(self):
+        name = "RELEASE-MANIFEST.json"
+        for kind in ("zip", "tar.gz"):
+            for target in (name, "patches/manifest.json"):
+                with self.subTest(kind=kind, target=target):
+                    files = dict(self.files)
+                    files[target] = b"[]"
+                    if target != name:
+                        inventory = json.loads(files[name])
+                        row = next(row for row in inventory["files"] if row["path"] == target)
+                        row["sha256"] = self.sha(files[target])
+                        files[name] = json.dumps(inventory).encode()
+                    entries = [(path, data, "file") for path, data in files.items()]
+                    with self.assertRaisesRegex(ValueError, "manifest must be an object"):
+                        self.stage_bytes(kind, self.archive_bytes(kind, entries), self.sha(files[name]))
+                    self.assert_clean()
+
     def test_unlinked_readonly_fd_preserves_borrowed_offset_and_lifetime(self):
         for kind in ("zip", "tar.gz"):
             with self.subTest(kind=kind):

@@ -76,7 +76,7 @@ fallback and server settings.
 The companion suite passes **131 tests with two Linux-only skips**. The 1,030
 target patch passes actual reverse/base/reapply hash checks and strict installed
 compatibility; all 1,025 unrelated target rows and patch sections stay exact,
-including P0 SSH protection. Canonical native pytest and pinned Ruff are
+including SSH protection. Canonical native pytest and pinned Ruff are
 unavailable in the selected runtime; neither was downloaded. Full native suite,
 Linux/Windows execution, physical memory pressure, whole-gateway RAM and daily
 app adoption remain unverified. Apply the source patch to adopt this feature;

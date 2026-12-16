@@ -78,13 +78,13 @@ HTTP to loopback; no external service is tested. Eight native Python audit
 negative controls and a SQLite positive control pass; these are not OS containment.
 
 Three prior native kit targets change and two upstream test files join the kit:
-1,048 targets total, with all 1,043 unrelated prior targets and P0 SSH protection
+1,048 targets total, with all 1,043 unrelated prior targets and SSH protection
 exact. Native patch roundtrip, companion tests, release inventory, secret scans,
-protected-state/process checks and final advisor review gate driver handoff.
+protected-state/process checks and final review are required for release.
 
 The memory snapshot does not reserve RAM. Low or unavailable observations can
 exhaust the budget. This covers source checks only, not backend selection,
 actual updates, every helper or other Electron processes. Existing child-process
 termination behavior is preserved; the timeout is not a new hard process-tree
 termination guarantee. Installed-app, full updater workload and other-OS
-acceptance remain open. Owner config/data, ESTOP, pauses and timers were untouched.
+acceptance remain open. Owner config/data, emergency stop, pauses and timers were untouched.
