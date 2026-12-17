@@ -167,50 +167,75 @@ is an identity check, not proof that the supplied license applies. Repeat
 `--asset-notice '<reviewed-file>'` to append separately reviewed bundled-font
 or other asset notices; do not assume npm package licenses cover embedded fonts.
 
-The original diagnostic install reported an invalid optional musl package on a
-GNU libc host. For a later diagnostic build, that unused package was moved aside
-within the worktree and `npm ls` passed on the actual build source. That tree
-still lacks license texts for 12 package identities after 12 evidence-linked
-supplements. Six unreviewed snapshots and their provenance are in
-`docs/notice-candidates/`; review them before explicitly passing their manifest
-to the generator. The other six remain local research and must be recovered and
-reviewed separately. The diagnostic build uses fixture identity and notices and
-is not a releasable artifact. Remaining identities are
-`@audiowave/core@0.3.1`, `@audiowave/react@0.6.2`,
-`@nous-research/ui@0.18.2`, `@npmcli/agent@2.2.2`, `eastasianwidth@0.2.0`,
-`err-code@2.0.3`, `gsap@3.15.0`, `lazy-val@1.0.5`,
-`react-remove-scroll-bar@2.3.8`, `tr46@0.0.3`, `unicode-animations@1.0.3`,
-and `use-composed-ref@1.4.0`. The six additional local research candidates are
-`@xterm/addon-serialize@0.14.0`, `remark-math@6.0.0`, `rehype-katex@7.0.1`,
-`@rolldown/binding-linux-x64-gnu@1.2.13`, `https-proxy-agent@5.0.1`, and
-`agent-base@6.0.2`. They are not included in the tracked candidate manifest.
-For reproducible research, the first four source-license locations were:
+A supplement row may also carry `declared_license` for a registry package whose
+`package.json` declares no license at all. The value must be one of `MIT`,
+`ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0` or `0BSD`, and the row
+must be bound by lockfile `integrity`; anything else refuses the manifest. The
+override applies only when the installed package has no `license` or
+`licenses` field and its lockfile name, version and integrity match the row.
+The notice then reads `Declared license: <id> (reviewed supplement override;
+package declares none)`. A package that declares any license, including
+`UNKNOWN`, `UNLICENSED` or an empty string, keeps that declaration.
 
-| Package | Public repository, commit and path |
-| --- | --- |
-| `@xterm/addon-serialize@0.14.0` | `xtermjs/xterm.js@f447274f430fd22513f6adbf9862d19524471c04:LICENSE` |
-| `remark-math@6.0.0` | `remarkjs/remark-math@d5d0660b150810a535bbb07eac6cc96a4510aa24:license` |
-| `rehype-katex@7.0.1` | `remarkjs/remark-math@88a9497e1ede93b958237c85edbf5651faeca7af:license` |
-| `@rolldown/binding-linux-x64-gnu@1.2.13` | `rolldown/rolldown@f7de35f45bcd4cb8e4b6d8d11e74fbfb20b03127:LICENSE` (version tag) |
+### Optional peers that are not shipped
 
-The last two package READMEs contain full MIT terms and were byte-matched to
-their registry tarballs after lockfile integrity verification. These sources
-are research leads, not a determination of applicable license obligations.
+`npm ls --all` also lists installed optional peers. A package such as
+`gsap@3.15.0`, an optional peer of `@nous-research/ui`, can be in the Desktop
+production closure even though no packaged file comes from it. The SBOM audit
+drops a closure package from `packages` and lists it in `excluded_unshipped`,
+with the parent packages in `reason`, only when all of these hold:
 
-This list describes the diagnostic tree; always regenerate it for the actual
-platform build. A declared SPDX identifier alone is not a substitute for the
-applicable copyright and license text. The Linux diagnostic package contains
-59 KaTeX and three JetBrains Mono font files whose embedded license metadata names SIL OFL 1.1; the KaTeX package's
-MIT code license alone is insufficient for those fonts. Its codicon font
-matches the installed codicons package by SHA-256; review that package's
-attribution license. The diagnostic font inventory and candidate OFL texts
-are in ignored `dist/release-work/font-license-audit.json` and
-`dist/release-work/font-notice-candidates/`; review and retain them against the
-actual final artifacts. Other assets, native binaries, Python dependencies,
-licenses with additional obligations and platform-specific contents also need
-explicit inventory and review. GSAP's
-packaged README references its own license; do not substitute a generic MIT
-notice merely from assumptions about other components.
+- every `dependencies`, `optionalDependencies` or `peerDependencies` entry
+  naming it in the lockfile entries of `apps/desktop` and of every audited
+  closure or bundled package is a peer marked optional in that entry's
+  `peerDependenciesMeta`;
+- it is installed under its own name: an npm alias such as
+  `"alias": "npm:peer@3.0.0"`, whose `node_modules/alias` entry names `peer`,
+  is never excluded;
+- no renderer or Electron inventory chunk, and no renderer manifest source,
+  names its lockfile path;
+- no `node_modules` package in the extracted app has its name, and no staged
+  npm or native file path contains `node_modules/<name>/`;
+- it is not an audited asset package, and its only findings are
+  `unknown-license` or `missing-license-text`.
+
+A lockfile entry that is missing or malformed for any audited package disables
+the exclusion. Excluded packages get no notice section. Without `--sbom` and
+`--packaged-app` nothing is excluded, so the basic notice command still
+refuses such a package when it has no license text or an unknown declaration.
+
+### Reviewed inputs in this kit
+
+`docs/notice-candidates/` holds the owner-reviewed supplements, their
+provenance and the font notices used for the public v0.38.2 builds; see its
+README. The Desktop packages contain 59 KaTeX and three JetBrains Mono font
+files whose embedded metadata names SIL OFL 1.1, and a `codicon.ttf` that
+matches `@vscode/codicons` by SHA-256 (CC-BY-4.0). The KaTeX package's MIT
+code license alone does not cover its fonts. Rebuilds with different font
+bytes or paths fail as `font-file-mismatch`, `font-file-missing` or
+`unreviewed-font` until the font manifest is reviewed again.
+
+### Public build audit
+
+From the kit root, with the prepared source installed, the target's unpacked
+Electron distribution and its extracted `app.asar` (with `app.asar.unpacked`):
+
+```sh
+python3 scripts/desktop_notices.py '<prepared-source>' '<unpacked-electron>' THIRD-PARTY-NOTICES.txt \
+  --supplements docs/notice-candidates/supplements.json \
+  --font-notices docs/notice-candidates/fonts/font-notices.json \
+  --packaged-app '<extracted-app>' --sbom sbom.json
+```
+
+Run it once with a probe build to produce the notice, package the installer
+with that notice (see [the public package recipe](desktop-public-packaging.md)),
+then run it again against the final artifact with new output paths. Ship only
+when the final run exits 0 and `sbom.json` has `"issues": []`. Keep
+`sbom.json`, including `excluded_unshipped`, with the artifact record.
+
+Other assets, native binaries, Python dependencies, licenses with additional
+obligations and platform-specific contents also need explicit inventory and
+review.
 
 Do not use a fixture or partial notice for distribution. Review the candidate,
 resolve every omission and obligation, attach the exact reviewed notice to the

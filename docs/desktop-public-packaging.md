@@ -15,6 +15,27 @@ freshness receipt from the packaged files while retaining the receipt for
 pre-packaging verification. An arbitrary notices file
 can satisfy the mechanical check; it is not evidence of license completeness.
 
+### Release version
+
+A public installer carries the kit release version. The stable overlay sets
+`apps/desktop/package.json` to the kit version (0.38.3 in v0.38.3), so a source
+prepared from this kit needs no edit. For a new release, kit maintainers set
+`"version"` there in the patched upstream checkout, refresh the lockfile and
+commit, so that Git provenance is clean:
+
+```sh
+npm install --package-lock-only --offline --ignore-scripts
+git diff --stat   # apps/desktop/package.json and one package-lock.json line
+git commit -am 'chore(release): desktop version 0.38.3'
+```
+
+The lockfile diff must be the `apps/desktop` version and nothing else. If npm
+needs the network or changes other entries, stop and review. `apps/shared`
+declares `"license": "MIT"` (the root `LICENSE`); its notice supplement is bound
+to the `apps/shared` tree fingerprint, so review `docs/notice-candidates/`
+again after any change there. Kit maintainers then regenerate the stable
+overlay from the committed source before tagging the kit.
+
 From `apps/desktop`, set these variables in the build environment and retain the
 same values for the subsequent packaging command:
 
@@ -41,6 +62,24 @@ signed or notarized. Do not change the public-build flag between compilation
 and packaging. The public build has the external update owner and does not
 activate an updater endpoint. The separate signed-manifest feature remains
 opt-in and requires an owner-reviewed host and key.
+
+### Third-party notices
+
+Generate `COMMROOM_NOTICES_PATH` with the reviewed kit inputs. Font notices
+need the packaged app, so build once, extract its `app.asar` with
+`app.asar.unpacked`, and run from the kit root:
+
+```sh
+python3 scripts/desktop_notices.py '<prepared-source>' '<unpacked-electron>' '<new-notices-file>' \
+  --supplements docs/notice-candidates/supplements.json \
+  --font-notices docs/notice-candidates/fonts/font-notices.json \
+  --packaged-app '<extracted-app>' --sbom '<new-sbom-file>'
+```
+
+Package with that notice, then rerun the same command against the final
+artifact with new output files. Distribute only when it exits 0 and the SBOM
+reports `"issues": []`. See
+[Desktop dependency notice generation](desktop-dependency-notices.md).
 
 The upstream renderer references a display font whose redistribution rights
 have not been established. The public build substitutes the kit's Prompt Bold

@@ -1,17 +1,33 @@
-# Unreviewed desktop license candidates
+# Desktop notice inputs
 
-These snapshots are research material, not approved release notices. Verify applicability,
-copyright, package integrity and obligations before using them; retain evidence for the
-actual platform build. The generator accepts this manifest only when explicitly passed,
-and still refuses unresolved packages. Lock integrity binds a supplement to a package
-version or workspace fingerprint but does not prove that its license applies. Source entries below identify the
-public repository, exact commit and path without including machine hostnames.
+These are the owner-reviewed notice inputs for the public Desktop installers.
+They were used for the v0.38.2 Linux and Mac builds and are passed to
+`scripts/desktop_notices.py` by the commands in
+[Desktop dependency notice generation](../desktop-dependency-notices.md).
+They are not a legal determination: review them again whenever the lockfile,
+a workspace tree or a shipped font changes. The generator accepts this
+manifest only when explicitly passed and still refuses unresolved packages.
+Lock integrity binds a supplement to a package version or workspace
+fingerprint but does not prove that its license applies.
 
-| Package | Evidence |
+| File | Content |
 | --- | --- |
-| `react-arborist@3.13.2` | `jameskerr/react-arborist@e6dc5c6d2cd1efd94ce3bc7cee722f6b428134e4:LICENSE`; registry metadata reported this commit as gitHead. |
-| `@react-three/fiber@9.6.1` | `pmndrs/react-three-fiber@2a528745e9aa7c9e6cca41e404b59d45cf0d0cc7:LICENSE`; registry metadata reported this commit as gitHead. |
-| `@stitches/react@1.2.8` | `modulz/stitches@c268db3938e2cf6bdbaa3d30f3ce7b67c0492a41:LICENSE.md`; registry metadata reported this commit as gitHead. |
-| `@esbuild/linux-x64@0.28.1` | `evanw/esbuild@bb9db84c02433fbe37b3509f53f9f3e3cc48725e:LICENSE.md`; registry metadata reported this commit as gitHead. |
-| `imurmurhash@0.1.4` | `jensyt/imurmurhash-js@9f40361c7e2835a9b7b8eaa1cbab2a9f94ee22a2:LICENSE`; version tag `0.1.4`. |
-| `@hermes/shared@0.0.0` | Root `LICENSE`; the unreviewed candidate is bound to the complete `apps/shared` tree fingerprint in the manifest. |
+| `supplements.json` | One row per package without a usable license file: name, version, lockfile `integrity` (or `workspace_path` and `workspace_sha256`), the text file and its SHA-256. `khroma@2.1.0` also carries `declared_license: "MIT"` because its package declares no license. |
+| `<sha256>.md` | Reviewed license texts, named by their own SHA-256. |
+| `provenance.json` | Source, method and copyright for each supplement: verified registry tarball contents or a public repository file at an exact commit or tag. |
+| `registry-fetch-report.json` | For each registry package: resolved tarball, lockfile integrity check, `gitHead`, repository and declared license. |
+| `fonts/font-notices.json` | Digest-bound font notices for the KaTeX, JetBrains Mono and Codicons fonts in the packaged app, with the reviewed texts beside it. |
+
+`@hermes/shared@0.0.0` is the monorepo workspace in `apps/shared`; its text is
+the root `LICENSE` and its row is bound to the full `apps/shared` tree
+fingerprint. Recompute that fingerprint and review it again after any change
+under `apps/shared`.
+
+The font notices are the Linux v0.38.2 set. The Mac build used texts with the
+same font paths and digests but different wording. Both builds cover the same
+fonts with the same licenses.
+
+`gsap@3.15.0` has no supplement. Only an optional peer pulls it into the
+Desktop production closure, and no packaged tree or build inventory contains
+it, so the SBOM audit lists it under `excluded_unshipped` and writes no notice
+row for it.

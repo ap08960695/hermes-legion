@@ -1156,5 +1156,134 @@ class DesktopNoticesTest(unittest.TestCase):
                     self.assertFalse(output.exists())
                     self.assertIsNone(audit)
 
+    def test_declared_license_override_only_for_bound_permissive_no_license_packages(self):
+        integrity = 'sha512-' + 'A' * 86 + '=='
+        text = b'MIT License\n\nCopyright (c) fixture\n'
+
+        def render(row_extra, metadata=None, locked_integrity=integrity):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                package = root / 'node_modules/fixture'
+                package.mkdir(parents=True)
+                (package / 'package.json').write_text(json.dumps(metadata or {'name': 'fixture', 'version': '1.0.0'}))
+                (package / 'license').write_bytes(text)
+                (root / 'text.md').write_bytes(text)
+                row = {'name': 'fixture', 'version': '1.0.0', 'integrity': integrity,
+                       'sha256': hashlib.sha256(text).hexdigest(), 'file': 'text.md', **row_extra}
+                (root / 'supplements.json').write_text(json.dumps([row]))
+                supplements = notices.load_supplements(root / 'supplements.json')
+                lock = {'node_modules/fixture': {'version': '1.0.0', 'integrity': locked_integrity}}
+                font = root / 'ofl.txt'
+                font.write_text('OFL')
+                return notices.render_notices([package], font, RUNTIME_NOTICES, root, lock, supplements)
+
+        self.assertIn('Declared license: MIT (reviewed supplement override; package declares none)',
+                      render({'declared_license': 'MIT'}))
+        self.assertIn('Declared license: ISC\n', render(
+            {'declared_license': 'MIT'}, {'name': 'fixture', 'version': '1.0.0', 'license': 'ISC'}))
+        refused = {
+            'no override': ({},),
+            'copyleft id': ({'declared_license': 'GPL-3.0-only'},),
+            'other integrity': ({'declared_license': 'MIT'}, None, 'sha512-' + 'B' * 86 + '=='),
+            'declares UNLICENSED': ({'declared_license': 'MIT'},
+                                    {'name': 'fixture', 'version': '1.0.0', 'license': 'UNLICENSED'}),
+            'declares empty': ({'declared_license': 'MIT'}, {'name': 'fixture', 'version': '1.0.0', 'license': ''}),
+            'workspace binding': ({'declared_license': 'MIT', 'integrity': None, 'workspace_path': 'a',
+                                   'workspace_sha256': '0' * 64},),
+        }
+        for label, args in refused.items():
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                render(*args)
+
+    def test_sbom_excludes_only_unshipped_optional_peers(self):
+        try:
+            import packaging.licenses  # noqa: F401
+        except ImportError:
+            self.skipTest('SBOM audit needs the offline packaging >= 24.2 dependency')
+        parent_path, peer_path = 'node_modules/fixture', 'node_modules/peer'
+        parent = {'name': 'fixture', 'version': '1.0.0', 'license': 'MIT'}
+        peer = {'name': 'peer', 'version': '3.0.0', 'license': "Standard 'no charge' license"}
+
+        def run(peer_meta=True, extra_lock=None, setup=None, peer_at=peer_path):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source, app, electron = (root / name for name in ('source', 'app', 'electron'))
+                for tree in (source, app):
+                    package = tree / parent_path
+                    package.mkdir(parents=True)
+                    (package / 'package.json').write_text(json.dumps(parent))
+                    (package / 'LICENSE').write_text('Fixture license')
+                (source / peer_at).mkdir(parents=True)
+                (source / peer_at / 'package.json').write_text(json.dumps(peer))
+                lock = {'apps/desktop': {'dependencies': {'fixture': '1.0.0'}},
+                        parent_path: {**parent, 'peerDependencies': {'peer': '^3.0.0'},
+                                      'peerDependenciesMeta': {'peer': {'optional': peer_meta}}},
+                        peer_at: peer, **(extra_lock or {})}
+                (source / 'package-lock.json').write_text(json.dumps({'packages': lock}))
+                for desktop in (source / 'apps/desktop', app):
+                    fonts = desktop / 'assets/splash/fonts'
+                    fonts.mkdir(parents=True)
+                    (fonts / 'OFL.txt').write_text('Prompt license')
+                    (fonts / 'Prompt-Bold.ttf').write_bytes(b'fixture Prompt font')
+                electron.mkdir()
+                for name in ('LICENSE.electron.txt', 'LICENSES.chromium.html'):
+                    (electron / name).write_text('Electron notices')
+                write_renderer_manifest(app)
+                chunks = {'assets/index.js': []}
+                if setup:
+                    setup(source, app, chunks)
+                write_renderer_npm_inventory(app, source / 'package-lock.json', chunks)
+                write_electron_npm_inventory(app, source / 'package-lock.json')
+                output, sbom = root / 'NOTICE.md', root / 'sbom.json'
+                args = ['desktop_notices', str(source), str(electron), str(output),
+                        '--sbom', str(sbom), '--packaged-app', str(app)]
+                listed = ''.join(f'{source / path}\n' for path in (parent_path, peer_at))
+                result = type('Result', (), {'stdout': listed})()
+                with patch('sys.argv', args), patch.object(notices.subprocess, 'run', return_value=result):
+                    status = notices.main()
+                notice = output.read_text() if output.exists() else None
+                return status, notice, json.loads(sbom.read_text())
+
+        status, notice, audit = run()
+        self.assertEqual(status, 0)
+        self.assertEqual(audit['issues'], [])
+        self.assertEqual(audit['excluded_unshipped'], [{
+            'name': 'peer', 'version': '3.0.0', 'lock_path': peer_path,
+            'reason': f'optional peer only ({parent_path}); absent from packaged app and inventories'}])
+        self.assertEqual([row['lock_path'] for row in audit['packages']], [parent_path])
+        self.assertNotIn('peer@3.0.0', notice)
+
+        def packaged(source, app, chunks):
+            shutil.copytree(source / peer_path, app / peer_path)
+
+        def bundled(source, app, chunks):
+            chunks['assets/index.js'] = [peer_path]
+
+        def staged(source, app, chunks):
+            for tree in (source / 'apps/desktop', app):
+                shutil.copytree(source / peer_path, tree / 'dist/node_modules/peer')
+
+        flagged = {
+            'packaged': ({'setup': packaged}, 'packaged-unmatched'),
+            'bundled into a renderer chunk': ({'setup': bundled}, None),
+            'staged next to the bundles': ({'setup': staged}, None),
+            'required peer': ({'peer_meta': False}, None),
+            'also a regular dependency': ({'extra_lock': {'apps/desktop': {
+                'dependencies': {'fixture': '1.0.0', 'peer': '3.0.0'}}}}, None),
+            'regular dependency through an npm alias': ({'peer_at': 'node_modules/alias', 'extra_lock': {
+                'apps/desktop': {'dependencies': {'fixture': '1.0.0', 'alias': 'npm:peer@3.0.0'}}}}, None),
+        }
+        for label, (options, extra_kind) in flagged.items():
+            with self.subTest(label=label):
+                status, notice, audit = run(**options)
+                path = options.get('peer_at', peer_path)
+                self.assertEqual(status, 1)
+                self.assertIsNone(notice)
+                self.assertEqual(audit['excluded_unshipped'], [])
+                self.assertIn({'kind': 'unknown-license', 'path': path}, audit['issues'])
+                self.assertIn(path, [row['lock_path'] for row in audit['packages']])
+                if extra_kind:
+                    self.assertIn(extra_kind, [issue['kind'] for issue in audit['issues']])
+
 if __name__ == '__main__':
     unittest.main()

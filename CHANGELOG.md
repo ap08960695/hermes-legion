@@ -5,6 +5,15 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.38.3 — License checks for public Desktop installers
+
+- Desktop reports version 0.38.3, and the shared workspace declares the MIT license of the root `LICENSE` in its package and in the lockfile.
+- The notice generator accepts a reviewed `declared_license` only for a registry package that declares none, only for permissive SPDX ids and only when bound to lockfile integrity.
+- The SBOM audit lists unshipped optional peers such as GSAP under `excluded_unshipped` instead of flagging them. Shipped, required or npm-aliased packages are checked as before.
+- Reviewed license supplements, provenance and font notices are in `docs/notice-candidates/`, with exact public-build commands in the notice docs.
+
+Rebuild Desktop to use these changes. Checks used the kit unit tests and an audit rerun against the v0.38.2 Linux package.
+
 ## v0.38.2 — Bot Mode in Thai
 
 - In Thai, the Bot Mode roster toolbar, section management and bot cards show Thai text instead of English.

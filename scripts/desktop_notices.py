@@ -53,6 +53,8 @@ PACKAGER_METADATA_FIELDS = {
     'ava', 'bugs', 'build', 'bundleDependencies', 'contributors', 'dist', 'eslintConfig',
     'gitHead', 'jspm', 'keywords', 'nyc', 'scripts', 'tags', 'xo',
 }
+# Reviewed overrides may only name these permissive SPDX ids.
+DECLARED_LICENSE_OVERRIDES = {'MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', '0BSD'}
 
 
 def workspace_digest(package):
@@ -97,6 +99,9 @@ def load_supplements(manifest):
         workspace_path = row.get('workspace_path')
         workspace_sha = row.get('workspace_sha256')
         digest, filename = row['sha256'], row['file']
+        declared = row.get('declared_license')
+        if declared is not None and (declared not in DECLARED_LICENSE_OVERRIDES or integrity is None):
+            raise ValueError('invalid supplement declared_license')
         if not all(isinstance(value, str) and value for value in (name, version, filename)):
             raise ValueError('invalid supplement identity')
         if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
@@ -124,8 +129,22 @@ def load_supplements(manifest):
         key = (name, version, binding)
         if key in result:
             raise ValueError('duplicate supplement identity')
-        result[key] = (candidate.name, content.decode('utf-8'))
+        result[key] = (candidate.name, content.decode('utf-8'), declared)
     return result
+
+
+def declared_override(package, metadata, source, lock, supplements):
+    """Reviewed SPDX id for a registry package that declares no license at all."""
+    if 'license' in metadata or 'licenses' in metadata or source is None or not lock or not supplements:
+        return None
+    relative = package.relative_to(source).as_posix()
+    locked = lock.get(relative, {})
+    name, version = metadata.get('name'), metadata.get('version')
+    if (locked.get('name', relative.rsplit('node_modules/', 1)[-1]) != name
+            or locked.get('version') != version or not locked.get('integrity')):
+        return None
+    extra = supplements.get((name, version, locked['integrity']))
+    return extra[2] if extra else None
 
 
 def package_metadata(package):
@@ -157,7 +176,7 @@ def license_texts(package, metadata, source, lock, supplements):
                     fingerprint = workspace_digest(package)
                     extra = supplements.get((name, version, prefix + fingerprint))
             if extra and extra[1].strip():
-                return [*content, extra], True
+                return [*content, extra[:2]], True
     return content, False
 
 
@@ -191,6 +210,9 @@ def render_notices(packages, font, runtime_notices, source=None, lock=None, supp
         name, version = metadata['name'], metadata['version']
         identity = f'{name}@{version}'
         declared_license = metadata.get('license')
+        override = declared_override(package, metadata, source, lock, supplements)
+        if override:
+            declared_license = f'{override} (reviewed supplement override; package declares none)'
         if (not isinstance(declared_license, str) or not declared_license.strip()
                 or declared_license.strip().upper() in {'UNKNOWN', 'UNLICENSED'}):
             raise ValueError(f'Unknown or unlicensed declaration: {identity}')
@@ -202,7 +224,7 @@ def render_notices(packages, font, runtime_notices, source=None, lock=None, supp
         if signature in seen:
             continue
         seen.add(signature)
-        sections = [f'## {identity}\n\nDeclared license: {metadata.get("license", "UNSPECIFIED")}\n']
+        sections = [f'## {identity}\n\nDeclared license: {declared_license}\n']
         for filename, text in content:
             sections.append(f'\n### {filename}\n\n{text.rstrip()}\n')
         entries.append((identity, ''.join(sections)))
@@ -765,6 +787,47 @@ def audit_fonts(desktop, packaged_app, font_notices, issues):
     return rows
 
 
+def exclude_unshipped_optional_peers(source, lock, rows, bundled, shipped, issues):
+    """Drop closure rows that only optional peers pull in and that nothing packaged contains.
+
+    Fail closed: any closure package without a lock entry or with a malformed edge field disables
+    exclusion, an npm-aliased install (install name differs from package name) is never excluded,
+    every edge naming the package must be an optional peer, and the package must not be
+    bundled, packaged, staged or an audited asset, or carry findings other than its license ones.
+    """
+    edges = {}
+    for path in ['apps/desktop', *(row['lock_path'] for row in rows)]:
+        entry = lock.get(path)
+        if not isinstance(entry, dict) or not isinstance(meta := entry.get('peerDependenciesMeta') or {}, dict):
+            return []
+        for field in ('dependencies', 'optionalDependencies', 'peerDependencies'):
+            names = entry.get(field) or {}
+            if not isinstance(names, dict):
+                return []
+            for name in names:
+                flags = meta.get(name)
+                optional = field == 'peerDependencies' and isinstance(flags, dict) and flags.get('optional') is True
+                edges.setdefault(name, []).append((path, optional))
+    shipped_names, staged_paths = shipped
+    excluded = []
+    for row in list(rows):
+        path, name = row['lock_path'], row['name']
+        # Edges are keyed by install name; an npm alias installs under another name, so refuse it.
+        parents = edges.get(name) if path.rsplit('node_modules/', 1)[-1] == name else None
+        if (not parents or not all(optional for _, optional in parents) or source / path in bundled
+                or row['packaged_paths'] or name in shipped_names
+                or any(f'node_modules/{name}/' in staged for staged in staged_paths)
+                or any(issue.get('path') == path and issue['kind'] not in {'unknown-license', 'missing-license-text'}
+                       for issue in issues)):
+            continue
+        issues[:] = [issue for issue in issues if issue.get('path') != path]
+        rows.remove(row)
+        excluded.append({'name': name, 'version': row['version'], 'lock_path': path,
+                         'reason': 'optional peer only (' + ', '.join(sorted({p for p, _ in parents}))
+                                   + '); absent from packaged app and inventories'})
+    return excluded
+
+
 def audit_npm(packages, source, lock_bytes, lock, supplements, packaged_app, font_notices=()):
     issues = []
     if (packaged_app / 'dist').is_symlink():
@@ -829,7 +892,8 @@ def audit_npm(packages, source, lock_bytes, lock, supplements, packaged_app, fon
         path = package.relative_to(source).as_posix()
         metadata = package_metadata(package)
         name, version = metadata['name'], metadata['version']
-        license_id = declaration(metadata.get('license'), path)
+        license_id = declaration(metadata.get('license')
+                                 or declared_override(package, metadata, source, lock, supplements), path)
         locked = lock.get(path, {})
         locked_name = locked.get('name', path.rsplit('node_modules/', 1)[-1])
         if (locked_name != name or locked.get('version') != version
@@ -869,8 +933,11 @@ def audit_npm(packages, source, lock_bytes, lock, supplements, packaged_app, fon
     if emojibase:
         asset_rows.append(emojibase)
     issues.extend(renderer_issues)
+    shipped = ({row['name'] for row in packaged} | {row['name'] for row in asset_rows},
+               [row['path'] for row in staged_npm_files + staged_native_files])
+    excluded = exclude_unshipped_optional_peers(source, lock, rows, bundled, shipped, issues)
     return {'schema_version': 1, 'scope': 'desktop-npm-production-and-packaged-node-modules',
-            'package_lock_sha256': lock_sha256,
+            'package_lock_sha256': lock_sha256, 'excluded_unshipped': excluded,
             'packages': rows, 'packaged_packages': packaged, 'staged_npm_files': staged_npm_files,
             'staged_native_files': staged_native_files,
             'assets': asset_rows, 'public_assets': public_assets,
