@@ -63342,13 +63342,13 @@ index f78219623d4bcbf6d587a64941825006d768b227..b2fc82c673c1eff8f047cc231f9f4545
 +    <title>%BRAND_NAME%</title>
      <script>
 diff --git a/apps/desktop/package.json b/apps/desktop/package.json
-index b8e33c346368da117ffa45dde0854be84dc36ea0..fd1ca1c83e5a995467121982fbccd5fba141a2e4 100644
+index b8e33c346368da117ffa45dde0854be84dc36ea0..7eef43261e08058195dee214c25aa692247da85a 100644
 --- a/apps/desktop/package.json
 +++ b/apps/desktop/package.json
 @@ -4,3 +4,3 @@
    "private": true,
 -  "version": "0.0.0",
-+  "version": "0.38.3",
++  "version": "0.38.4",
    "description": "Native desktop shell for Hermes Agent.",
 @@ -97,4 +97,4 @@
      "@nanostores/react": "1.1.0",
@@ -128424,14 +128424,56 @@ index 0000000000000000000000000000000000000000..dfd32c33a0fde3394663a711f06f84fa
 +// group and performs the final cleanup after this script exits.
 +process.exit(0)
 diff --git a/apps/desktop/scripts/prepare-packaging-tools.mjs b/apps/desktop/scripts/prepare-packaging-tools.mjs
-index 2d69f9fa6c97324fad8773df95a7ad7455d04cb3..5b2295fcf3c50e1079dfffd49c20b056c6b33f65 100644
+index 2d69f9fa6c97324fad8773df95a7ad7455d04cb3..213e26e8734cfc282de691d4b905cc6df5e1816e 100644
 --- a/apps/desktop/scripts/prepare-packaging-tools.mjs
 +++ b/apps/desktop/scripts/prepare-packaging-tools.mjs
-@@ -10,2 +10,3 @@ import { ensureWindowsBundleTools } from './windows-bundle-tools.mjs'
+@@ -1,2 +1,3 @@
+ #!/usr/bin/env node
++import crypto from 'node:crypto'
+ import fs from 'node:fs'
+@@ -10,2 +11,3 @@ import { ensureWindowsBundleTools } from './windows-bundle-tools.mjs'
  import { prepareDmgbuild } from './prepare-dmgbuild.mjs'
 +import { desktopBuilderConfigName } from './desktop-builder-config.mjs'
 
-@@ -60,6 +61,6 @@ async function preparePackagingTools({ source, out, cache, target = `${process.p
+@@ -30,2 +32,37 @@ export function pinnedPackageRoot(source, name) {
+
++/**
++ * Electron zip checksum from the lock-pinned electron package, so @electron/get
++ * verifies a cached zip without fetching SHASUMS256.txt. Fails closed.
++ * @param {string} source @param {string} version @param {string} platform @param {string} arch
++ * @returns {Record<string, string>}
++ */
++export function pinnedElectronChecksums(source, version, platform, arch) {
++  const root = pinnedPackageRoot(source, 'electron')
++  const installed = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
++  if (installed !== version) throw new Error(`Installed electron ${installed} does not match electronVersion ${version}`)
++  const file = path.join(root, 'checksums.json')
++  if (!fs.existsSync(file)) throw new Error(`Lock-pinned electron has no checksums.json: ${file}`)
++  const name = `electron-v${version}-${platform}-${arch}.zip`
++  const sum = JSON.parse(fs.readFileSync(file, 'utf8'))[name]
++  if (typeof sum !== 'string' || !/^[0-9a-f]{64}$/.test(sum)) throw new Error(`Lock-pinned electron checksums.json has no sha256 for ${name}`)
++  return { [name]: sum }
++}
++
++/**
++ * A cached Electron zip that fails its pinned checksum is an error, not a cue
++ * to re-download: @electron/get would silently fetch a replacement. A missing
++ * zip is still downloaded and verified against the same checksum.
++ * @param {string} cacheRoot @param {Record<string, string>} checksums
++ */
++export function assertCachedElectronZip(cacheRoot, checksums) {
++  const [[name, sum]] = Object.entries(checksums)
++  const dirs = fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()) : []
++  for (const dir of dirs) {
++    const file = path.join(cacheRoot, dir.name, name)
++    if (!fs.existsSync(file)) continue
++    const actual = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
++    if (actual !== sum) throw new Error(`Cached Electron zip ${file} checksum mismatch: expected ${sum}, got ${actual}; delete it or restore the pinned zip`)
++  }
++}
++
+ /** @param {string} target @returns {'x64' | 'arm64'} */
+@@ -60,6 +97,6 @@ async function preparePackagingTools({ source, out, cache, target = `${process.p
    const require = createRequire(path.join(source, 'apps/desktop/package.json'))
 -  const config = require(path.join(source, 'apps/desktop/electron-builder.config.cjs'))
 +  const config = require(path.join(source, 'apps/desktop', desktopBuilderConfigName()))
@@ -128440,7 +128482,18 @@ index 2d69f9fa6c97324fad8773df95a7ad7455d04cb3..5b2295fcf3c50e1079dfffd49c20b056
 -  const supported = process.platform === 'win32' ? ['dir', 'msix', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
 +  const supported = process.platform === 'win32' ? ['dir', 'msix', 'nsis', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
    if (formats.some(format => !supported.includes(format))) throw new Error(`Unsupported prepared package formats: ${formats.join(', ')}`)
-@@ -113,2 +114,10 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
+@@ -87,5 +124,8 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
+   const resourcesDir = path.join(source, 'apps/desktop', config.directories?.buildResources || 'build')
++  const arch = packagingTargetArch(target)
++  const checksums = pinnedElectronChecksums(source, config.electronVersion, process.platform, arch)
++  assertCachedElectronZip(path.join(cache, 'electron'), checksums)
+   const [archive, archiveTool, iconTools] = await Promise.all([
+-    electronGet.downloadElectronArtifactZip({ version: config.electronVersion, platformName: process.platform, arch: packagingTargetArch(target),
+-      artifactName: 'electron', cacheDir: path.join(cache, 'electron') }),
++    electronGet.downloadElectronArtifactZip({ version: config.electronVersion, platformName: process.platform, arch,
++      artifactName: 'electron', cacheDir: path.join(cache, 'electron'), options: { checksums } }),
+     sevenZip.getPath7za(), icons.getIconsToolsetPath(config.toolsets?.icons, resourcesDir),
+@@ -113,2 +153,10 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
    }
 +  if (formats.includes('nsis')) {
 +    const nsis = await load('toolsets/nsis.js')
@@ -128451,6 +128504,87 @@ index 2d69f9fa6c97324fad8773df95a7ad7455d04cb3..5b2295fcf3c50e1079dfffd49c20b056
 +    toolsets.nsis = copyTool(root, path.join(out, 'nsis'))
 +  }
    if (formats.includes('AppImage')) {
+diff --git a/apps/desktop/scripts/prepare-packaging-tools.test.mjs b/apps/desktop/scripts/prepare-packaging-tools.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..44b14cab8fec2d46fa9b4110044dd836a6d63136
+--- /dev/null
++++ b/apps/desktop/scripts/prepare-packaging-tools.test.mjs
+@@ -0,0 +1,75 @@
++import assert from 'node:assert/strict'
++import crypto from 'node:crypto'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { test } from 'vitest'
++import { assertCachedElectronZip, pinnedElectronChecksums } from './prepare-packaging-tools.mjs'
++
++const zip = 'electron-v1.2.3-linux-x64.zip'
++const sum = 'a'.repeat(64)
++
++function fixture(checksums) {
++  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'electron-checksums-'))
++  const electron = path.join(source, 'node_modules/electron')
++  fs.mkdirSync(path.join(source, 'apps/desktop'), { recursive: true })
++  fs.mkdirSync(electron, { recursive: true })
++  fs.writeFileSync(path.join(source, 'apps/desktop/package.json'), '{"name":"desktop"}')
++  fs.writeFileSync(path.join(source, 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/electron': { version: '1.2.3' } } }))
++  fs.writeFileSync(path.join(electron, 'package.json'), '{"name":"electron","version":"1.2.3","main":"index.js"}')
++  fs.writeFileSync(path.join(electron, 'index.js'), '')
++  if (checksums) fs.writeFileSync(path.join(electron, 'checksums.json'), JSON.stringify(checksums))
++  return source
++}
++
++test('electron zip checksum comes from the lock-pinned electron package', () => {
++  const source = fixture({ [zip]: sum, 'electron-v1.2.3-darwin-arm64.zip': 'b'.repeat(64) })
++  try {
++    assert.deepEqual(pinnedElectronChecksums(source, '1.2.3', 'linux', 'x64'), { [zip]: sum })
++  } finally { fs.rmSync(source, { recursive: true, force: true }) }
++})
++
++test('missing checksums file, entry or version mismatch fails closed', () => {
++  for (const [checksums, version, error] of [
++    [null, '1.2.3', /no checksums\.json/],
++    [{ 'electron-v1.2.3-darwin-arm64.zip': sum }, '1.2.3', /no sha256 for electron-v1\.2\.3-linux-x64\.zip/],
++    [{ [zip]: 'not-a-digest' }, '1.2.3', /no sha256/],
++    [{ [zip]: sum }, '1.2.4', /does not match electronVersion/],
++  ]) {
++    const source = fixture(checksums)
++    try {
++      assert.throws(() => pinnedElectronChecksums(source, version, 'linux', 'x64'), error)
++    } finally { fs.rmSync(source, { recursive: true, force: true }) }
++  }
++})
++
++test('electron zip download receives the pinned checksums', () => {
++  const script = fs.readFileSync(path.join(import.meta.dirname, 'prepare-packaging-tools.mjs'), 'utf8')
++  const call = script.slice(script.indexOf('downloadElectronArtifactZip('), script.indexOf('getPath7za()'))
++  assert.match(call, /options: \{ checksums \}/)
++  assert.ok(script.indexOf('assertCachedElectronZip(path.join(cache') < script.indexOf('downloadElectronArtifactZip('))
++  assert.doesNotMatch(script, /unsafelyDisableChecksums/)
++})
++
++test('a tampered cached electron zip fails its pinned checksum instead of re-downloading', () => {
++  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'electron-cache-'))
++  const bytes = Buffer.from('electron zip bytes')
++  const pinned = { [zip]: crypto.createHash('sha256').update(bytes).digest('hex') }
++  const fetch = globalThis.fetch
++  let fetched = 0
++  globalThis.fetch = () => { fetched++; throw new Error('no network') }
++  try {
++    assertCachedElectronZip(path.join(cache, 'missing'), pinned)
++    assertCachedElectronZip(cache, pinned)
++    fs.mkdirSync(path.join(cache, 'url-hash'))
++    fs.writeFileSync(path.join(cache, 'url-hash', zip), bytes)
++    assertCachedElectronZip(cache, pinned)
++    bytes[0] ^= 1
++    fs.writeFileSync(path.join(cache, 'url-hash', zip), bytes)
++    assert.throws(() => assertCachedElectronZip(cache, pinned), /checksum mismatch/)
++    assert.equal(fetched, 0)
++  } finally {
++    globalThis.fetch = fetch
++    fs.rmSync(cache, { recursive: true, force: true })
++  }
++})
 diff --git a/apps/desktop/scripts/prepared-packaging.mjs b/apps/desktop/scripts/prepared-packaging.mjs
 index 5321f047276755d7490355b931fdb01715ff3bf5..4fba6a547f58c295eb31b4ee443994225fcc85a2 100644
 --- a/apps/desktop/scripts/prepared-packaging.mjs
@@ -321839,13 +321973,13 @@ index b86f8cdc0c70222730d7b345924919ce3de18f5c..6decba67bf571c66d22c420d73583252
 +      ../web/public/favicon.ico
      ];
 diff --git a/package-lock.json b/package-lock.json
-index e4f9e5e24c7b74aae461fc5a0bf8b19cd9a80017..15efa6ace6ad6ad7b283cf8a7836a8275f68f3e9 100644
+index e4f9e5e24c7b74aae461fc5a0bf8b19cd9a80017..d1ac631cd6b56f917105b6f76006a7904c345484 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -74,3 +74,3 @@
        "name": "hermes",
 -      "version": "0.0.0",
-+      "version": "0.38.3",
++      "version": "0.38.4",
        "dependencies": {
 @@ -176,2 +176,3 @@
          "@vitejs/plugin-react": "6.0.3",

@@ -18,7 +18,7 @@ can satisfy the mechanical check; it is not evidence of license completeness.
 ### Release version
 
 A public installer carries the kit release version. The stable overlay sets
-`apps/desktop/package.json` to the kit version (0.38.3 in v0.38.3), so a source
+`apps/desktop/package.json` to the kit version (0.38.4 in v0.38.4), so a source
 prepared from this kit needs no edit. For a new release, kit maintainers set
 `"version"` there in the patched upstream checkout, refresh the lockfile and
 commit, so that Git provenance is clean:
@@ -26,7 +26,7 @@ commit, so that Git provenance is clean:
 ```sh
 npm install --package-lock-only --offline --ignore-scripts
 git diff --stat   # apps/desktop/package.json and one package-lock.json line
-git commit -am 'chore(release): desktop version 0.38.3'
+git commit -am 'chore(release): desktop version 0.38.4'
 ```
 
 The lockfile diff must be the `apps/desktop` version and nothing else. If npm
@@ -48,6 +48,17 @@ export COMMROOM_NOTICES_PATH='<absolute-path-to-reviewed-notices>'
 npm run build
 npm run builder -- --linux AppImage deb --x64
 ```
+
+The packaging step verifies the Electron zip against the SHA-256 in the
+lock-pinned `node_modules/electron/checksums.json` and does not download
+`SHASUMS256.txt`. With the Electron zip and the electron-builder toolsets
+already in `.cache/desktop-inputs/packager`, `npm run build` and
+`npm run builder` run with no network. Preparation stops if the installed
+electron does not match `electronVersion` or its `checksums.json` has no entry
+for the target zip. A cached Electron zip that does not match the pinned
+SHA-256 stops preparation with a checksum mismatch error and is not
+re-downloaded; delete it or restore the pinned zip. A missing zip is
+downloaded and checked against the same checksum.
 
 Use `npm run builder -- --win nsis --x64` on a prepared Windows host, or
 `npm run builder -- --mac dmg` on a prepared Mac. These recipes require their

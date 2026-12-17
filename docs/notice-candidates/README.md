@@ -18,6 +18,17 @@ fingerprint but does not prove that its license applies.
 | `registry-fetch-report.json` | For each registry package: resolved tarball, lockfile integrity check, `gitHead`, repository and declared license. |
 | `fonts/font-notices.json` | Digest-bound font notices for the KaTeX, JetBrains Mono and Codicons fonts in the packaged app, with the reviewed texts beside it. |
 
+The lockfile has no `libc` field for the Linux rolldown bindings, so npm
+installs both `@rolldown/binding-linux-x64-gnu` and
+`@rolldown/binding-linux-x64-musl` on glibc hosts and both reach the Desktop
+closure through `@tailwindcss/vite`, `vite` and `rolldown`. Neither tarball
+ships a license file, so each has its own row bound to its own lockfile
+integrity, with the same reviewed rolldown MIT text. The musl row was added in
+v0.38.4; its tarball was checked against the lockfile integrity, contains only
+`package.json`, `README.md` and the binary, and declares MIT. The darwin-arm64
+platform packages in the Mac closure are unchanged since v0.38.2: rolldown and
+esbuild have rows, and the others ship their own license files.
+
 `@hermes/shared@0.0.0` is the monorepo workspace in `apps/shared`; its text is
 the root `LICENSE` and its row is bound to the full `apps/shared` tree
 fingerprint. Recompute that fingerprint and review it again after any change

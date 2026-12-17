@@ -5,6 +5,14 @@ supported update or Desktop rebuild path. This kit does not install a rebuilt
 Hermes.app. Linked notes identify opt-in memory settings and admission guards
 that apply after adoption. Each entry states its adoption and verification limits.
 
+## v0.38.4 — Offline public desktop builds
+
+- Desktop reports version 0.38.4.
+- Packaging verifies the Electron zip against the lock-pinned `electron/checksums.json` instead of downloading `SHASUMS256.txt`, so a public build with cached inputs runs offline. A missing checksum, an electron version mismatch or a cached zip that fails the pinned checksum stops preparation; a mismatched cached zip is no longer silently re-downloaded.
+- `@rolldown/binding-linux-x64-musl@1.2.13`, which npm installs on glibc Linux because the lockfile has no `libc` field, has its own reviewed rolldown MIT supplement bound to its lockfile integrity.
+
+Rebuild Desktop to use these changes. Checks used packaging unit tests, an offline Linux `--dir` build and an audit of it with no issues.
+
 ## v0.38.3 — License checks for public Desktop installers
 
 - Desktop reports version 0.38.3, and the shared workspace declares the MIT license of the root `LICENSE` in its package and in the lockfile.
